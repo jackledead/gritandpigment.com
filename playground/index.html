@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y2K Playground, Synth &amp; Python // Grit &amp; Pigment</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+</head>
+<body data-layout="gp">
+  <div id="gp-nav"></div>
+  <main id="view-gp">
+
+  <div class="page-wrap">
+    <div class="page-head">
+      <h1>Y2K Playground, Synth &amp; Python Shenanigans</h1>
+      <span class="muted-note">GIF desk &middot; RPD d20 Sim &middot; Pastel Triangles &middot; Omni Morpher Web &middot; Synth &middot; Python Drops</span>
+    </div>
+
+    <div class="pg-tabs" role="tablist">
+      <button class="pg-tab-btn is-active" type="button" data-tab="tab-gifs">1. GIF &amp; Texture Board</button>
+      <button class="pg-tab-btn" type="button" data-tab="tab-rpd">2. RPD d20 Scav Sim</button>
+      <button class="pg-tab-btn" type="button" data-tab="tab-triangles">3. Pastel Triangles (py port)</button>
+      <button class="pg-tab-btn" type="button" data-tab="tab-omni">4. Omni Morpher Web (py port)</button>
+      <button class="pg-tab-btn" type="button" data-tab="tab-synth">5. Web Synth Deck</button>
+      <button class="pg-tab-btn" type="button" data-tab="tab-py">6. Python Shenanigans</button>
+    </div>
+
+    <section id="tab-gifs" class="pg-panel is-active">
+      <div class="feed-controls">
+        <div class="feed-btn-row" id="pg-tile-btns"></div>
+        <div class="feed-btn-row">
+          <button class="feed-pill" id="pg-clear-btn" type="button">Clear Board</button>
+          <button class="feed-pill is-nsfw-btn" id="pg-chaos-btn" type="button">Scatter Random GIFs!</button>
+        </div>
+      </div>
+      <div id="pg-gif-tray" class="y2k-gif-bar" style="background:rgba(8,8,7,0.82);border:3px solid #000;margin-bottom:16px;">
+        <span class="muted-note">Drop .gif files in <code>assets/gifs/</code> or <code>media_drop/gifs/</code> and run <code>python build_site.py</code>!</span>
+      </div>
+      <div id="pg-stage" class="pg-stage">
+        <div style="background:rgba(8,8,7,0.85);color:var(--acid);display:inline-block;padding:6px 10px;border:2px solid #000;font-family:var(--mono);font-size:0.78rem;font-weight:900;">
+          DRAG STICKERS ANYWHERE &middot; DOUBLE-CLICK TO REMOVE &middot; CLICK TEXTURES ABOVE TO SWAP WALLPAPER
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rpd" class="pg-panel">
+      <div class="play-cab">
+        <div class="play-cab-bar">
+          <span>RADIOPUNK: DESCENT // INVERTED CONE d20 SCAV SIMULATOR</span>
+          <a class="y2k-stamp-pill is-acid" href="/sims/radiopunk-bg.html" target="_blank" rel="noopener">Open Fullscreen Standalone Sim &rarr;</a>
+        </div>
+        <iframe class="play-frame" src="/sims/radiopunk-bg.html" title="Radiopunk Scav Simulator"></iframe>
+      </div>
+    </section>
+
+    <section id="tab-triangles" class="pg-panel">
+      <div class="feed-controls">
+        <div class="feed-btn-row">
+          <button class="feed-pill" id="tri-add" type="button">[A] Add Triangle</button>
+          <button class="feed-pill" id="tri-freeze" type="button">[S] Stamp One to Trail</button>
+          <button class="feed-pill" id="tri-pause" type="button">[SPACE] Pause</button>
+          <button class="feed-pill is-nsfw-btn" id="tri-reset" type="button">[R] Reset</button>
+        </div>
+        <span class="muted-note">Browser port of <code>triangles1c.py</code> (Pastel Triangle Dreams)</span>
+      </div>
+      <canvas id="tri-canvas" class="pg-canvas-box"></canvas>
+    </section>
+
+    <section id="tab-omni" class="pg-panel">
+      <div class="feed-controls">
+        <div class="feed-btn-row">
+          <button class="feed-pill" data-om-mode="1" type="button">Low</button>
+          <button class="feed-pill is-active" data-om-mode="2" type="button">Medium</button>
+          <button class="feed-pill" data-om-mode="3" type="button">High</button>
+          <button class="feed-pill" id="om-rev" type="button">Reverse Universe</button>
+          <button class="feed-pill" id="om-dna" type="button">Randomize DNA</button>
+          <button class="feed-pill is-nsfw-btn" id="om-mic" type="button">Mic Reactive: OFF</button>
+        </div>
+        <span class="muted-note" id="om-hud">Browser feedback port of <code>omni7.py</code> (connected to Synth Lab audio!)</span>
+      </div>
+      <canvas id="om-canvas" class="pg-canvas-box"></canvas>
+    </section>
+
+    <section id="tab-synth" class="pg-panel">
+      <div class="zine-scrap" style="--scrap-tex:var(--tex-peel);">
+        <div class="zine-scrap-in">
+          <h3>Web Synth Deck (Drives Omni Morpher Too!)</h3>
+          <p>Click keys or toggle the drone loop below. Audio output routes straight to your speakers AND pulses Omni Morpher Web in Tab 4.</p>
+          <div class="feed-btn-row" style="margin:10px 0;">
+            <button class="feed-pill is-active" data-wave="sawtooth" type="button">Sawtooth</button>
+            <button class="feed-pill" data-wave="square" type="button">Square</button>
+            <button class="feed-pill" data-wave="triangle" type="button">Triangle</button>
+            <button class="feed-pill" data-wave="sine" type="button">Sub Sine</button>
+            <button class="feed-pill is-nsfw-btn" id="syn-drone" type="button">Auto Arp Drone: OFF</button>
+          </div>
+          <div class="synth-keys" id="syn-keys"></div>
+          <label style="font-weight:900;">Filter Cutoff: <input id="syn-cutoff" type="range" min="120" max="4200" value="1400" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-py" class="pg-panel">
+      <p class="gp-slam-sub">Drop shareable <code>.py</code> scripts into <code>python_drop/</code> and run <code>python build_site.py</code> to auto-extract imports, docstrings, classes, and download cards. <a href="/shenanigans/" style="color:var(--cyan);">Open dedicated /shenanigans/ page &rarr;</a></p>
+      <div id="py-list" class="g-rack"></div>
+    </section>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    function openTab(tabId) {
+      if (!document.getElementById(tabId)) return;
+      document.querySelectorAll(".pg-tab-btn").forEach(b => b.classList.toggle("is-active", b.dataset.tab === tabId));
+      document.querySelectorAll(".pg-panel").forEach(p => p.classList.toggle("is-active", p.id === tabId));
+    }
+    document.querySelectorAll(".pg-tab-btn").forEach(btn => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+    if (window.location.hash && window.location.hash.startsWith("#tab-")) openTab(window.location.hash.slice(1));
+
+    const stage = document.getElementById("pg-stage"), tileBtns = document.getElementById("pg-tile-btns"), tray = document.getElementById("pg-gif-tray");
+    let gifs = [];
+    try {
+      const tiles = await (await fetch("/data/tileables.json", { cache: "no-store" })).json();
+      tileBtns.innerHTML = tiles.map(t => `<button class="feed-pill" type="button" data-tex="${t}">${decodeURIComponent(t.split("/").pop()).replace(/\.[^.]+$/, "")}</button>`).join("");
+      tileBtns.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        stage.style.backgroundImage = 'url("' + b.dataset.tex + '")';
+        stage.style.backgroundSize = b.dataset.tex.includes("trimsheet") ? "360px 360px" : "144px 144px";
+      }));
+    } catch (_) {}
+    function spawnGif(src, x, y) {
+      const img = document.createElement("img"); img.src = src; img.className = "pg-placed-gif";
+      img.style.left = (x ?? (30 + Math.random() * Math.max(40, stage.clientWidth - 200))) + "px";
+      img.style.top = (y ?? (45 + Math.random() * Math.max(40, stage.clientHeight - 180))) + "px";
+      img.style.transform = "rotate(" + ((Math.random() * 18) - 9).toFixed(1) + "deg)";
+      img.draggable = false; let ox = 0, oy = 0, drag = false;
+      img.addEventListener("pointerdown", e => { drag = true; img.setPointerCapture(e.pointerId); ox = e.clientX - img.offsetLeft; oy = e.clientY - img.offsetTop; });
+      img.addEventListener("pointermove", e => { if (!drag) return; img.style.left = (e.clientX - ox) + "px"; img.style.top = (e.clientY - oy) + "px"; });
+      img.addEventListener("pointerup", () => { drag = false; });
+      img.addEventListener("dblclick", () => img.remove());
+      stage.appendChild(img);
+    }
+    try {
+      gifs = await (await fetch("/data/gifs.json", { cache: "no-store" })).json();
+      if (gifs.length) {
+        tray.innerHTML = gifs.map(g => `<img class="y2k-sticker-gif" style="cursor:pointer" title="Click to spawn" src="${g}" />`).join("");
+        tray.querySelectorAll("img").forEach(im => im.addEventListener("click", () => spawnGif(im.src)));
+        gifs.slice(0, 6).forEach(g => spawnGif(g));
+      }
+    } catch (_) {}
+    document.getElementById("pg-clear-btn").addEventListener("click", () => stage.querySelectorAll(".pg-placed-gif").forEach(el => el.remove()));
+    document.getElementById("pg-chaos-btn").addEventListener("click", () => { if (gifs.length) for (let i = 0; i < 5; i++) spawnGif(gifs[Math.floor(Math.random() * gifs.length)]); });
+
+    (function () {
+      const c = document.getElementById("tri-canvas"), ctx = c.getContext("2d");
+      c.width = 800; c.height = 480;
+      let tris = [], trails = [], paused = false, fc = 0;
+      function makeTri() { const sz = 16 + Math.random() * 16, ang = Math.random() * 6.28, spd = 70 + Math.random() * 120; return { x: 40 + Math.random() * (c.width - 80), y: 40 + Math.random() * (c.height - 80), vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, sz, hue: Math.random() * 360 }; }
+      function pts(t) { return [0, 1, 2].map(i => { const a = i * 2.0944 + 0.5236; return [t.x + t.sz * Math.cos(a), t.y + t.sz * Math.sin(a)]; }); }
+      function reset(n) { tris = Array.from({ length: n || 3 }, makeTri); trails = []; }
+      reset(3);
+      document.getElementById("tri-add").addEventListener("click", () => { if (tris.length < 20) tris.push(makeTri()); });
+      document.getElementById("tri-freeze").addEventListener("click", () => { if (tris.length) { const idx = (Math.random() * tris.length) | 0; trails.push({ p: pts(tris[idx]), h: tris[idx].hue }); tris.splice(idx, 1); } });
+      document.getElementById("tri-pause").addEventListener("click", () => { paused = !paused; });
+      document.getElementById("tri-reset").addEventListener("click", () => reset(Math.max(1, tris.length)));
+      setInterval(() => {
+        if (!document.getElementById("tab-triangles").classList.contains("is-active")) return;
+        const dt = 1 / 60;
+        if (!paused) {
+          fc++;
+          tris.forEach(t => {
+            if (fc % 2 === 0) { trails.push({ p: pts(t), h: t.hue }); if (trails.length > 1600) trails.shift(); }
+            t.x += t.vx * dt; t.y += t.vy * dt; t.hue = (t.hue + 20 * dt) % 360;
+            if (t.x < t.sz || t.x > c.width - t.sz) { t.vx *= -1; t.x = Math.max(t.sz, Math.min(c.width - t.sz, t.x)); }
+            if (t.y < t.sz || t.y > c.height - t.sz) { t.vy *= -1; t.y = Math.max(t.sz, Math.min(c.height - t.sz, t.y)); }
+          });
+        }
+        ctx.fillStyle = "#0a0a14"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.lineWidth = 2;
+        trails.forEach(tr => { ctx.strokeStyle = `hsl(${tr.h},100%,60%)`; ctx.beginPath(); ctx.moveTo(tr.p[0][0], tr.p[0][1]); ctx.lineTo(tr.p[1][0], tr.p[1][1]); ctx.lineTo(tr.p[2][0], tr.p[2][1]); ctx.closePath(); ctx.stroke(); });
+        tris.forEach(t => { const p = pts(t); ctx.strokeStyle = `hsl(${t.hue},100%,65%)`; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.closePath(); ctx.stroke(); });
+      }, 16);
+    })();
+
+    let synthPulse = 0, synthBass = 0;
+    (function () {
+      let ac = null, wave = "sawtooth", droneTimer = null;
+      const notes = [110, 130.81, 146.83, 164.81, 196, 220, 261.63, 293.66, 329.63];
+      const names = ["A2", "C3", "D3", "E3", "G3", "A3", "C4", "D4", "E4"];
+      function playNote(freq, dur) {
+        try {
+          ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator(), filt = ac.createBiquadFilter(), g = ac.createGain();
+          osc.type = wave; osc.frequency.value = freq;
+          filt.type = "lowpass"; filt.frequency.value = Number(document.getElementById("syn-cutoff").value || 1400);
+          g.gain.setValueAtTime(0.18, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (dur || 0.35));
+          osc.connect(filt); filt.connect(g); g.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + (dur || 0.35));
+          synthPulse = 1.0; synthBass = freq < 180 ? 1.0 : 0.45;
+        } catch (_) {}
+      }
+      const host = document.getElementById("syn-keys");
+      host.innerHTML = notes.map((f, idx) => `<button class="synth-key" type="button" data-f="${f}">${names[idx]}</button>`).join("");
+      host.querySelectorAll("button").forEach(b => b.addEventListener("click", () => playNote(Number(b.dataset.f), 0.4)));
+      document.querySelectorAll("[data-wave]").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll("[data-wave]").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active"); wave = b.dataset.wave;
+      }));
+      const dBtn = document.getElementById("syn-drone");
+      dBtn.addEventListener("click", () => {
+        if (droneTimer) { clearInterval(droneTimer); droneTimer = null; dBtn.textContent = "Auto Arp Drone: OFF"; }
+        else { let step = 0; dBtn.textContent = "Auto Arp Drone: ON"; droneTimer = setInterval(() => { playNote(notes[(step++ * 3) % notes.length], 0.24); }, 210); }
+      });
+    })();
+
+    (function () {
+      const c = document.getElementById("om-canvas"), ctx = c.getContext("2d");
+      c.width = 480; c.height = 270;
+      const prev = document.createElement("canvas"); prev.width = c.width; prev.height = c.height;
+      const pctx = prev.getContext("2d");
+      let mode = 2, dir = 1, dna = Math.random() * 100, hueShift = 0, mx = 0.5, my = 0.5, micOn = false, micAnalyser = null, micData = null;
+      const tris = Array.from({ length: 7 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, sz: 14 + Math.random() * 16, rot: Math.random() * 6.28, hue: Math.random() * 360 }));
+      const parts = Array.from({ length: 48 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 110, vy: (Math.random() - 0.5) * 110, r: 2 + Math.random() * 4, hue: Math.random() * 360 }));
+      c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; });
+      document.querySelectorAll("[data-om-mode]").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll("[data-om-mode]").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active"); mode = Number(b.dataset.omMode);
+      }));
+      document.getElementById("om-rev").addEventListener("click", () => { dir *= -1; });
+      document.getElementById("om-dna").addEventListener("click", () => { dna = Math.random() * 1000; hueShift = Math.random() * 360; });
+      const micBtn = document.getElementById("om-mic");
+      micBtn.addEventListener("click", async () => {
+        if (micOn) { micOn = false; micBtn.textContent = "Mic Reactive: OFF"; return; }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          micAnalyser = ac.createAnalyser(); micAnalyser.fftSize = 256;
+          ac.createMediaStreamSource(stream).connect(micAnalyser);
+          micData = new Uint8Array(micAnalyser.frequencyBinCount);
+          micOn = true; micBtn.textContent = "Mic Reactive: ON";
+        } catch (_) {}
+      });
+
+      setInterval(() => {
+        if (!document.getElementById("tab-omni").classList.contains("is-active")) return;
+        synthPulse *= 0.85; synthBass *= 0.88;
+        let audioAmp = synthPulse;
+        if (micOn && micAnalyser && micData) {
+          micAnalyser.getByteFrequencyData(micData);
+          let sum = 0; for (let i = 0; i < 24; i++) sum += micData[i];
+          audioAmp = Math.max(audioAmp, (sum / (24 * 255)) * 1.6);
+        }
+        const inten = mode === 1 ? 0.3 : mode === 2 ? 0.68 : 1.0;
+        hueShift = (hueShift + (0.6 + audioAmp * 3.0) * dir) % 360;
+        pctx.clearRect(0, 0, c.width, c.height); pctx.drawImage(c, 0, 0);
+        ctx.fillStyle = `rgba(6, 6, 12, ${0.18 - inten * 0.09})`; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.save(); ctx.translate(c.width * mx, c.height * my);
+        const zoom = 1.0 + (0.015 + audioAmp * 0.035) * dir * inten;
+        ctx.scale(zoom, zoom); ctx.rotate((0.012 + Math.sin(dna) * 0.015) * dir * inten);
+        ctx.globalAlpha = 0.82 + inten * 0.12; ctx.drawImage(prev, -c.width * mx, -c.height * my); ctx.restore();
+        const t = performance.now() * 0.001 * dir;
+        for (let k = 0; k < 28; k++) {
+          const ang = t * 1.2 + k * 0.45 + dna, rad = (40 + (k * 4) + audioAmp * 55) % 140;
+          ctx.fillStyle = `hsla(${(hueShift + k * 14) % 360},100%,62%,${0.45 + inten * 0.4})`;
+          ctx.fillRect(c.width * 0.5 + Math.cos(ang) * rad * 1.4, c.height * 0.5 + Math.sin(ang * 1.3) * rad, 3, 3);
+        }
+        const dt = 0.033;
+        tris.forEach(tr => {
+          tr.x += tr.vx * dt * dir; tr.y += tr.vy * dt * dir; tr.rot += 1.8 * dt; tr.hue = (tr.hue + 40 * dt + audioAmp * 12) % 360;
+          if (tr.x < tr.sz || tr.x > c.width - tr.sz) tr.vx *= -1;
+          if (tr.y < tr.sz || tr.y > c.height - tr.sz) tr.vy *= -1;
+          ctx.strokeStyle = `hsl(${(tr.hue + hueShift) % 360},100%,65%)`; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < 3; i++) { const a = tr.rot + i * 2.0944; const px = tr.x + tr.sz * Math.cos(a), py = tr.y + tr.sz * Math.sin(a); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+          ctx.closePath(); ctx.stroke();
+        });
+        parts.forEach(pt => {
+          pt.x += pt.vx * dt * (1 + audioAmp) * dir; pt.y += pt.vy * dt * (1 + audioAmp) * dir;
+          if (pt.x < 4 || pt.x > c.width - 4) pt.vx *= -1;
+          if (pt.y < 4 || pt.y > c.height - 4) pt.vy *= -1;
+          ctx.fillStyle = `hsl(${(pt.hue + hueShift) % 360},100%,60%)`;
+          ctx.fillRect(pt.x - pt.r, pt.y - pt.r, pt.r * 2, pt.r * 2);
+        });
+      }, 33);
+    })();
+
+    try {
+      const list = await (await fetch("/data/python_shenanigans.json", { cache: "no-store" })).json();
+      const host = document.getElementById("py-list");
+      if (!list.length) {
+        host.innerHTML = '<p class="muted-note">No scripts in <code>python_drop/</code> yet. Drop .py files there and re-run <code>python build_site.py</code>.</p>';
+      } else {
+        host.innerHTML = list.map(s => `<div class="g-card" style="--gc-tex:var(--tex-peel)"><div class="g-card-in"><div><h3>${s.file}</h3><p>${s.summary}</p><p><strong>Imports:</strong> ${(s.imports || []).join(", ") || "stdlib"}<br /><strong>Classes/Funcs:</strong> ${(s.classes || []).concat(s.functions || []).slice(0, 6).join(", ") || "script"}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="y2k-stamp-pill is-acid" href="${s.download_url}" download>Download .py</a>${s.web_port ? `<a class="y2k-stamp-pill is-cyan" href="${s.web_port}">Open Web Port &rarr;</a>` : ""}</div></div></div>`).join("");
+      }
+    } catch (_) {}
+  });
+  </script>
+
+  </main>
+  <div id="gp-footer"></div>
+  <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
+
+</body>
+</html>

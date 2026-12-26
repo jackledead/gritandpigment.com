@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pickxel Mecha</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Canvas where the world, weather, and day/night cycle are rendered -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Overlays for game states -->
+        <div id="pause-overlay"><span id="pause-text">PAUSED</span></div>
+        <div id="prompt-overlay" class="hidden"><span id="prompt-text">Press X to enter mecha</span></div>
+        <div id="combat-warning"></div>
+
+        <!-- Expanded Survival HUD -->
+        <div id="hud">
+            <!-- Vitals: HP and Internal Body Temp -->
+            <div class="hud-section">
+                <span>Vitals</span><br>
+                <span id="hud-hp">HP: 100</span><br>
+                <span id="hud-temp" title="Body Temperature">Temp: 37°C</span>
+            </div>
+            <!-- Needs: Hunger and Sleep -->
+            <div class="hud-section">
+                <span>Needs</span><br>
+                <span id="hud-hunger">Hunger: 100</span><br>
+                <span id="hud-sleep">Energy: 100</span>
+            </div>
+            <!-- Inventory and Clock -->
+            <div class="hud-section">
+                <span>Sys (I)</span><br>
+                <span id="hud-weight">Items: 0</span><br>
+                <span id="hud-time" style="color:#00ffff;">Day 1 08:00</span>
+            </div>
+            <!-- Weapons -->
+            <div class="hud-section">
+                <span>Ammo</span><br>
+                <span id="hud-ammo">∞</span>
+            </div>
+            <div class="hud-icon-box" id="equipped-weapon-icon" title="Gun (LMB)">🔫</div>
+            <div class="hud-icon-box melee-slot" id="equipped-melee-icon" title="Melee (RMB)">🗡</div>
+            <!-- Mecha Status -->
+            <div class="hud-section">
+                <span>Fuel</span><br>
+                <span id="hud-fuel">200</span>
+            </div>
+            <!-- Geography & Weather -->
+            <div class="hud-section">
+                <span>Env (M)</span><br>
+                <span id="hud-zone">Wasteland</span><br>
+                <span id="hud-weather" style="color:#aaa;">Clear</span>
+            </div>
+            <!-- Overworld-specific elements -->
+            <div class="hud-section" style="display:none;" id="overworld-hud">
+                <span>Overworld</span><br>
+                <span id="hud-biome">Biome: Overworld</span><br>
+                <span id="hud-coords">X: 0 Y: 0</span><br>
+                <span id="hud-distance">Traveled: 0km</span>
+            </div>
+            <!-- Mech abandonment warning -->
+            <div class="hud-section" style="display:none;" id="mech-warning-container">
+                <span id="mech-warning" style="color:#ff4444; font-weight:bold;"></span>
+            </div>
+        </div>
+
+        <!-- System Modals -->
+        <div id="modal-container" class="hidden">
+            
+            <!-- Death Screen (Permadeath Reset) -->
+            <div id="death-modal" class="modal hidden" style="border-color:#ff0000; text-align:center;">
+                <h2 style="color:#ff0000; font-size: 2rem;">PICKXEL MECHA FAILURE: YOU DIED</h2>
+                <p id="death-stats" style="margin: 20px 0; color:#aaa;"></p>
+                <button id="btn-restart-game" class="btn-danger" style="font-size:1.5rem; padding:15px;">INITIALIZE NEW CLONE</button>
+            </div>
+
+            <!-- Save/Load Modal -->
+            <div id="save-load-modal" class="modal hidden">
+                <h2>System Link — Save / Load</h2>
+                <textarea id="save-code-box" placeholder="Paste save code to load..."></textarea>
+                <div class="modal-buttons">
+                    <button id="btn-generate-save">Generate Save Code</button>
+                    <button id="btn-load-save">Load Game</button>
+                    <button class="btn-close-modal">Close</button>
+                </div>
+            </div>
+
+            <!-- Inventory & Clothing Modal -->
+            <div id="inventory-modal" class="modal hidden">
+                <h2>Inventory & Equipment</h2>
+                <!-- New Clothing / Armor slots display -->
+                <div id="clothing-slots" style="display:flex; gap:10px; margin-bottom:15px; background:#111; padding:10px; border:1px solid #444;">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="all">All</button>
+                    <button class="tab-btn" data-tab="weapon">Weapons</button>
+                    <button class="tab-btn" data-tab="clothing">Apparel</button>
+                    <button class="tab-btn" data-tab="part">Mech Parts</button>
+                    <button class="tab-btn" data-tab="consumable">Items</button>
+                </div>
+                <div id="inventory-list" class="scroll-list"></div>
+                <div class="modal-buttons">
+                    <!-- Added Camp/Rest button to advance time -->
+                    <div style="display:flex; gap:5px; margin-right:auto; align-items:center;">
+                        <span style="color:#aaa; font-size:0.8em; text-transform:uppercase;">Camp:</span>
+                        <button class="btn-warn btn-camp-sleep" data-hours="4">4H</button>
+                        <button class="btn-warn btn-camp-sleep" data-hours="6">6H</button>
+                        <button class="btn-warn btn-camp-sleep" data-hours="8">8H</button>
+                        <button class="btn-warn btn-camp-sleep" data-hours="12">12H</button>
+                    </div>
+                    <button class="btn-close-modal">Close</button>
+                </div>
+            </div>
+
+            <!-- Mecha Garage Modal -->
+            <div id="garage-modal" class="modal hidden">
+                <h2>Pickxel Mecha Garage & Diagnostics</h2>
+                <div class="garage-layout">
+                    <div id="garage-stats" class="garage-panel"></div>
+                    <div id="garage-parts" class="garage-panel"></div>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-close-modal">Close</button>
+                </div>
+            </div>
+
+            <!-- Shop Trading Modal (Foundation) -->
+            <div id="shop-modal" class="modal hidden">
+                <h2>Wasteland Trader</h2>
+                <div class="garage-layout">
+                    <div class="garage-panel" style="border-right:1px solid #444; padding-right:10px;">
+                        <h3 style="color:#00ffff;">Trader Inventory</h3>
+                        <div id="shop-trader-list" class="scroll-list"></div>
+                    </div>
+                    <div class="garage-panel" style="padding-left:10px;">
+                        <h3 style="color:#3fce29;">Your Inventory (<span id="shop-credits">0</span>¢)</h3>
+                        <div id="shop-player-list" class="scroll-list"></div>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-close-modal">Leave</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ES6 Module loading for AI system -->
+    <script type="module">
+        // Import all required modules
+        import { SoundSystem } from './js/audio.js';
+        import { CONFIG } from './js/config.js';
+        import { WEAPON_CATEGORIES, MELEE_CATEGORIES, WORLD_ITEMS, FACTIONS, MOB_BEHAVIORS, MOB_STATES } from './js/registry.js';
+        import { ProcGen } from './js/procgen.js';
+        import { StateMachine, BaseState } from './js/ai/StateMachine.js';
+        import { PatrolState } from './js/ai/states/PatrolState.js';
+        import { ChaseState } from './js/ai/states/ChaseState.js';
+        import { AttackState } from './js/ai/states/AttackState.js';
+        import { FleeState } from './js/ai/states/FleeState.js';
+        import { InvestigateState } from './js/ai/states/InvestigateState.js';
+        import { StrafeState } from './js/ai/states/StrafeState.js';
+        import { RestState } from './js/ai/states/RestState.js';
+        import { MobFactory } from './js/ai/MobFactory.js';
+        
+
+
+        // Make AI classes globally available
+        window.SoundSystem = SoundSystem;
+        window.StateMachine = StateMachine;
+        window.BaseState = BaseState;
+        window.PatrolState = PatrolState;
+        window.ChaseState = ChaseState;
+        window.AttackState = AttackState;
+        window.FleeState = FleeState;
+        window.InvestigateState = InvestigateState;
+        window.StrafeState = StrafeState;
+        window.RestState = RestState;
+        window.MobFactory = MobFactory;
+        
+
+        // CRITICAL: Ensure FACTIONS is available globally before any other modules load
+        window.FACTIONS = FACTIONS;
+
+        // SEQUENTIAL LOADING TO PREVENT RACE CONDITIONS
+        async function loadGame() {
+            try {
+                // Load registry first to ensure FACTIONS is available
+                await import('./js/registry.js');
+                
+                // Now load other modules that depend on FACTIONS
+                await import('./js/systems.js');
+                await import('./js/clothing_utils.js');
+                await import('./js/physics.js');
+                await import('./js/procgen.js');
+                await import('./js/items.js');
+                await import('./js/entities.js');
+                await import('./js/world.js');
+                await import('./js/input.js');
+                await import('./js/ui.js');
+                await import('./js/save_system.js');
+                await import('./js/main.js');
+            } catch (err) {
+                console.error("Failed to load game modules:", err);
+            }
+        }
+        
+        loadGame();
+    </script>
+</body>
+</html>

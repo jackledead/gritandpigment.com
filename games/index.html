@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games &amp; Browser Arcade // Grit &amp; Pigment</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+</head>
+<body data-layout="gp" class="room-arcade">
+  <div id="gp-nav"></div>
+  <main id="view-gp">
+
+  <div class="page-wrap">
+    <div class="page-head">
+      <h1>Games &amp; Browser Arcade</h1>
+      <span class="muted-note">Playable right here in browser + Ouroboros Box + direct itch.io releases</span>
+    </div>
+    <h2 class="gp-slam-head">Playable In-Browser Right Now</h2>
+    <p class="gp-slam-sub">Boot Meat Pond, Meat Pixels, Pickxel Mecha, or OuroborosBoxLite straight in your browser.</p>
+    <div id="band-playable" class="arcade-grid"></div>
+    <h2 class="gp-slam-head">The Ouroboros Box (Godot 4.7)</h2>
+    <p class="gp-slam-sub">Three connected epochs + the separate low-spec 2.5D micro-lite.</p>
+    <div id="band-ouroboros" class="gp-box-grid" style="margin-bottom:44px;"></div>
+    <h2 class="gp-slam-head">Tools, Tilesets &amp; Shop</h2>
+    <div id="band-money" class="g-rack"></div>
+    <h2 class="gp-slam-head">More Public Releases &amp; Experiments</h2>
+    <div id="band-public" class="g-rack"></div>
+    <div id="band-extra-wrap" style="display:none;"><h2 class="gp-slam-head">Newly Activated Pages</h2><div id="band-extra" class="g-rack"></div></div>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const TEX = ["var(--tex-peel)", "var(--tex-dragon)", "var(--tex-snake)", "var(--tex-gold)", "var(--tex-tribal)", "var(--tex-muscle)", "var(--tex-moldy)"];
+    function gEsc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function card(g, idx){
+      const ext = g.external ? ' target="_blank" rel="noopener"' : "";
+      return `<a class="g-card" style="--gc-tex:${TEX[idx % TEX.length]}" href="${gEsc(g.url)}"${ext}><div class="g-card-in"><div><h3>${gEsc(g.title)}</h3><p>${gEsc(g.blurb||"")}</p></div><span class="g-card-tag">${gEsc(g.tag||"OPEN")}</span></div></a>`;
+    }
+    try {
+      const d = await (await fetch("/data/games.json", { cache: "no-store" })).json();
+      document.getElementById("band-playable").innerHTML = (d.playable_web || []).map((g, idx) => {
+        const tex = TEX[(idx + 2) % TEX.length];
+        const prev = g.thumb ? `<img src="${gEsc(g.thumb)}" alt="${gEsc(g.title)}" loading="lazy" onerror="this.remove()" />` : `<div class="arcade-sim-badge" style="${gEsc(g.badge_style || "background:#111;color:var(--acid);")}">${gEsc(g.badge_text || g.title)}</div>`;
+        const itchBtn = g.itch_url ? `<a class="y2k-stamp-pill is-cyan" href="${gEsc(g.itch_url)}" target="_blank" rel="noopener">Itch Page &rarr;</a>` : "";
+        const ext = g.external ? ' target="_blank" rel="noopener"' : "";
+        return `<article class="arcade-cab" style="--cab-tex:${tex}"><div class="arcade-cab-in"><div class="arcade-screen-preview">${prev}</div><span class="spot-kicker">${gEsc(g.tag || "WEB PLAYABLE")}</span><h3>${gEsc(g.title)}</h3><p>${gEsc(g.blurb || "")}</p><div class="arcade-actions"><a class="y2k-stamp-pill is-acid" href="${gEsc(g.url)}"${ext}>Play Now &rarr;</a>${itchBtn}</div></div></article>`;
+      }).join("");
+      document.getElementById("band-ouroboros").innerHTML = (d.ouroboros||[]).map(g=>{
+        const ext = g.external ? ' target="_blank" rel="noopener"' : "";
+        const op = g.url ? `<a class="gp-box-item ${gEsc(g.style||"")}" href="${gEsc(g.url)}"${ext}>` : `<div class="gp-box-item ${gEsc(g.style||"")}">`;
+        const cl = g.url ? "</a>" : "</div>";
+        return `${op}<div><div class="gp-box-num">${gEsc(g.label||"")}</div><h3>${gEsc(g.title)}</h3><p>${gEsc(g.blurb||"")}</p></div><div class="gp-box-action">${gEsc(g.cta||"")}</div>${cl}`;
+      }).join("");
+      document.getElementById("band-money").innerHTML = (d.money_makers||[]).map(card).join("");
+      document.getElementById("band-public").innerHTML = (d.public_itch||[]).map(card).join("");
+    } catch (_) {}
+    try {
+      const ex = (await (await fetch("/data/live_drafts.json", { cache: "no-store" })).json()).filter(x=>x.show_on_games);
+      if (ex.length) { document.getElementById("band-extra-wrap").style.display="block"; document.getElementById("band-extra").innerHTML=ex.map(card).join(""); }
+    } catch (_) {}
+  });
+  </script>
+
+  </main>
+  <div id="gp-footer"></div>
+  <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
+
+</body>
+</html>

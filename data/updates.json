@@ -1,0 +1,30 @@
+{
+  "stamp": "20261225",
+  "items": [
+    {
+      "name": "Ouroboros Box 2: Radiopunk Descent",
+      "percent": 72,
+      "status": "4.7"
+    },
+    {
+      "name": "Ouroboros Box 1: The Apathy",
+      "percent": 65,
+      "status": "4.7"
+    },
+    {
+      "name": "Ouroboros Box 3: Sand Sword Multiplayer",
+      "percent": 48,
+      "status": "4.7"
+    },
+    {
+      "name": "Pickxel Mecha / Meat Pond / Meat Pixels",
+      "percent": 100,
+      "status": "PLAYABLE"
+    },
+    {
+      "name": "SynthArtia / MandalSand / Python Labs",
+      "percent": 90,
+      "status": "LIVE"
+    }
+  ]
+}

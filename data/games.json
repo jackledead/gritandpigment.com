@@ -1,0 +1,186 @@
+{
+  "playable_web": [
+    {
+      "title": "Pickxel Mecha",
+      "url": "/games/play/pickxel-mecha/",
+      "external": false,
+      "itch_url": "",
+      "thumb": "/games/pickxel-mecha/screenshots/screenshotMPS01a.png",
+      "tag": "BROWSER ARCADE // MECHA RPG",
+      "blurb": "Loot, shoot, and trade across the wasteland. Build your hunk-a-junk mecha, fast travel biomes, and wear Thermal Bikini Tops with Kevlar Cargo Pants."
+    },
+    {
+      "title": "Meat Pond v27",
+      "url": "/games/play/meat-pond/",
+      "external": false,
+      "itch_url": "https://jackledead.itch.io/meat-pond",
+      "thumb": "",
+      "badge_text": "MEAT POND // APEX SEASONS",
+      "badge_style": "background:linear-gradient(145deg,#041a10,#0c3622);color:#00ffaa;",
+      "tag": "BROWSER SIM // AUDIO REACTIVE",
+      "blurb": "Elemental pixel fish, crabs, shrimp, diving birds, Shark Week summers, winter ice sheets, and an optional local-only music visualizer."
+    },
+    {
+      "title": "Meat Pixels v24",
+      "url": "/games/play/meat-pixels/",
+      "external": false,
+      "itch_url": "https://jackledead.itch.io/meat-pixels",
+      "thumb": "",
+      "badge_text": "MEAT PIXELS // 32 ELEMENTS",
+      "badge_style": "background:linear-gradient(145deg,#240308,#580814);color:#ff2a4b;",
+      "tag": "BROWSER SANDBOX // POWDER",
+      "blurb": "I am tired, boss. Make the 32 elements do stuff. the meat will win, usually. Simulate photos, Random Biology, or Total War."
+    },
+    {
+      "title": "Sand & Radio 2.5D Micro Lite",
+      "url": "/games/ouroboros-lite/",
+      "external": false,
+      "itch_url": "",
+      "thumb": "",
+      "badge_text": "OUROBOROS BOX LITE 2.5D",
+      "badge_style": "background:linear-gradient(145deg,#0a1618,#19363c);color:#21cbc2;",
+      "tag": "LIVE GITHUB PAGES PORT",
+      "blurb": "Separate low-spec Godot 3.5 browser / Raspberry Pi micro-roguelike (distinct from Radiopunk: Descent)."
+    }
+  ],
+  "ouroboros": [
+    {
+      "label": "Box 1 // Epoch III",
+      "title": "The Apathy",
+      "style": "is-apathy",
+      "url": "/games/the-apathy/",
+      "external": false,
+      "blurb": "London, Lamont, Weston, Library Du Leo & ROM Library. Hard-forked from Radiopunk: Descent.",
+      "cta": "Open Room ->"
+    },
+    {
+      "label": "Box 2 // Epoch IV",
+      "title": "Radiopunk: Descent",
+      "style": "is-rpd",
+      "url": "/games/radiopunk-descent/",
+      "external": false,
+      "blurb": "CDDA-inspired procedural 2.5D Doomlike inside post-2040 permafrost downscrapers. Fork root.",
+      "cta": "Open Room ->"
+    },
+    {
+      "label": "Box 3 // Epoch I",
+      "title": "Sand Sword Multiplayer",
+      "style": "is-sand",
+      "url": "/games/sand-sword/",
+      "external": false,
+      "blurb": "Biblical-antiquity bronze & Silt RPG: 2 levels in The Apathy + standalone multiplayer fork (IN DEV).",
+      "cta": "Open Room ->"
+    },
+    {
+      "label": "Micro Lite // Live Web",
+      "title": "Sand & Radio 2.5D",
+      "style": "is-lite",
+      "url": "/games/ouroboros-lite/",
+      "external": false,
+      "blurb": "Separate Godot 3.5 browser / Raspberry Pi micro-roguelike (distinct from Radiopunk: Descent).",
+      "cta": "Open Room ->"
+    }
+  ],
+  "money_makers": [
+    {
+      "title": "SynthArtia",
+      "url": "https://jackledead.itch.io/synthartia",
+      "external": true,
+      "tag": "TOOL / ITCH",
+      "blurb": "3D spatial synesthetic painting & audio instrument."
+    },
+    {
+      "title": "MandalSand: Sand and Symmetry",
+      "url": "https://jackledead.itch.io/mandalsand-sand-and-symmetry",
+      "external": true,
+      "tag": "TOOL / ITCH",
+      "blurb": "Sand-painting symmetry & choir synthesizer."
+    },
+    {
+      "title": "Hex Tileset: Jacklecha A",
+      "url": "https://jackledead.itch.io/jacklecha",
+      "external": true,
+      "tag": "TILESET",
+      "blurb": "Published hex map pack on itch.io."
+    },
+    {
+      "title": "JackleEarth Hex Tileset",
+      "url": "https://jackledead.itch.io/jackleearth-hex-tileset",
+      "external": true,
+      "tag": "TILESET",
+      "blurb": "Published terrain hex tileset on itch.io."
+    },
+    {
+      "title": "Jacklekit Hex Tileset B",
+      "url": "https://jackledead.itch.io/jacklekit-hex-tileset-b",
+      "external": true,
+      "tag": "TILESET",
+      "blurb": "Published tabletop hex tileset on itch.io."
+    },
+    {
+      "title": "Grit & Pigment Shop (Prints & Apparel)",
+      "url": "https://gritandpigment.threadless.com/",
+      "external": true,
+      "tag": "THREADLESS",
+      "blurb": "Physical prints, shirts, and studio designs."
+    }
+  ],
+  "public_itch": [
+    {
+      "title": "Radiopunk: Descent (Itch Listing)",
+      "url": "https://jackledead.itch.io/radiopunk-descent",
+      "external": true,
+      "tag": "PUBLISHED",
+      "blurb": "Direct itch.io download & tip page for Radiopunk: Descent."
+    },
+    {
+      "title": "Jack Pack: Jackledead Game Pack 1",
+      "url": "https://jackledead.itch.io/jack-pack-jackledead-game-pack-1",
+      "external": true,
+      "tag": "PUBLISHED",
+      "blurb": "Collection featuring early Sand Sword, Voxel RPG, and arcade builds."
+    },
+    {
+      "title": "Champion Survivor Solo RPG",
+      "url": "https://jackledead.itch.io/champion-survivor-solo-rpg",
+      "external": true,
+      "tag": "PUBLISHED",
+      "blurb": "Public tabletop/solo RPG release on itch.io."
+    },
+    {
+      "title": "Pit Dive (0e)",
+      "url": "https://jackledead.itch.io/pit-dive-0e",
+      "external": true,
+      "tag": "PUBLISHED",
+      "blurb": "Public tabletop/zine release on itch.io."
+    },
+    {
+      "title": "Lost at Sea on a Boat",
+      "url": "https://jackledead.itch.io/lost-at-sea-on-a-boat",
+      "external": true,
+      "tag": "PUBLISHED",
+      "blurb": "Public itch.io release."
+    },
+    {
+      "title": "Python Shenanigans & Web Ports",
+      "url": "/shenanigans/",
+      "external": false,
+      "tag": "PYTHON LAB",
+      "blurb": "Downloadable .py scripts + Omni Morpher / Pastel Triangles HTML5 ports."
+    },
+    {
+      "title": "Radiopunk d20 Scav Sim (Standalone)",
+      "url": "/sims/radiopunk-bg.html",
+      "external": false,
+      "tag": "WEB SIM",
+      "blurb": "Inverted-cone 1d8 scav descent simulator."
+    },
+    {
+      "title": "JackledeadHub Gallery for Art",
+      "url": "https://jackledead.itch.io/jackledeadhub-gallery-for-art",
+      "external": true,
+      "tag": "ART HUB ITCH",
+      "blurb": "Companion itch.io download alongside the onsite /hub/."
+    }
+  ]
+}

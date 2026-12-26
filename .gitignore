@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+tools/hub/
+tools/_backups/
+originals_backup/
+_drafts/
+*~
+media_drop/
+python_drop/

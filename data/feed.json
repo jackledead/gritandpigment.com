@@ -1,0 +1,187 @@
+[
+  {
+    "id": "pickxel-mecha-launch",
+    "title": "Play Pickxel Mecha In-Browser!",
+    "kind": "game",
+    "featured": true,
+    "tags": [
+      "pickxel-mecha",
+      "playable",
+      "mecha",
+      "wasteland"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2026-12-25",
+    "image": "/games/pickxel-mecha/screenshots/screenshotMPS01a.png",
+    "url": "/games/play/pickxel-mecha/",
+    "body": "Loot, shoot, and trade across wasteland biomes. Build up your hunk-a-junk mecha or mow down foes in a Thermal Bikini Top and Kevlar Cargo Pants.",
+    "pin_style": "trim"
+  },
+  {
+    "id": "meat-pond-v27-live",
+    "title": "Meat Pond v27 \u2014 Apex Seasons Sim",
+    "kind": "game",
+    "featured": true,
+    "tags": [
+      "meat-pond",
+      "playable",
+      "ecosystem",
+      "audio"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2026-12-25",
+    "url": "/games/play/meat-pond/",
+    "body": "Elemental pixel fish, crabs, shrimp, diving birds, Shark Week summers, winter ice sheets, and optional local-only music visualizer.",
+    "pin_style": "moldy"
+  },
+  {
+    "id": "meat-pixels-v24-live",
+    "title": "Meat Pixels v24 \u2014 The Meat Grows and Eats",
+    "kind": "game",
+    "featured": true,
+    "tags": [
+      "meat-pixels",
+      "playable",
+      "powder",
+      "32-elements"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2026-12-25",
+    "url": "/games/play/meat-pixels/",
+    "body": "Make the 32 elements do stuff. the meat will win, usually. Simulate photos, Random Biology, or Total War.",
+    "pin_style": "muscle"
+  },
+  {
+    "id": "apathy-flat-1",
+    "title": "The Apathy \u2014 Three Doors in Leo's Flat",
+    "kind": "game",
+    "featured": true,
+    "tags": [
+      "the-apathy",
+      "leo",
+      "london",
+      "bookshelf",
+      "cd-rack"
+    ],
+    "lore_year": 1999,
+    "lore_era": "Epoch III",
+    "posted_at": "2026-12-25",
+    "image": "/assets/games/apathy_1.webp",
+    "url": "/games/the-apathy/",
+    "body": "Sector 01 London: Main Menu, Library Du Leo (Qalamity, Armor & Artillery, Void Hunter, Chronicle of Thorton, Neo-Tokyo Pulse), and the ROM Library CD rack.",
+    "pin_style": "peel"
+  },
+  {
+    "id": "sand-sword-airy",
+    "title": "Sand Sword \u2014 Procedural Deities & Airy Desert",
+    "kind": "game",
+    "tags": [
+      "sand-sword",
+      "saurians",
+      "apis",
+      "the-apathy",
+      "epoch-1"
+    ],
+    "lore_year": -1000,
+    "lore_era": "Epoch I",
+    "posted_at": "2026-12-25",
+    "image": "/assets/games/sand_sword_1.png",
+    "url": "/games/sand-sword/",
+    "body": "Biblical-antiquity world with randomly generated deity names every playthrough\u2014even The Trog's demon name shifts per run, and Apis is a later name given to a nameless Sand Sword god. Playable across 2 levels in The Apathy and as a standalone multiplayer fork.",
+    "pin_style": "snake"
+  },
+  {
+    "id": "pappy-ledgers-1944",
+    "title": "Armor & Artillery \u2014 Pappy's War Ledgers",
+    "kind": "lore",
+    "tags": [
+      "armor-and-artillery",
+      "grandpappy",
+      "the-red",
+      "vaster",
+      "epoch-2"
+    ],
+    "lore_year": 1944,
+    "lore_era": "Epoch II",
+    "posted_at": "2026-12-25",
+    "url": "/games/the-apathy/",
+    "body": "Playable directly on Leo's bookshelf across the 1940s (Trench Knight on 1944 Bull Rush Crimson Serum), 1950s (Korean War helicopter pilot Longbow), and 1960s. Grandpappy links Leo, Wallace, and Carolyn.",
+    "pin_style": "fir"
+  },
+  {
+    "id": "eddy-lamont-2002",
+    "title": "Lamont Chronicle \u2014 Before the Northwest Closure",
+    "kind": "game",
+    "tags": [
+      "the-apathy",
+      "eddy",
+      "lamont",
+      "wakakashira",
+      "vaster"
+    ],
+    "lore_year": 2002,
+    "lore_era": "Epoch III",
+    "posted_at": "2026-12-25",
+    "image": "/assets/games/apathy_2.webp",
+    "url": "/games/the-apathy/",
+    "body": "Edgar & Eddy operating in coastal Lamont before the ~2003-ish Northwest high-rise closure\u2014clashing with Vaster Corp and licensed Yakuza subsidiary Wakakashira.",
+    "pin_style": "shadow"
+  },
+  {
+    "id": "wallace-weston-2004",
+    "title": "The Deerhunter \u2014 Weston Post-Closure 2004",
+    "kind": "lore",
+    "tags": [
+      "the-apathy",
+      "wallace",
+      "weston",
+      "vaster",
+      "grandpappy"
+    ],
+    "lore_year": 2004,
+    "lore_era": "Epoch III",
+    "posted_at": "2026-12-25",
+    "url": "/games/the-apathy/",
+    "body": "Former Vaster spec-ops veteran (until Carolyn's birth in 1994) surviving the frozen 2004 Weston waste while rich citizens live inside the blood-bank high-rise.",
+    "pin_style": "ranier"
+  },
+  {
+    "id": "neotokyo-2030",
+    "title": "Neo-Tokyo Pulse \u2014 Polar Creep Closes Japan",
+    "kind": "lore",
+    "tags": [
+      "the-apathy",
+      "neo-tokyo",
+      "lmonicka",
+      "vaster",
+      "frozen-hate"
+    ],
+    "lore_year": 2030,
+    "lore_era": "Epoch III",
+    "posted_at": "2026-12-25",
+    "url": "/games/the-apathy/",
+    "body": "Freeze and high-rise closure creep slowly from the poles toward the equator, reaching Japan in 2030 to close out The Apathy's timeline.",
+    "pin_style": "dragon"
+  },
+  {
+    "id": "rpd-descent-2045",
+    "title": "Radiopunk: Descent \u2014 Downscraper Strata",
+    "kind": "game",
+    "tags": [
+      "radiopunk",
+      "vaster",
+      "air-pharma",
+      "wakakashira",
+      "eden"
+    ],
+    "lore_year": 2045,
+    "lore_era": "Epoch IV",
+    "posted_at": "2026-12-25",
+    "url": "/games/radiopunk-descent/",
+    "body": "CDDA-inspired procedural 2.5D Doomlike started in Godot Nov 2025. Scavengers peel through collapsed concrete high-rises stamped with Air Pharma, Vaster Corp, and Wakakashira sigils while chasing First Man's trail toward Eden.",
+    "pin_style": "trim"
+  }
+]

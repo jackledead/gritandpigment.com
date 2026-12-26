@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MEAT PIXELS v24 - THE MEAT GROWS AND EATS</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { 
+    --bg: #050202; 
+    --panel: rgba(10, 5, 8, 0.95); 
+    --border: #4a0010; 
+    --text: #e0d0d0; 
+    --accent: #ff2a4b; 
+    --muted: #887777;
+    --primary-bg: rgba(255, 42, 75, 0.2);
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background: var(--bg); 
+    color: var(--text); 
+    font-family: 'Share Tech Mono', monospace; 
+    overflow: hidden; 
+    width: 100vw; 
+    height: 100dvh; 
+    touch-action: none; 
+    user-select: none; 
+    -webkit-user-select: none; 
+  }
+  
+  /* MENU UI */
+  #menu { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+    background: radial-gradient(circle at center, #1a0508 0%, #000 100%); 
+    display: flex; flex-direction: column; justify-content: center; align-items: center; 
+    z-index: 100; 
+  }
+  
+  h1 { 
+    font-family: 'VT323', monospace; font-size: 5rem; color: var(--accent); 
+    text-shadow: 0 0 15px rgba(255,0,0,0.6), 3px 3px 0px #500; 
+    margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; text-align: center; line-height: 0.9; 
+  }
+  
+  .subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 30px; text-align: center; max-width: 80%; }
+  
+  .menu-btn { 
+    background: transparent; border: 2px solid var(--border); color: var(--text); 
+    padding: 12px 24px; font-family: inherit; font-size: 1.1rem; cursor: pointer; 
+    margin: 6px; width: 80%; max-width: 300px; transition: all 0.2s; 
+    text-transform: uppercase; letter-spacing: 1px; box-shadow: inset 0 0 10px rgba(255,0,0,0.1); 
+  }
+  .menu-btn:active { transform: scale(0.95); }
+  .menu-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 20px rgba(255,40,80,0.2); }
+  
+  .slider-row { display: flex; align-items: center; gap: 12px; width: 80%; max-width: 300px; margin: 6px 0; font-size: 0.9rem; color: #aaa; }
+  .slider-row label { flex: 0 0 120px; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .slider-row span { flex: 0 0 28px; text-align: right; color: var(--accent); }
+  
+  .toggle-row { display: flex; align-items: center; gap: 12px; width: 80%; max-width: 300px; margin: 12px 0; font-size: 0.9rem; color: #aaa; cursor: pointer; }
+  .toggle-box { width: 20px; height: 20px; border: 2px solid var(--border); background: transparent; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 16px; font-weight: bold; }
+  
+  /* GAME UI */
+  #game-ui { display: none; position: relative; width: 100%; height: 100%; background: var(--bg); }
+  
+  #top-bar { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 44px; 
+    background: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.5)); 
+    display: flex; justify-content: space-between; align-items: center; padding: 0 10px; z-index: 10; pointer-events: auto;
+  }
+  
+  .top-btn { 
+    background: var(--panel); border: 1px solid var(--border); color: var(--text); 
+    padding: 6px 10px; font-family: inherit; cursor: pointer; border-radius: 4px; font-size: 0.8rem; transition: 0.1s;
+  }
+  .top-btn:active { background: var(--accent); color: #000; }
+  .top-btn:hover { border-color: var(--accent); }
+  .top-btn.active { border-color: var(--accent); color: var(--accent); }
+  
+  .top-info { font-size: 0.8rem; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .info-highlight { color: var(--accent); }
+  
+  /* CANVAS CONTAINER */
+  #canvas-container { position: absolute; top: 44px; left: 0; z-index: 1; }
+  canvas { display: block; image-rendering: pixelated; position: absolute; top: 0; left: 0; }
+  
+  /* BOTTOM BAR */
+  #bottom-bar { 
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 110px; 
+    background: rgba(5,2,2,0.9); border-top: 2px solid var(--border); 
+    display: flex; gap: 8px; padding: 6px 8px; z-index: 10; pointer-events: auto;
+  }
+  
+  .tools-panel { display: flex; flex-direction: column; gap: 6px; justify-content: center; border-right: 1px solid var(--border); padding-right: 6px; }
+  .tool-block { display: flex; flex-direction: column; gap: 2px; }
+  .tool-block label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+  .tool-block input[type=range] { width: 70px; accent-color: var(--accent); }
+  .tool-val { font-size: 0.75rem; color: var(--text); }
+  
+  .palette-scroll { 
+    flex: 1; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; 
+  }
+  .palette-scroll::-webkit-scrollbar { display: none; }
+  
+  .palette-grid { 
+    display: grid; grid-template-rows: 1fr 1fr; grid-auto-flow: column; gap: 4px; height: 100%; 
+  }
+  
+  .elem-btn { 
+    height: 100%; width: 52px; background: transparent; border: 1px solid transparent; 
+    border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; 
+    justify-content: center; gap: 2px; transition: all 0.1s; 
+  }
+  .elem-btn.active { background: var(--primary-bg); border-color: rgba(255, 42, 75, 0.8); }
+  .elem-btn:hover:not(.active) { border-color: var(--border); background: rgba(255,255,255,0.05); }
+  
+  .color-swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.8); }
+  .elem-label { font-family: inherit; font-size: 0.55rem; color: var(--text); text-transform: uppercase; text-align: center; line-height: 1; word-break: break-all; }
+
+  #photo-modal { 
+    display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.8); 
+    z-index: 20; align-items: center; justify-content: center; flex-direction: column; 
+  }
+  #photo-modal .modal-content {
+    background: var(--panel); padding: 30px; border: 1px solid var(--border); border-radius: 8px; text-align: center;
+  }
+  #photo-modal h2 { color: var(--accent); font-size: 2rem; margin-bottom: 10px; font-family: 'VT323'; }
+</style>
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menu">
+  <h1>Meat Pixels<br><span style="font-size: 1.8rem; color: #b55;">v24: THE MEAT GROWS AND EATS</span></h1>
+  <div class="subtitle">THE APOCALYPTICAL MAD GODS OF BLOOD AND VEIN AND MUSCLE.<br>SELECT YOUR SACRIFICE.</div>
+  
+  <button class="menu-btn" onclick="startGame('empty')">Empty Canvas</button>
+  <button class="menu-btn" onclick="document.getElementById('fileInput').click()">Simulate Photo</button>
+  <button class="menu-btn" onclick="startGame('biology')">Random Biology</button>
+  <button class="menu-btn" onclick="startGame('war')">&#9876; Total War</button>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+  
+  <div style="height:20px"></div>
+  
+  <div class="slider-row">
+    <label>Pixel Scale</label>
+    <input type="range" id="scaleSlider" min="2" max="8" value="4" oninput="document.getElementById('scaleVal').textContent=this.value">
+    <span id="scaleVal">4</span>
+  </div>
+  
+  <div class="toggle-row" onclick="toggleConfigGhost()">
+    <div class="toggle-box" id="ghostBox">X</div>
+    <span>Render Ghost Image / Parallax BG</span>
+  </div>
+</div>
+
+<!-- GAME UI -->
+<div id="game-ui">
+  <div id="top-bar">
+    <div style="display: flex; gap: 6px;">
+      <button class="top-btn" onclick="returnToMenu()">&#8592; MENU</button>
+      <button class="top-btn" id="weatherBtn" onclick="cycleWeather()">☀ CLEAR</button>
+      <button class="top-btn" id="pauseBtn" onclick="togglePause()">&#9208; PAUSE</button>
+      <button class="top-btn" onclick="engine.clearCanvas()">&#128465; CLEAR</button>
+    </div>
+    <div class="top-info">
+      <span id="hoverInfo">EMPTY [0,0]</span>
+      <span>|</span>
+      <span>Temp: <span id="tempInfo" class="info-highlight">20°C</span></span>
+    </div>
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="simCanvas"></canvas>
+  </div>
+  
+  <div id="photo-modal">
+    <div class="modal-content">
+      <h2>Simulation Ready</h2>
+      <p style="margin-bottom: 20px;">The world has been generated from your photo.</p>
+      <button class="menu-btn" style="width: auto;" onclick="closePhotoModal()">Begin Simulation</button>
+    </div>
+  </div>
+
+  <div id="bottom-bar">
+    <div class="tools-panel">
+      <div class="tool-block">
+        <label>Size: <span id="bSizeVal" class="tool-val">5</span></label>
+        <input type="range" id="brushSize" min="0" max="20" step="1" value="5"
+          oninput="engine.brush.size=parseInt(this.value); document.getElementById('bSizeVal').textContent=this.value;">
+      </div>
+      <div class="tool-block">
+        <label>Density: <span id="bDensVal" class="tool-val">0.70</span></label>
+        <input type="range" id="brushDensity" min="0.05" max="1" step="0.05" value="0.7"
+          oninput="engine.brush.density=parseFloat(this.value); document.getElementById('bDensVal').textContent=parseFloat(this.value).toFixed(2);">
+      </div>
+    </div>
+    <div class="palette-scroll">
+      <div class="palette-grid" id="palette-container">
+        <!-- Built by ui/palette.js -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     SCRIPT LOAD ORDER — DO NOT REARRANGE
+     1. constants   — element IDs, tags, tables (no deps)
+     2. engine      — state object + grid helpers (needs constants)
+     3. palette     — UI builder (needs constants + engine)
+     4. background  — flesh tunnel generator (needs constants + engine)
+     5. physics     — simulation update loop (needs all of above)
+     6. render      — draw loop (needs constants + engine)
+     7. photo       — image import (needs constants + engine)
+     8. input       — mouse/touch (needs engine + config)
+     9. controls    — buttons (needs engine + initEngine)
+===================================================================== -->
+<script src="data/constants.js"></script>
+<script src="core/engine.js"></script>
+<script src="ui/palette.js"></script>
+<script src="systems/background.js"></script>
+<script src="core/physics.js"></script>
+<script src="core/render.js"></script>
+<script src="systems/photo.js"></script>
+<script src="ui/input.js"></script>
+<script src="ui/controls.js"></script>
+
+</body>
+</html>

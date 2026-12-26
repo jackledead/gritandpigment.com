@@ -1,0 +1,405 @@
+{
+  "epochs": [
+    {
+      "epoch": "Epoch 0",
+      "era": "Pre-Antiquity Anchor",
+      "title": "Piston Lung",
+      "accent": "#9a8f75",
+      "tex_class": "",
+      "game_url": "",
+      "blurb": "Earliest anchor on the Jackleverse epoch spine prior to antiquity.",
+      "fork_note": ""
+    },
+    {
+      "epoch": "Epoch I",
+      "era": "Biblical-Style Antiquity",
+      "title": "Sand Sword",
+      "accent": "#d89b3b",
+      "tex_class": "tex-sand",
+      "game_url": "/games/sand-sword/",
+      "blurb": "Same world set in iron, bronze, and Silt antiquity. Exists as 2 levels inside The Apathy plus standalone multiplayer RPG (IN DEV).",
+      "fork_note": "Real-world hard fork of Radiopunk: Descent"
+    },
+    {
+      "epoch": "Epoch II",
+      "era": "1944-1950s Dieselpunk",
+      "title": "Wheelrot / Dieselworldia / Armor & Artillery / The Pact",
+      "accent": "#b66838",
+      "tex_class": "tex-fir",
+      "game_url": "",
+      "blurb": "Wheelrot finished as a UE5 demo in Aug 2025. Armor & Artillery forms Pappy's 1940s-1960s war ledgers on Leo's bookshelf.",
+      "fork_note": "Bridges into Epoch III via Library Du Leo"
+    },
+    {
+      "epoch": "Epoch III",
+      "era": "1999-2030 Polar Creep",
+      "title": "The Apathy",
+      "accent": "#d82d22",
+      "tex_class": "tex-moldy",
+      "game_url": "/games/the-apathy/",
+      "blurb": "London (Leo), Lamont (Eddy), Weston (Wallace, 2004), and Neo-Tokyo (2030). \"The high is a loan; the crash is interest.\"",
+      "fork_note": "Real-world hard fork of Radiopunk: Descent"
+    },
+    {
+      "epoch": "Epoch IV",
+      "era": "Post-2040 Permafrost",
+      "title": "Radiopunk: Descent",
+      "accent": "#21cbc2",
+      "tex_class": "tex-trim",
+      "game_url": "/games/radiopunk-descent/",
+      "blurb": "CDDA-inspired procedural 2.5D Doomlike inside collapsed concrete mega-structures centuries after The Apathy.",
+      "fork_note": "Real-world code root (started Nov 2025)"
+    }
+  ],
+  "nodes": [
+    {
+      "slug": "vaster",
+      "title": "Vaster Corporation & The Red",
+      "kind": "Power",
+      "epoch": "Cross-Epoch",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-muscle)",
+      "accent": "#d82d22",
+      "summary": "The Red is the vampires\u2014owning both The Pact and Vaster Corporation as the sole apex monopoly. The 1,000-mile brutalist high-rises are secretly metal blood banks.",
+      "notes": [
+        "Vaster Corporation sits alone at the top of the corporate hierarchy. Subordinate outfits like Air Pharma and Wakakashira operate underneath Vaster rather than alongside it.",
+        "Vaster seeded aerosolized silver molecules into the upper stratosphere to trigger the engineered ice age (Frozen Hate), driving populations into 1,000-mile high-rises whose closures creep slowly from the poles (~2003-ish US Northwest/Wyoming, 2030 Neo-Tokyo)."
+      ],
+      "links": [
+        {
+          "target": "air-pharma",
+          "relation": "Apex parent above"
+        },
+        {
+          "target": "wakakashira",
+          "relation": "Apex parent above"
+        },
+        {
+          "target": "frozen-hate",
+          "relation": "Engineered winter & Eden"
+        }
+      ]
+    },
+    {
+      "slug": "air-pharma",
+      "title": "Air Pharma",
+      "kind": "Power",
+      "epoch": "Cross-Epoch",
+      "game_slug": "sand-sword",
+      "game_url": "/games/sand-sword/",
+      "outer_tex": "var(--tex-timber)",
+      "accent": "#2a8f8a",
+      "summary": "Smaller 1960s-1980s clinical liability cutout subsidiary under Vaster Corporation, refining Green Serum from ancient Sand Sword saurian DNA.",
+      "notes": [
+        "Air Pharma operates strictly underneath Vaster Corporation, synthesizing Green Serum from saurian DNA mined from Sand Sword strata.",
+        "Its faded corporate sigils remain stamped inside collapsed ruins centuries later in Radiopunk: Descent."
+      ],
+      "links": [
+        {
+          "target": "vaster",
+          "relation": "Subordinate under"
+        },
+        {
+          "target": "saurians",
+          "relation": "Extracts Green Serum DNA from"
+        },
+        {
+          "target": "five-syringes",
+          "relation": "Refines Green Serum"
+        }
+      ]
+    },
+    {
+      "slug": "wakakashira",
+      "title": "Wakakashira",
+      "kind": "Power",
+      "epoch": "Cross-Epoch",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-tribal)",
+      "accent": "#c5b66e",
+      "summary": "Licensed West Coast Yakuza company in Lamont operating with Vaster permission; its concrete stamps endure into Radiopunk: Descent.",
+      "notes": [
+        "Spelled with a 'k' ('subservient leader'), Wakakashira operates as a subordinate licensed outfit under Vaster Corporation.",
+        "In Lamont, Edgar/Eddy opposes Wakakashira and Vaster operations along coastal transit lines before high-rise closure."
+      ],
+      "links": [
+        {
+          "target": "vaster",
+          "relation": "Licensed subordinate under"
+        },
+        {
+          "target": "eddy-lamont",
+          "relation": "Opposed in Lamont by"
+        }
+      ]
+    },
+    {
+      "slug": "grandpappy",
+      "title": "Grandpappy (War Machine)",
+      "kind": "Character",
+      "epoch": "Epoch II-III",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-fir)",
+      "accent": "#b66838",
+      "summary": "The generational link between Leo (paternal grandson) and Wallace (ex-son-in-law) / Carolyn (maternal granddaughter). Experienced in Armor & Artillery.",
+      "notes": [
+        "Played directly through Pappy's war ledgers (Armor & Artillery) on Leo's shelf across three decades: 1940s Trench Knight on 1944 Bull Rush Crimson Serum, 1950s Korean War helicopter pilot (callsign Longbow), and 1960s murderer.",
+        "Grandpappy directly trained Leo to murder while Grandma hid bodies with roses and machetes and burned old plane tickets."
+      ],
+      "links": [
+        {
+          "target": "leo",
+          "relation": "Paternal grandfather & trainer of"
+        },
+        {
+          "target": "wallace-weston",
+          "relation": "Ex-father-in-law of"
+        },
+        {
+          "target": "bookshelf-cd-rack",
+          "relation": "Ledgers housed in Library Du Leo"
+        }
+      ]
+    },
+    {
+      "slug": "leo",
+      "title": "Leo (London Highrise)",
+      "kind": "Character",
+      "epoch": "Epoch III",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-moldy)",
+      "accent": "#2d5d5b",
+      "summary": "Lifelong civilian resident of Sector 01 London who does not know he is technically a supervillain cursed with blue saurian/dragon blood magic.",
+      "notes": [
+        "Leo is completely dissociated from Air Pharma and never served as a clinical test subject.",
+        "Carrying both Grandpappy's bloodline and an evil blue/azure saurian/dragon blood magic curse, he moves between London streets, concrete drops toward Adine, two Sand Sword crossover levels, and the three doors of his flat."
+      ],
+      "links": [
+        {
+          "target": "grandpappy",
+          "relation": "Grandson & trainee of"
+        },
+        {
+          "target": "bookshelf-cd-rack",
+          "relation": "Flat wired to"
+        },
+        {
+          "target": "vaster",
+          "relation": "Lives in Sector 01 under"
+        }
+      ]
+    },
+    {
+      "slug": "eddy-lamont",
+      "title": "Edgar \"Eddy\" & Lamont",
+      "kind": "Character",
+      "epoch": "Epoch III",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-shadow)",
+      "accent": "#21cbc2",
+      "summary": "Technically a superhero operating in coastal Lamont (high-rise not yet closed in 2002), born out of Marshall's tabletop campaigns.",
+      "notes": [
+        "Lamont forms one of the core campaigns inside The Apathy alongside Leo and Wallace.",
+        "Before the ~2003-ish Northwest high-rise closure hits Wyoming, Washington, Lamont, and the Orcott Basin, Eddy runs coastal operations alongside Mimi against Wakakashira and Vaster Corp."
+      ],
+      "links": [
+        {
+          "target": "wakakashira",
+          "relation": "Clashes with in Lamont"
+        },
+        {
+          "target": "wallace-weston",
+          "relation": "Fellow Epoch III campaign lead"
+        }
+      ]
+    },
+    {
+      "slug": "wallace-weston",
+      "title": "Wallace (The Deerhunter)",
+      "kind": "Character",
+      "epoch": "Epoch III",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-ranier)",
+      "accent": "#d89b3b",
+      "summary": "Former Vaster Corp spec ops soldier (until Carolyn's birth in 1994) surviving the frozen 2004 post-closure Weston, Wyoming waste.",
+      "notes": [
+        "By 2004 the Northwest high-rise has closed: the rich eat, smoke, and code inside while Wallace survives in Weston where half the businesses still run.",
+        "Wallace's 1980s military training flashbacks follow Grandpappy's 1940s-1960s ledgers chronologically as he hunts Grandpappy's missing lambskin ledgers."
+      ],
+      "links": [
+        {
+          "target": "grandpappy",
+          "relation": "Ex-son-in-law hunting ledgers of"
+        },
+        {
+          "target": "vaster",
+          "relation": "Former spec ops for (until 1994)"
+        }
+      ]
+    },
+    {
+      "slug": "bookshelf-cd-rack",
+      "title": "Library Du Leo & ROM Library",
+      "kind": "Artifact / Room",
+      "epoch": "Epoch III",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-shag)",
+      "accent": "#dfd07d",
+      "summary": "The physical Bookshelf and optical CD Rack in Leo's Sector 01 flat, housing playable anthology volumes, discs, and the Qalamity ROM.",
+      "notes": [
+        "Library Du Leo includes Qalamity: Chronicles of Celsa (1984-1996), Armor & Artillery: Field Journals (1944), Renegade: Dieselworld (1949), The Lambskin Ledgers (1965-1966), The Chronicle of Thorton, Void Hunter: Sector 2330 AD, and Neo-Tokyo Pulse: L-Monicka.",
+        "The ROM Library holds BPM-synced music discs (Acid, Washed Up) and arcade discs including Chosin Basin '52 and Blood Meridian '94."
+      ],
+      "links": [
+        {
+          "target": "leo",
+          "relation": "Housed in flat of"
+        },
+        {
+          "target": "tabletop-multiverse",
+          "relation": "Archives Qalamity via ROM"
+        },
+        {
+          "target": "grandpappy",
+          "relation": "Contains war ledgers of"
+        }
+      ]
+    },
+    {
+      "slug": "procedural-gods",
+      "title": "Procedural Deities, The Trog & Apis",
+      "kind": "Entity",
+      "epoch": "Cross-Epoch",
+      "game_slug": "sand-sword",
+      "game_url": "/games/sand-sword/",
+      "outer_tex": "var(--tex-sand)",
+      "accent": "#d89b3b",
+      "summary": "Sand Sword generates random deity names per playthrough\u2014even The Trog's demon name changes every run. Apis is a later name given to a nameless Sand Sword god.",
+      "notes": [
+        "Unlike later eras where certain entities carry fixed names, Sand Sword does not lock a single static pantheon list\u2014its deity names roll procedurally each run, and even The Trog's demon name changes every playthrough.",
+        "Apis (Apis Taurus), who loves food and mathematics and appears across TVs and laptops in The Apathy's mini-games, is a later name attached to an originally nameless Sand Sword god."
+      ],
+      "links": [
+        {
+          "target": "saurians",
+          "relation": "Shared Epoch I world"
+        },
+        {
+          "target": "leo",
+          "relation": "Haunts Epoch III London"
+        }
+      ]
+    },
+    {
+      "slug": "saurians",
+      "title": "Saurians, Pig People & Silt",
+      "kind": "Lineage",
+      "epoch": "Epoch I",
+      "game_slug": "sand-sword",
+      "game_url": "/games/sand-sword/",
+      "outer_tex": "var(--tex-sand)",
+      "accent": "#2a8f8a",
+      "summary": "Epoch I Sand Sword inhabitants\u2014Verdant, Crimson, and Azure Saurians alongside Pig People, cast bronze, and Silt\u2014supplying the DNA mined for Green Serum.",
+      "notes": [
+        "Sand Sword renders this antiquity using 2.5D physical hand models, RGB channel-packed inked portraits, and a tag-driven Synthesis Workbench.",
+        "Thorton the Pig Man stars in The Chronicle of Thorton: Silt & Scale on Leo's bookshelf, while ancient saurian DNA links Epoch I straight to Air Pharma's Green Serum."
+      ],
+      "links": [
+        {
+          "target": "air-pharma",
+          "relation": "DNA extracted for Green Serum by"
+        },
+        {
+          "target": "procedural-gods",
+          "relation": "World of"
+        }
+      ]
+    },
+    {
+      "slug": "frozen-hate",
+      "title": "The Frozen Hate & Eden",
+      "kind": "Event",
+      "epoch": "Epoch III-IV",
+      "game_slug": "radiopunk-descent",
+      "game_url": "/games/radiopunk-descent/",
+      "outer_tex": "var(--tex-trim)",
+      "accent": "#21cbc2",
+      "summary": "Vaster Corp's engineered silver-molecule ice age forcing humanity into 1,000-mile blood-bank high-rises\u2014ending centuries later in Radiopunk: Descent.",
+      "notes": [
+        "High-rise closure creeps from the poles toward the equator (~2003-ish Wyoming/Washington/Lamont/Orcott Basin, 2030 Neo-Tokyo Japan).",
+        "Centuries later in Radiopunk: Descent, scavengers drop into collapsed concrete mega-structures chasing the trail of First Man, who sought Eden (vampire elite heaven)."
+      ],
+      "links": [
+        {
+          "target": "vaster",
+          "relation": "Engineered by"
+        },
+        {
+          "target": "five-syringes",
+          "relation": "Separate from syringe system"
+        }
+      ]
+    },
+    {
+      "slug": "five-syringes",
+      "title": "The Five Syringes",
+      "kind": "Cosmology",
+      "epoch": "Cross-Epoch",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-muscle)",
+      "accent": "#d82d22",
+      "summary": "The five-color syringe system governing The Apathy: Black (Rot), Red (Vampiric), Yellow (Adrenal), Blue (Sight/Radar), and Green (Saurian Strength).",
+      "notes": [
+        "Black (Rot) is wielded by the Sunken Ladies and poisons ordinary organisms; Red (1944 Crimson Serum) fuels The Red's vampires and Grandpappy's Trench Knight bullrush.",
+        "Yellow drives adrenal neuro-reflexes, Blue sharpens sight/radar, and Green grants muscular strength and resistance from ancient Sand Sword saurian DNA."
+      ],
+      "links": [
+        {
+          "target": "vaster",
+          "relation": "Red belongs to"
+        },
+        {
+          "target": "air-pharma",
+          "relation": "Green refined by"
+        },
+        {
+          "target": "saurians",
+          "relation": "Green sourced from"
+        }
+      ]
+    },
+    {
+      "slug": "tabletop-multiverse",
+      "title": "Tabletop Multiverse (Qalamity, Icarus V, Mad World, MIPS)",
+      "kind": "Pillar I",
+      "epoch": "Cross-Epoch",
+      "game_slug": "the-apathy",
+      "game_url": "/games/the-apathy/",
+      "outer_tex": "var(--tex-gold)",
+      "accent": "#c5b66e",
+      "summary": "Pillar I of the connected continuum: Dumb World tabletop campaigns (Qalamity, Icarus V/Pradu, Mad World 2100, MIPS) archived diegetically in The Apathy.",
+      "notes": [
+        "Runs on the Dumb World PbtA engine (Hot, Cool, Sharp, Weird\u2014no Hard stat) alongside SWADE history, Tapeman's Twin Falls Grove preservation cache, and KitKat's 1999 Nirvana broadcast toward unbuilt 3001 AD convergence.",
+        "Lives directly inside Leo's Sector 01 flat as the playable Qalamity: Chronicles of Celsa (1984-1996) ROM on Library Du Leo."
+      ],
+      "links": [
+        {
+          "target": "bookshelf-cd-rack",
+          "relation": "Archived as Qalamity ROM inside"
+        },
+        {
+          "target": "eddy-lamont",
+          "relation": "Shares tabletop origin with"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "posts": [
+    {
+      "title": "First tide note (starter post)",
+      "date": "2026-12-25",
+      "tag": "Notes",
+      "image": "",
+      "body": "Starter placeholder for thebreathingsea.\n\nOpen tools/breathingsea_editor.html in any browser to add, edit, or delete posts and export a clean thebreathingsea.json file."
+    }
+  ]
+}

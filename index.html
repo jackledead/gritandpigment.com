@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grit &amp; Pigment LLC // Marshall Hiatt</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+</head>
+<body data-layout="gp">
+  <script>
+    (function () {
+      var q = new URLSearchParams(window.location.search).get("view");
+      var saved = "";
+      try { saved = localStorage.getItem("gp_layout") || ""; } catch (e) {}
+      if (q === "sea" || (q !== "gp" && saved === "sea")) document.body.dataset.layout = "sea";
+    })();
+  </script>
+  <div id="gp-nav"></div>
+  <main id="view-gp">
+
+  <section class="gp-ochre-crown">
+    <div class="gp-crown-emblem">
+      <span class="gp-crown-glyph">GP</span>
+      <img src="/assets/ui/gp_logo.png" alt="Grit & Pigment"
+           onload="this.parentElement.classList.add('has-real-logo');var g=this.parentElement.querySelector('.gp-crown-glyph');if(g)g.style.display='none';"
+           onerror="this.remove()" />
+    </div>
+  </section>
+
+  <div class="gp-banner-zone">
+    <div class="gp-marker-card">
+      <a class="gp-marker-img-link" href="https://jackledead.itch.io/" target="_blank" rel="noopener">
+        <img class="gp-marker-img" src="/assets/ui/banner_marker.png" alt="Marshall Hiatt — Grit & Pigment LLC"
+             onload="var c=this.closest('.gp-marker-card');c.classList.add('has-marker-img');c.querySelectorAll('.gp-marker-name,.gp-marker-roles,.gp-marker-bottom').forEach(function(el){el.style.display='none';});"
+             onerror="this.parentElement.remove()" />
+      </a>
+      <h1 class="gp-marker-name">Marshall Hiatt</h1>
+      <div class="gp-marker-roles">Owner<br />Artist<br />Developer</div>
+      <div class="gp-marker-bottom">
+        <a class="gp-bracket-link" href="https://jackledead.itch.io/" target="_blank" rel="noopener">[[ jackledead.itch.io ]]</a>
+        <span>Grit &amp; Pigment LLC</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="y2k-marquee-wrap" aria-hidden="true">
+    <div class="y2k-marquee-track">
+      <span>GRIT &amp; PIGMENT 2026</span>
+      <span>PLAY MEAT POND, MEAT PIXELS &amp; PICKXEL MECHA IN-BROWSER</span>
+      <span>NO COMMISSIONS // TIP ON ITCH.IO</span>
+      <span>OUROBOROS BOX: APATHY // RADIOPUNK // SAND SWORD</span>
+      <span>PYTHON SHENANIGANS + OMNI MORPHER + SYNTH LAB</span>
+      <span>GRIT &amp; PIGMENT 2026</span>
+      <span>PLAY MEAT POND, MEAT PIXELS &amp; PICKXEL MECHA IN-BROWSER</span>
+    </div>
+  </div>
+
+  <div id="y2k-gif-bar" class="y2k-gif-bar">
+    <a class="y2k-stamp-pill is-red" data-pocket="mecha" href="/games/play/pickxel-mecha/"><span class="pocket-label">PLAY PICKXEL MECHA &rarr;</span></a>
+    <a class="y2k-stamp-pill is-cyan" data-pocket="pond" href="/games/play/meat-pond/"><span class="pocket-label">PLAY MEAT POND &rarr;</span></a>
+    <a class="y2k-stamp-pill is-pink" data-pocket="meat" href="/games/play/meat-pixels/"><span class="pocket-label">PLAY MEAT PIXELS &rarr;</span></a>
+    <a class="y2k-stamp-pill is-acid" data-pocket="triangles" href="/playground/"><span class="pocket-label">Y2K PLAYGROUND &rarr;</span></a>
+  </div>
+
+  <section class="gp-spotlight-wrap" aria-label="Chosen Articles & Pages">
+    <div id="home-featured-picks" class="gp-spotlight-grid"></div>
+  </section>
+
+  <div class="gp-tape" aria-hidden="true">
+    <span class="gp-tape-cut">/// OUROBOROS BOX /// THE APATHY /// RADIOPUNK: DESCENT /// SAND SWORD ///</span>
+  </div>
+
+  <section class="gp-ouroboros-wall">
+    <div class="gp-inner">
+      <h2 class="gp-slam-head">The Ouroboros Box</h2>
+      <p class="gp-slam-sub">Three connected epochs. Two forks from Radiopunk: Descent + separate browser micro-lite.</p>
+      <div id="home-ouroboros" class="gp-box-grid"></div>
+    </div>
+  </section>
+
+  <section class="gp-feed-band">
+    <h2 class="gp-slam-head">Chaos Scrapbook Feed</h2>
+    <p id="gp-trail-note" class="gp-slam-sub">Click any card to teach the local Trail recommendation sort.</p>
+    <div id="gp-feed-controls" class="feed-controls"></div>
+    <div id="gp-masonry" class="pin-masonry" data-limit="9"></div>
+    <p style="text-align:right;margin-top:6px;"><a class="y2k-stamp-pill is-acid" href="/feed/">Open Full Feed &rarr;</a></p>
+  </section>
+
+  <section class="gp-floor">
+    <div class="gp-flyer">
+      <h2>Tools, Tiles &amp; Itch</h2>
+      <div id="home-moneymakers" class="gp-moneymaker-list"></div>
+    </div>
+
+    <div class="gp-right-stack">
+      <div class="gp-crt">
+        <div class="gp-crt-screen">
+          <h2 class="gp-crt-head" id="report-stamp">&gt; ACTIVE BUILD LOG</h2>
+          <div id="home-updates-list"></div>
+        </div>
+      </div>
+
+      <div id="contact" class="gp-support-slab">
+        <img class="gp-mascot-stamp" src="/assets/ui/mascot.png" alt="Mascot" onerror="this.remove()" />
+        <div class="gp-support-slab-in">
+          <h2>Support &amp;<br />Direct Line</h2>
+          <span class="gp-no-comm-stamp">Not Taking Commissions</span>
+          <p class="gp-support-copy">No custom slots or freelance hire. Back the games and tools via tips on itch.io or Threadless prints.</p>
+          <div class="gp-support-row"><span>Tip on Itch</span><a href="https://jackledead.itch.io/radiopunk-descent" target="_blank" rel="noopener">Radiopunk: Descent &rarr;</a></div>
+          <div class="gp-support-row"><span>Tools / Synths</span><a href="https://jackledead.itch.io/synthartia" target="_blank" rel="noopener">SynthArtia</a> / <a href="https://jackledead.itch.io/mandalsand-sand-and-symmetry" target="_blank" rel="noopener">MandalSand</a></div>
+          <div class="gp-support-row"><span>Prints &amp; Tees</span><a href="https://gritandpigment.threadless.com/" target="_blank" rel="noopener">Threadless &rarr;</a></div>
+          <div class="gp-support-row"><span>Direct Mail</span><a href="mailto:contact@gritandpigment.com">contact@gritandpigment.com</a></div>
+          <a class="gp-support-more" href="/contact/">How Tipping Works &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gp-portal-strip">
+    <a class="gp-portal-btn hub" data-pocket="meat" href="/hub/"><strong class="pocket-title">Art Hub</strong><span>Artwork archive &amp; studies</span></a>
+    <a class="gp-portal-btn lore" data-pocket="scav" href="/lore/"><strong class="pocket-title">Timeline</strong><span>World-Anvil dual-date Jackleverse</span></a>
+    <a class="gp-portal-btn thread" data-pocket="mecha" href="/games/"><strong class="pocket-title">Games Arcade</strong><span>Meat Pond, Meat Pixels, Pickxel Mecha + Ouroboros</span></a>
+    <a class="gp-portal-btn play" data-pocket="triangles" href="/playground/"><strong class="pocket-title">Playground</strong><span>GIFs, Omni Morpher, Synth &amp; Python Shenanigans</span></a>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    function hEsc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    try {
+      const d = await (await fetch("/data/games.json", { cache: "no-store" })).json();
+      document.getElementById("home-ouroboros").innerHTML = (d.ouroboros || []).map(g => {
+        const ext = g.external ? ' target="_blank" rel="noopener"' : "";
+        const op = g.url ? `<a class="gp-box-item ${hEsc(g.style||"")}" href="${hEsc(g.url)}"${ext}>` : `<div class="gp-box-item ${hEsc(g.style||"")}">`;
+        const cl = g.url ? "</a>" : "</div>";
+        return `${op}<div><div class="gp-box-num">${hEsc(g.label||"")}</div><h3>${hEsc(g.title)}</h3><p>${hEsc(g.blurb||"")}</p></div><div class="gp-box-action">${hEsc(g.cta||"")}</div>${cl}`;
+      }).join("");
+      document.getElementById("home-moneymakers").innerHTML = (d.money_makers || []).map(g => {
+        const ext = g.external ? ' target="_blank" rel="noopener"' : "";
+        return `<a class="gp-mm-row" href="${hEsc(g.url)}"${ext}><span>${hEsc(g.title)}</span><span class="gp-mm-tag">${hEsc(g.tag||"LIVE")}</span></a>`;
+      }).join("");
+    } catch (_) {}
+    try {
+      const d = await (await fetch("/data/updates.json", { cache: "no-store" })).json();
+      if (d.stamp) document.getElementById("report-stamp").textContent = "> BUILD LOG // " + d.stamp;
+      document.getElementById("home-updates-list").innerHTML = (d.items || []).map(it => {
+        const p = Math.max(0, Math.min(100, Number(it.percent)||0));
+        return `<div class="gp-log-line"><span>${hEsc(it.name)}</span><span>${hEsc(it.status||p+"%")}</span><div class="gp-bar-track"><div class="gp-bar-fill" style="width:${p}%"></div></div></div>`;
+      }).join("");
+    } catch (_) {}
+    try {
+      const d = await (await fetch("/data/thebreathingsea.json", { cache: "no-store" })).json();
+      let posts = Array.isArray(d) ? d : (d.posts || []), tag = "All";
+      function drawSea() {
+        const tags = ["All"];
+        posts.forEach(p => { const t = p.tag || "Notes"; if (!tags.includes(t)) tags.push(t); });
+        const bar = document.getElementById("sea-filters");
+        bar.innerHTML = tags.map(t => `<button class="sea-pill${t===tag?" is-active":""}" type="button" data-t="${hEsc(t)}">${hEsc(t)}</button>`).join("");
+        bar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { tag = b.dataset.t; drawSea(); }));
+        const vis = tag === "All" ? posts : posts.filter(p => (p.tag || "Notes") === tag);
+        document.getElementById("sea-posts").innerHTML = vis.length ? vis.map(p => {
+          const paras = String(p.body||"").split(/\n\s*\n/).filter(Boolean).map(l=>`<p>${hEsc(l).replace(/\n/g,"<br />")}</p>`).join("");
+          const img = p.image ? `<img src="${hEsc(p.image)}" alt="${hEsc(p.title||"")}" loading="lazy" />` : "";
+          return `<article class="sea-post"><p class="sea-post-meta">${hEsc(p.date||"")} &middot; ${hEsc(p.tag||"Notes")}</p><h2>${hEsc(p.title||"Untitled")}</h2>${img}${paras}</article>`;
+        }).join("") : '<p style="text-align:center;color:var(--sea-muted);">No posts yet.</p>';
+      }
+      drawSea();
+    } catch (_) {}
+  });
+  </script>
+
+  </main>
+  <main id="view-sea" class="sea-shell">
+    <header class="sea-header">
+      <p class="sea-kicker">Layout B &middot; Journal &amp; Notes</p>
+      <h1 class="sea-title">thebreathingsea</h1>
+      <p class="sea-subtitle">A quieter tide of studio notes, textiles, sketches, and small observations.</p>
+    </header>
+    <div id="sea-filters" class="sea-filters"></div>
+    <div id="sea-posts"><p style="text-align:center;color:var(--sea-muted);">Loading posts...</p></div>
+  </main>
+  <div id="gp-footer"></div>
+  <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
+  <script src="/assets/js/feed-web.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Shenanigans // Grit &amp; Pigment</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+</head>
+<body data-layout="gp">
+  <div id="gp-nav"></div>
+  <main id="view-gp">
+
+  <div class="page-wrap">
+    <div class="page-head"><h1>Jackledead Python Shenanigans</h1><span class="muted-note">Auto-parsed .py downloads + live HTML5 browser ports</span></div>
+    <div class="zine-collage-scatter">
+      <div class="zine-scrap" style="--scrap-tex:var(--tex-peel);"><div class="zine-scrap-in"><h3>Live In-Browser Remakes</h3>Playable HTML5 conversions right on-site: <a href="/playground/#tab-triangles" style="color:var(--blood);font-weight:900;">Pastel Triangles (triangles1c.py)</a> and <a href="/playground/#tab-omni" style="color:var(--blood);font-weight:900;">Omni Morpher Web (omni7.py)</a>.</div></div>
+      <div class="zine-scrap" style="--scrap-tex:var(--tex-dragon);"><div class="zine-scrap-in"><h3>Distribute .py Scripts</h3>Drop shareable Python files into <code>python_drop/</code> and run <code>python build_site.py</code>. Imports, docstrings, classes, and download links build automatically.</div></div>
+    </div>
+    <div id="sh-list" class="g-rack"></div>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const list = await (await fetch("/data/python_shenanigans.json", { cache: "no-store" })).json();
+      const host = document.getElementById("sh-list");
+      if (!list.length) { host.innerHTML = '<p class="muted-note">Drop .py scripts into <code>python_drop/</code> and run <code>python build_site.py</code> to list downloadable Python files here.</p>'; return; }
+      host.innerHTML = list.map(s => `<div class="g-card" style="--gc-tex:var(--tex-trim)"><div class="g-card-in"><div><h3>${s.file}</h3><p>${s.summary}</p><p><strong>Imports:</strong> ${(s.imports || []).join(", ") || "stdlib"}<br /><strong>Symbols:</strong> ${(s.classes || []).concat(s.functions || []).slice(0, 6).join(", ") || "script"}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="y2k-stamp-pill is-acid" href="${s.download_url}" download>Download .py</a>${s.web_port ? `<a class="y2k-stamp-pill is-cyan" href="${s.web_port}">Web Port &rarr;</a>` : ""}</div></div></div>`).join("");
+    } catch (_) {}
+  });
+  </script>
+
+  </main>
+  <div id="gp-footer"></div>
+  <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
+
+</body>
+</html>
