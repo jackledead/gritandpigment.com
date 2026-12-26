@@ -1,0 +1,1026 @@
+[
+  {
+    "key": "vredit",
+    "title": "Vredit",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "vredit",
+        "display_name": "Vredit",
+        "item_category": "Currency",
+        "base_value": "1",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_vredit.webp",
+        "source_file": "ContentDB.gd#vredit"
+      }
+    }
+  },
+  {
+    "key": "11mm_vaster_load",
+    "title": "11mm Vaster Load",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "ammo_11mm",
+        "display_name": "11mm Vaster Load",
+        "item_category": "Ammo",
+        "base_value": "3",
+        "damage": "11",
+        "icon_web": "/assets/wiki/lite_ammo_11mm.webp",
+        "source_file": "ContentDB.gd#ammo_11mm"
+      }
+    }
+  },
+  {
+    "key": "12_gauge_buckshot",
+    "title": "12 Gauge Buckshot",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "ammo_12g",
+        "display_name": "12 Gauge Buckshot",
+        "item_category": "Ammo",
+        "base_value": "6",
+        "damage": "6",
+        "icon_web": "/assets/wiki/lite_ammo_12g.webp",
+        "source_file": "ContentDB.gd#ammo_12g"
+      }
+    }
+  },
+  {
+    "key": "chemical_cell",
+    "title": "Chemical Cell",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chem_cell",
+        "display_name": "Chemical Cell",
+        "item_category": "Ammo",
+        "base_value": "8",
+        "damage": "10",
+        "icon_web": "/assets/wiki/lite_chem_cell.webp",
+        "source_file": "ContentDB.gd#chem_cell"
+      }
+    }
+  },
+  {
+    "key": "battery",
+    "title": "Battery",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "battery",
+        "display_name": "Battery",
+        "item_category": "Ammo",
+        "base_value": "25",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_battery.webp",
+        "source_file": "ContentDB.gd#battery"
+      }
+    }
+  },
+  {
+    "key": "arrow",
+    "title": "Arrow",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "arrow",
+        "display_name": "Arrow",
+        "item_category": "Ammo",
+        "base_value": "4",
+        "damage": "9",
+        "icon_web": "/assets/wiki/lite_arrow.webp",
+        "source_file": "ContentDB.gd#arrow"
+      }
+    }
+  },
+  {
+    "key": "fire_arrow",
+    "title": "Fire Arrow",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_arrow",
+        "display_name": "Fire Arrow",
+        "item_category": "Ammo",
+        "base_value": "9",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_fire_arrow.webp",
+        "source_file": "ContentDB.gd#fire_arrow"
+      }
+    }
+  },
+  {
+    "key": "vaster_carbine_m30",
+    "title": "Vaster Carbine M30",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "carbine",
+        "display_name": "Vaster Carbine M30",
+        "item_category": "Weapon",
+        "base_value": "160",
+        "damage": "18",
+        "icon_web": "/assets/wiki/lite_carbine.webp",
+        "source_file": "ContentDB.gd#carbine"
+      }
+    }
+  },
+  {
+    "key": "vaster_police_pistol",
+    "title": "Vaster Police Pistol",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "police_pistol",
+        "display_name": "Vaster Police Pistol",
+        "item_category": "Weapon",
+        "base_value": "95",
+        "damage": "13",
+        "icon_web": "/assets/wiki/lite_police_pistol.webp",
+        "source_file": "ContentDB.gd#police_pistol"
+      }
+    }
+  },
+  {
+    "key": "pipe_pistol_loaded",
+    "title": "Pipe Pistol (Loaded)",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "pipe_pistol",
+        "display_name": "Pipe Pistol (Loaded)",
+        "item_category": "Weapon",
+        "base_value": "30",
+        "damage": "34",
+        "icon_web": "/assets/wiki/lite_pipe_pistol.webp",
+        "source_file": "ContentDB.gd#pipe_pistol"
+      }
+    }
+  },
+  {
+    "key": "pump_action_shotgun",
+    "title": "Pump Action Shotgun",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "pump_shotgun",
+        "display_name": "Pump Action Shotgun",
+        "item_category": "Weapon",
+        "base_value": "185",
+        "damage": "7",
+        "icon_web": "/assets/wiki/lite_pump_shotgun.webp",
+        "source_file": "ContentDB.gd#pump_shotgun"
+      }
+    }
+  },
+  {
+    "key": "radiosmg",
+    "title": "RadioSMG",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "radio_smg",
+        "display_name": "RadioSMG",
+        "item_category": "Weapon",
+        "base_value": "210",
+        "damage": "10",
+        "icon_web": "/assets/wiki/lite_radio_smg.webp",
+        "source_file": "ContentDB.gd#radio_smg"
+      }
+    }
+  },
+  {
+    "key": "vaster_chemthrower",
+    "title": "Vaster Chemthrower",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chemthrower",
+        "display_name": "Vaster Chemthrower",
+        "item_category": "Weapon",
+        "base_value": "220",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_chemthrower.webp",
+        "source_file": "ContentDB.gd#chemthrower"
+      }
+    }
+  },
+  {
+    "key": "vaster_breaching_hook",
+    "title": "Vaster Breaching Hook",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "breaching_hook",
+        "display_name": "Vaster Breaching Hook",
+        "item_category": "Weapon",
+        "base_value": "140",
+        "damage": "8",
+        "icon_web": "/assets/wiki/lite_breaching_hook.webp",
+        "source_file": "ContentDB.gd#breaching_hook"
+      }
+    }
+  },
+  {
+    "key": "shock_javelin",
+    "title": "Shock Javelin",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "shock_jav",
+        "display_name": "Shock Javelin",
+        "item_category": "Weapon",
+        "base_value": "55",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_shock_jav.webp",
+        "source_file": "ContentDB.gd#shock_jav"
+      }
+    }
+  },
+  {
+    "key": "cyberskull",
+    "title": "Cyberskull",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "cyberskull",
+        "display_name": "Cyberskull",
+        "item_category": "Weapon",
+        "base_value": "75",
+        "damage": "28",
+        "icon_web": "/assets/wiki/lite_cyberskull.webp",
+        "source_file": "ContentDB.gd#cyberskull"
+      }
+    }
+  },
+  {
+    "key": "fire_grenade",
+    "title": "Fire Grenade",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_grenade",
+        "display_name": "Fire Grenade",
+        "item_category": "Weapon",
+        "base_value": "45",
+        "damage": "24",
+        "icon_web": "/assets/wiki/lite_fire_grenade.webp",
+        "source_file": "ContentDB.gd#fire_grenade"
+      }
+    }
+  },
+  {
+    "key": "knife",
+    "title": "Knife",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "knife",
+        "display_name": "Knife",
+        "item_category": "Weapon",
+        "base_value": "25",
+        "damage": "9",
+        "icon_web": "/assets/wiki/lite_knife.webp",
+        "source_file": "ContentDB.gd#knife"
+      }
+    }
+  },
+  {
+    "key": "lead_pipe",
+    "title": "Lead Pipe",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "lead_pipe",
+        "display_name": "Lead Pipe",
+        "item_category": "Weapon",
+        "base_value": "28",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_lead_pipe.webp",
+        "source_file": "ContentDB.gd#lead_pipe"
+      }
+    }
+  },
+  {
+    "key": "bronze_kopesh",
+    "title": "Bronze Kopesh",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "bronze_kopesh",
+        "display_name": "Bronze Kopesh",
+        "item_category": "Weapon",
+        "base_value": "65",
+        "damage": "15",
+        "icon_web": "/assets/wiki/lite_bronze_kopesh.webp",
+        "source_file": "ContentDB.gd#bronze_kopesh"
+      }
+    }
+  },
+  {
+    "key": "iron_akinakes",
+    "title": "Iron Akinakes",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "iron_akinakes",
+        "display_name": "Iron Akinakes",
+        "item_category": "Weapon",
+        "base_value": "55",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_iron_akinakes.webp",
+        "source_file": "ContentDB.gd#iron_akinakes"
+      }
+    }
+  },
+  {
+    "key": "steel_bastard_sword",
+    "title": "Steel Bastard Sword",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "steel_bastard",
+        "display_name": "Steel Bastard Sword",
+        "item_category": "Weapon",
+        "base_value": "165",
+        "damage": "22",
+        "icon_web": "/assets/wiki/lite_steel_bastard.webp",
+        "source_file": "ContentDB.gd#steel_bastard"
+      }
+    }
+  },
+  {
+    "key": "steel_fine_axe",
+    "title": "Steel Fine Axe",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "steel_fine_axe",
+        "display_name": "Steel Fine Axe",
+        "item_category": "Weapon",
+        "base_value": "140",
+        "damage": "20",
+        "icon_web": "/assets/wiki/lite_steel_fine_axe.webp",
+        "source_file": "ContentDB.gd#steel_fine_axe"
+      }
+    }
+  },
+  {
+    "key": "throwing_axe",
+    "title": "Throwing Axe",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "throwing_axe",
+        "display_name": "Throwing Axe",
+        "item_category": "Weapon",
+        "base_value": "30",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_throwing_axe.webp",
+        "source_file": "ContentDB.gd#throwing_axe"
+      }
+    }
+  },
+  {
+    "key": "boomerang",
+    "title": "Boomerang",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "boomerang",
+        "display_name": "Boomerang",
+        "item_category": "Weapon",
+        "base_value": "45",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_boomerang.webp",
+        "source_file": "ContentDB.gd#boomerang"
+      }
+    }
+  },
+  {
+    "key": "wooden_bow",
+    "title": "Wooden Bow",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "wooden_bow",
+        "display_name": "Wooden Bow",
+        "item_category": "Weapon",
+        "base_value": "60",
+        "damage": "8",
+        "icon_web": "/assets/wiki/lite_wooden_bow.webp",
+        "source_file": "ContentDB.gd#wooden_bow"
+      }
+    }
+  },
+  {
+    "key": "nomad_horn_bow",
+    "title": "Nomad Horn Bow",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "nomad_horn_bow",
+        "display_name": "Nomad Horn Bow",
+        "item_category": "Weapon",
+        "base_value": "150",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_nomad_horn_bow.webp",
+        "source_file": "ContentDB.gd#nomad_horn_bow"
+      }
+    }
+  },
+  {
+    "key": "paladin_tome",
+    "title": "Paladin Tome",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "paladin_tome",
+        "display_name": "Paladin Tome",
+        "item_category": "Weapon",
+        "base_value": "190",
+        "damage": "22",
+        "icon_web": "/assets/wiki/lite_paladin_tome.webp",
+        "source_file": "ContentDB.gd#paladin_tome"
+      }
+    }
+  },
+  {
+    "key": "iron_bat_wand",
+    "title": "Iron Bat Wand",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "bat_wand",
+        "display_name": "Iron Bat Wand",
+        "item_category": "Weapon",
+        "base_value": "175",
+        "damage": "15",
+        "icon_web": "/assets/wiki/lite_bat_wand.webp",
+        "source_file": "ContentDB.gd#bat_wand"
+      }
+    }
+  },
+  {
+    "key": "brass_horse_bugle",
+    "title": "Brass Horse Bugle",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "horse_bugle",
+        "display_name": "Brass Horse Bugle",
+        "item_category": "Weapon",
+        "base_value": "220",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_horse_bugle.webp",
+        "source_file": "ContentDB.gd#horse_bugle"
+      }
+    }
+  },
+  {
+    "key": "toad_ocarina",
+    "title": "Toad Ocarina",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "toad_horn",
+        "display_name": "Toad Ocarina",
+        "item_category": "Weapon",
+        "base_value": "240",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_toad_horn.webp",
+        "source_file": "ContentDB.gd#toad_horn"
+      }
+    }
+  },
+  {
+    "key": "scribe_chalk",
+    "title": "Scribe Chalk",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chalk",
+        "display_name": "Scribe Chalk",
+        "item_category": "Tool",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_chalk.webp",
+        "source_file": "ContentDB.gd#chalk"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_helm",
+    "title": "Rusty Bronze Helm",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_helm",
+        "display_name": "Rusty Bronze Helm",
+        "item_category": "Wearable",
+        "base_value": "70",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_helm.webp",
+        "source_file": "ContentDB.gd#rusty_helm"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_plate",
+    "title": "Rusty Bronze Plate",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_plate",
+        "display_name": "Rusty Bronze Plate",
+        "item_category": "Wearable",
+        "base_value": "130",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_plate.webp",
+        "source_file": "ContentDB.gd#rusty_plate"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_greaves",
+    "title": "Rusty Bronze Greaves",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_greaves",
+        "display_name": "Rusty Bronze Greaves",
+        "item_category": "Wearable",
+        "base_value": "85",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_greaves.webp",
+        "source_file": "ContentDB.gd#rusty_greaves"
+      }
+    }
+  },
+  {
+    "key": "light_headwrap",
+    "title": "Light Headwrap",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "nomad_wrap",
+        "display_name": "Light Headwrap",
+        "item_category": "Wearable",
+        "base_value": "55",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_nomad_wrap.webp",
+        "source_file": "ContentDB.gd#nomad_wrap"
+      }
+    }
+  },
+  {
+    "key": "bronze_emerald_ring",
+    "title": "Bronze Emerald Ring",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "emerald_ring",
+        "display_name": "Bronze Emerald Ring",
+        "item_category": "Wearable",
+        "base_value": "160",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_emerald_ring.webp",
+        "source_file": "ContentDB.gd#emerald_ring"
+      }
+    }
+  },
+  {
+    "key": "holy_eye_necklace",
+    "title": "Holy Eye Necklace",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "holy_eye_amulet",
+        "display_name": "Holy Eye Necklace",
+        "item_category": "Wearable",
+        "base_value": "210",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_holy_eye_amulet.webp",
+        "source_file": "ContentDB.gd#holy_eye_amulet"
+      }
+    }
+  },
+  {
+    "key": "black_serum",
+    "title": "Black Serum",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "black_serum",
+        "display_name": "Black Serum",
+        "item_category": "Narcotic",
+        "base_value": "35",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_black_serum.webp",
+        "source_file": "ContentDB.gd#black_serum"
+      }
+    }
+  },
+  {
+    "key": "blue_serum",
+    "title": "Blue Serum",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "blue_serum",
+        "display_name": "Blue Serum",
+        "item_category": "Narcotic",
+        "base_value": "65",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_blue_serum.webp",
+        "source_file": "ContentDB.gd#blue_serum"
+      }
+    }
+  },
+  {
+    "key": "green_serum",
+    "title": "Green Serum",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "green_serum",
+        "display_name": "Green Serum",
+        "item_category": "Narcotic",
+        "base_value": "60",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_green_serum.webp",
+        "source_file": "ContentDB.gd#green_serum"
+      }
+    }
+  },
+  {
+    "key": "crimson_serum",
+    "title": "Crimson Serum",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "crimson_serum",
+        "display_name": "Crimson Serum",
+        "item_category": "Narcotic",
+        "base_value": "75",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_crimson_serum.webp",
+        "source_file": "ContentDB.gd#crimson_serum"
+      }
+    }
+  },
+  {
+    "key": "yellow_serum",
+    "title": "Yellow Serum",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "yellow_serum",
+        "display_name": "Yellow Serum",
+        "item_category": "Narcotic",
+        "base_value": "85",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_yellow_serum.webp",
+        "source_file": "ContentDB.gd#yellow_serum"
+      }
+    }
+  },
+  {
+    "key": "timebomb_cocktail",
+    "title": "Timebomb Cocktail",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "timebomb",
+        "display_name": "Timebomb Cocktail",
+        "item_category": "Narcotic",
+        "base_value": "110",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_timebomb.webp",
+        "source_file": "ContentDB.gd#timebomb"
+      }
+    }
+  },
+  {
+    "key": "mint_luft_cigs",
+    "title": "Mint Luft Cigs",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "mint_lufts",
+        "display_name": "Mint Luft Cigs",
+        "item_category": "Narcotic",
+        "base_value": "15",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_mint_lufts.webp",
+        "source_file": "ContentDB.gd#mint_lufts"
+      }
+    }
+  },
+  {
+    "key": "ruby_pins_cigs",
+    "title": "Ruby Pins Cigs",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "ruby_pins",
+        "display_name": "Ruby Pins Cigs",
+        "item_category": "Narcotic",
+        "base_value": "18",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_ruby_pins.webp",
+        "source_file": "ContentDB.gd#ruby_pins"
+      }
+    }
+  },
+  {
+    "key": "vaster_corp_beer",
+    "title": "Vaster Corp Beer",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "vaster_beer",
+        "display_name": "Vaster Corp Beer",
+        "item_category": "Consumable",
+        "base_value": "18",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_vaster_beer.webp",
+        "source_file": "ContentDB.gd#vaster_beer"
+      }
+    }
+  },
+  {
+    "key": "dirty_martini",
+    "title": "Dirty Martini",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "dirty_martini",
+        "display_name": "Dirty Martini",
+        "item_category": "Consumable",
+        "base_value": "32",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_dirty_martini.webp",
+        "source_file": "ContentDB.gd#dirty_martini"
+      }
+    }
+  },
+  {
+    "key": "fire_hooch",
+    "title": "Fire Hooch",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_hooch",
+        "display_name": "Fire Hooch",
+        "item_category": "Consumable",
+        "base_value": "24",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_fire_hooch.webp",
+        "source_file": "ContentDB.gd#fire_hooch"
+      }
+    }
+  },
+  {
+    "key": "vaster_spinach",
+    "title": "Vaster Spinach",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "spinach",
+        "display_name": "Vaster Spinach",
+        "item_category": "Consumable",
+        "base_value": "25",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_spinach.webp",
+        "source_file": "ContentDB.gd#spinach"
+      }
+    }
+  },
+  {
+    "key": "vaster_sardines",
+    "title": "Vaster Sardines",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "sardines",
+        "display_name": "Vaster Sardines",
+        "item_category": "Consumable",
+        "base_value": "26",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_sardines.webp",
+        "source_file": "ContentDB.gd#sardines"
+      }
+    }
+  },
+  {
+    "key": "golden_apple",
+    "title": "Golden Apple",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "golden_apple",
+        "display_name": "Golden Apple",
+        "item_category": "Consumable",
+        "base_value": "120",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_golden_apple.webp",
+        "source_file": "ContentDB.gd#golden_apple"
+      }
+    }
+  },
+  {
+    "key": "health_kit",
+    "title": "Health Kit",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "health_kit",
+        "display_name": "Health Kit",
+        "item_category": "Consumable",
+        "base_value": "55",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_health_kit.webp",
+        "source_file": "ContentDB.gd#health_kit"
+      }
+    }
+  },
+  {
+    "key": "painkiller",
+    "title": "PAINKILLER",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "painkiller",
+        "display_name": "PAINKILLER",
+        "item_category": "Consumable",
+        "base_value": "22",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_painkiller.webp",
+        "source_file": "ContentDB.gd#painkiller"
+      }
+    }
+  },
+  {
+    "key": "radio_meat",
+    "title": "Radio Meat",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "radio_meat",
+        "display_name": "Radio Meat",
+        "item_category": "Consumable",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_radio_meat.webp",
+        "source_file": "ContentDB.gd#radio_meat"
+      }
+    }
+  },
+  {
+    "key": "salted_skewer",
+    "title": "Salted Skewer",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "salted_skewer",
+        "display_name": "Salted Skewer",
+        "item_category": "Consumable",
+        "base_value": "20",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_salted_skewer.webp",
+        "source_file": "ContentDB.gd#salted_skewer"
+      }
+    }
+  },
+  {
+    "key": "crisp_waterskin",
+    "title": "Crisp Waterskin",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "waterskin",
+        "display_name": "Crisp Waterskin",
+        "item_category": "Consumable",
+        "base_value": "18",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_waterskin.webp",
+        "source_file": "ContentDB.gd#waterskin"
+      }
+    }
+  },
+  {
+    "key": "scrap_iron",
+    "title": "Scrap Iron",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_iron",
+        "display_name": "Scrap Iron",
+        "item_category": "Resource",
+        "base_value": "14",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_iron.webp",
+        "source_file": "ContentDB.gd#scrap_iron"
+      }
+    }
+  },
+  {
+    "key": "scrap_bronze",
+    "title": "Scrap Bronze",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_bronze",
+        "display_name": "Scrap Bronze",
+        "item_category": "Resource",
+        "base_value": "16",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_bronze.webp",
+        "source_file": "ContentDB.gd#scrap_bronze"
+      }
+    }
+  },
+  {
+    "key": "scrap_wood",
+    "title": "Scrap Wood",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_wood",
+        "display_name": "Scrap Wood",
+        "item_category": "Resource",
+        "base_value": "10",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_wood.webp",
+        "source_file": "ContentDB.gd#scrap_wood"
+      }
+    }
+  },
+  {
+    "key": "scrap_bone",
+    "title": "Scrap Bone",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_bone",
+        "display_name": "Scrap Bone",
+        "item_category": "Resource",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_bone.webp",
+        "source_file": "ContentDB.gd#scrap_bone"
+      }
+    }
+  },
+  {
+    "key": "red_crystal",
+    "title": "Red Crystal",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "red_crystal",
+        "display_name": "Red Crystal",
+        "item_category": "Resource",
+        "base_value": "35",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_red_crystal.webp",
+        "source_file": "ContentDB.gd#red_crystal"
+      }
+    }
+  },
+  {
+    "key": "raw_red_meat",
+    "title": "Raw Red Meat",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "raw_meat",
+        "display_name": "Raw Red Meat",
+        "item_category": "Consumable",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_raw_meat.webp",
+        "source_file": "ContentDB.gd#raw_meat"
+      }
+    }
+  },
+  {
+    "key": "rot_meat",
+    "title": "Rot Meat",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rot_meat",
+        "display_name": "Rot Meat",
+        "item_category": "Consumable",
+        "base_value": "8",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rot_meat.webp",
+        "source_file": "ContentDB.gd#rot_meat"
+      }
+    }
+  }
+]

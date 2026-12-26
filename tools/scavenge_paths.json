@@ -1,0 +1,26 @@
+{
+  "sand_sword": {
+    "era": "Epoch I // Sand Sword",
+    "path": "E:/Documents/sand-sword-multiplayer"
+  },
+  "armor_artillery": {
+    "era": "Epoch II // Armor & Artillery (1940s)",
+    "path": "E:/Documents/the-apathy-path-b/Anthology/ArmorAndArtillery"
+  },
+  "wheelrot": {
+    "era": "Epoch II // Wheelrot & Renegade",
+    "path": "E:/Documents/the-apathy-path-b/Anthology/Renegade Dieselworldia"
+  },
+  "the_apathy": {
+    "era": "Epoch III // The Apathy",
+    "path": "E:/Documents/the-apathy-path-b"
+  },
+  "radiopunk": {
+    "era": "Epoch IV // Radiopunk: Descent",
+    "path": "E:/Documents/radiopunk-descent"
+  },
+  "ouroboros_lite": {
+    "era": "2.5D Micro Lite",
+    "path": "E:/Documents/ouroboros_box_lite"
+  }
+}
