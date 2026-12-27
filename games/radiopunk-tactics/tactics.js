@@ -1,4 +1,4 @@
-// games/radiopunk-tactics/tactics.js — TBAE Grid Skirmish + Shared items_db.json + Anon WebSocket Rooms
+// games/radiopunk-tactics/tactics.js — TBAE Grid Skirmish + Full State Sync over Anon WebSocket Rooms
 (function () {
   const COLS = 16, ROWS = 12, SZ = 48;
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
@@ -12,7 +12,7 @@
     { id: "cabbage", display_name: "Courtyard Cabbage", role: "heal", range: 1, damage: 0, ap_cost: 1, splash: 0, knockback: 0, icon: "" },
   ];
 
-  let ITEMS = FALLBACK_ITEMS, iconImgs = {};
+  let ITEMS = FALLBACK_ITEMS;
   let grid = [], elev = [], coverHp = [], units = [], turn = 1, activeSide = 0, selId = null, actionMode = "primary";
   let hover = { x: 4, y: 4 }, mode = "solo", mapIdx = 0, floats = [], gameOver = false;
   let ws = null, mySlot = 0;
@@ -34,19 +34,19 @@
     elev = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
     coverHp = Array.from({ length: ROWS }, () => new Int16Array(COLS));
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      if (idx === 0) { // Shaft 04 Pit
-        if (x >= 6 && x <= 9 && y >= 4 && y <= 7) grid[y][x] = 4; // sludge pit
+      if (idx === 0) {
+        if (x >= 6 && x <= 9 && y >= 4 && y <= 7) grid[y][x] = 4;
         if ((x === 3 || x === 12) && (y === 2 || y === 9)) { grid[y][x] = 1; elev[y][x] = 1; }
-        if ((x === 5 || x === 10) && (y === 3 || y === 8)) { grid[y][x] = 3; coverHp[y][x] = 10; } // barrel
+        if ((x === 5 || x === 10) && (y === 3 || y === 8)) { grid[y][x] = 3; coverHp[y][x] = 10; }
         if ((x === 4 || x === 11) && (y === 5 || y === 6)) { grid[y][x] = 2; coverHp[y][x] = 20; }
         if (x <= 1 || x >= 14) elev[y][x] = 1;
-        if ((x === 2 || x === 13) && (y === 2 || y === 9)) grid[y][x] = 5; // ramp
-      } else if (idx === 1) { // Frozen Overpass
+        if ((x === 2 || x === 13) && (y === 2 || y === 9)) grid[y][x] = 5;
+      } else if (idx === 1) {
         if (y >= 4 && y <= 7 && x >= 3 && x <= 12) elev[y][x] = 1;
         if ((x === 3 || x === 12) && (y === 5 || y === 6)) grid[y][x] = 5;
         if (y === 2 || y === 9) if (x % 3 === 0) { grid[y][x] = 2; coverHp[y][x] = 20; }
         if (x === 7 && (y === 5 || y === 6)) { grid[y][x] = 3; coverHp[y][x] = 10; }
-      } else { // Vaster Cargo Deck
+      } else {
         if ((x === 4 || x === 11) && y >= 2 && y <= 9 && y !== 5 && y !== 6) { grid[y][x] = 2; coverHp[y][x] = 24; }
         if ((x === 7 || x === 8) && (y === 3 || y === 8)) { grid[y][x] = 1; }
         if (x === 6 && y === 5) { grid[y][x] = 3; coverHp[y][x] = 10; }
@@ -54,7 +54,7 @@
     }
     for (let k = 0; k < 4; k++) {
       const rx = 4 + ((Math.random() * 8) | 0), ry = 1 + ((Math.random() * 10) | 0);
-      if (grid[ry][rx] === 0) grid[ry][rx] = 6; // loot cache
+      if (grid[ry][rx] === 0) grid[ry][rx] = 6;
     }
   }
 
@@ -62,16 +62,13 @@
     const defs = side === 0
       ? [["FIRSTMAN", "Snipe", "#21cbc2", ["sniper"]], ["SCAV", "Heavy", "#d9ff3b", ["gun"]], ["SCAV", "Medic", "#52ff96", ["melee", "gun"]]]
       : [["VASTER", "Troop", "#d82d22", ["gun"]], ["PHARMA", "Chem", "#ff7744", ["sniper", "gun"]], ["VASTER", "Hound", "#ff2e93", ["melee"]]];
-    return defs.map((d, i) => {
-      const w = pickByRole(d[3]);
-      return {
-        id: `${side}-${i}`, side, name: `${d[0]}-${i + 1}`, role: d[1], col: d[2],
-        x: side === 0 ? 1 : COLS - 2, y: 2 + i * 3,
-        hp: 26, maxHp: 26, ac: 11 + (i === 1 ? 2 : 0), skill: 3, ap: 4, maxAp: 4,
-        weapon: w, splash: pickByRole(["splash"]), vice: pickByRole(["syringe", "vice"]), heal: pickByRole(["heal"]),
-        surge: 0, crash: 0, splashUses: 2, viceUses: 2, healUses: 2,
-      };
-    });
+    return defs.map((d, i) => ({
+      id: `${side}-${i}`, side, name: `${d[0]}-${i + 1}`, role: d[1], col: d[2],
+      x: side === 0 ? 1 : COLS - 2, y: 2 + i * 3,
+      hp: 26, maxHp: 26, ac: 11 + (i === 1 ? 2 : 0), skill: 3, ap: 4, maxAp: 4,
+      weapon: pickByRole(d[3]), splash: pickByRole(["splash"]), vice: pickByRole(["syringe", "vice"]), heal: pickByRole(["heal"]),
+      surge: 0, crash: 0, splashUses: 2, viceUses: 2, healUses: 2,
+    }));
   }
 
   function unitAt(x, y) { return units.find((u) => u.hp > 0 && u.x === x && u.y === y); }
@@ -88,14 +85,11 @@
     return true;
   }
   function coverBonus(tx, ty, sx, sy) {
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let cov = 0;
-    for (const [dx, dy] of dirs) {
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = tx + dx, ny = ty + dy;
       if (!inB(nx, ny)) continue;
-      if (grid[ny][nx] === 1 || grid[ny][nx] === 2) {
-        if (Math.sign(sx - tx) === dx || Math.sign(sy - ty) === dy) cov = Math.max(cov, 2);
-      }
+      if ((grid[ny][nx] === 1 || grid[ny][nx] === 2) && (Math.sign(sx - tx) === dx || Math.sign(sy - ty) === dy)) cov = Math.max(cov, 2);
     }
     return cov;
   }
@@ -144,17 +138,17 @@
       log(`${u.name} looted ${loot.display_name}!`, "#d9ff3b");
       addFloat(tx, ty, `+${loot.display_name}`, "#d9ff3b");
     }
-    if (broadcast) sendNet({ t: "move", id: u.id, x: tx, y: ty, cost });
+    if (broadcast) sendNet({ t: "move", id: u.id, x: tx, y: ty, cost, weapon: u.weapon });
     checkWin(); renderRoster();
   }
 
-  function doAttack(u, tx, ty, actType, broadcast) {
+  function doAttack(u, tx, ty, actType, broadcast, forcedRoll) {
+    let rollUsed = forcedRoll;
     if (actType === "vice") {
       if (u.ap < 1 || u.viceUses <= 0) return;
-      u.ap -= 1; u.viceUses--; u.surge = 2;
+      u.ap -= 1; u.viceUses--; u.surge = 2; u.ap += 2;
       log(`${u.name} pops ${u.vice.display_name}: +2 AP surge (crash next turn)!`, "#21cbc2");
       addFloat(u.x, u.y, "+2 AP SURGE", "#21cbc2");
-      u.ap += 2;
     } else if (actType === "heal") {
       if (u.ap < 1 || u.healUses <= 0) return;
       u.ap -= 1; u.healUses--; u.crash = 0; u.hp = Math.min(u.maxHp, u.hp + 10);
@@ -175,32 +169,34 @@
         if (grid[ty][tx] === 2 || grid[ty][tx] === 3) {
           coverHp[ty][tx] -= it.damage;
           addFloat(tx, ty, `-${it.damage}`, "#c5b66e");
-          if (coverHp[ty][tx] <= 0) {
-            const barrel = grid[ty][tx] === 3;
-            grid[ty][tx] = 0;
-            if (barrel) explode(tx, ty, 18, 1);
-          }
+          if (coverHp[ty][tx] <= 0) { const barrel = grid[ty][tx] === 3; grid[ty][tx] = 0; if (barrel) explode(tx, ty, 18, 1); }
         }
       } else {
         const mod = u.skill + (elev[u.y][u.x] > elev[ty][tx] ? 2 : 0) - (u.crash > 0 ? 3 : 0);
         const dc = targetU.ac + coverBonus(tx, ty, u.x, u.y);
-        const r = d20(), tot = r + mod;
+        rollUsed = typeof forcedRoll === "number" ? forcedRoll : d20();
+        const tot = rollUsed + mod;
         if (tot >= dc) {
           targetU.hp = Math.max(0, targetU.hp - it.damage);
-          log(`${u.name} [${r}${mod >= 0 ? "+" : ""}${mod}=${tot} vs AC${dc}] HITS ${targetU.name} -${it.damage}!`, "#d9ff3b");
+          log(`${u.name} [${rollUsed}${mod >= 0 ? "+" : ""}${mod}=${tot} vs AC${dc}] HITS ${targetU.name} -${it.damage}!`, "#d9ff3b");
           addFloat(tx, ty, `-${it.damage}!`, "#d82d22");
           if (it.knockback > 0 && targetU.hp > 0) {
             const kx = targetU.x + Math.sign(tx - u.x), ky = targetU.y + Math.sign(ty - u.y);
             if (inB(kx, ky) && grid[ky][kx] === 0 && !unitAt(kx, ky)) { targetU.x = kx; targetU.y = ky; }
           }
         } else {
-          log(`${u.name} [${r}${mod >= 0 ? "+" : ""}${mod}=${tot} vs AC${dc}] misses ${targetU.name}.`, "#888");
+          log(`${u.name} [${rollUsed}${mod >= 0 ? "+" : ""}${mod}=${tot} vs AC${dc}] misses ${targetU.name}.`, "#888");
           addFloat(tx, ty, "MISS", "#f2ede2");
         }
       }
     }
-    if (broadcast) sendNet({ t: "act", id: u.id, tx, ty, actType });
+    if (broadcast) sendNet({ t: "act", id: u.id, tx, ty, actType, roll: rollUsed });
     checkWin(); renderRoster();
+  }
+
+  function updateBanner() {
+    const tag = mode === "net" ? ` (YOU P${mySlot + 1})` : "";
+    document.getElementById("turn-banner").textContent = `TURN ${turn} // ${activeSide === 0 ? "P1 SCAVS" : (mode === "solo" ? "AI VASTER" : "P2 VASTER")}${tag}`;
   }
 
   function endTurn(broadcast) {
@@ -214,7 +210,7 @@
     });
     const first = units.find((u) => u.side === activeSide && u.hp > 0);
     selId = first ? first.id : null;
-    document.getElementById("turn-banner").textContent = `TURN ${turn} // ${activeSide === 0 ? "P1 SCAVS" : (mode === "solo" ? "AI VASTER" : "P2 VASTER")}`;
+    updateBanner();
     if (broadcast) sendNet({ t: "end" });
     renderRoster();
     if (mode === "solo" && activeSide === 1) setTimeout(runAiTurn, 280);
@@ -230,8 +226,7 @@
       const foes = units.filter((f) => f.side === 0 && f.hp > 0);
       if (!foes.length) { endTurn(false); return; }
       foes.sort((a, b) => (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)));
-      const tgt = foes[0];
-      const dist = calcReach(u);
+      const tgt = foes[0], dist = calcReach(u);
       let bx = u.x, by = u.y, bestScore = 999;
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
         if (dist[y][x] <= u.ap) {
@@ -271,6 +266,15 @@
   }
 
   function sendNet(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  function sendSyncState() {
+    sendNet({
+      t: "sync", mapIdx, turn, activeSide, selId, gameOver, units,
+      grid: grid.map((r) => Array.from(r)),
+      elev: elev.map((r) => Array.from(r)),
+      coverHp: coverHp.map((r) => Array.from(r)),
+    });
+  }
+
   function connectWs(kind, code) {
     const url = document.getElementById("ws-url").value.trim();
     if (ws) ws.close();
@@ -278,10 +282,24 @@
     ws.onopen = () => { ws.send(JSON.stringify({ t: kind, code })); document.getElementById("net-stat").textContent = "LINKED"; };
     ws.onmessage = (ev) => {
       const m = JSON.parse(ev.data);
-      if (m.t === "room") { mySlot = m.slot; document.getElementById("net-stat").textContent = `ROOM ${m.code} (P${mySlot + 1})`; log(`Joined room ${m.code} as P${mySlot + 1}`, "#21cbc2"); }
-      if (m.t === "peer_join") { log(`${m.peer} entered the cone!`, "#d9ff3b"); }
-      if (m.t === "move") { const u = units.find((x) => x.id === m.id); if (u) doMove(u, m.x, m.y, m.cost, false); }
-      if (m.t === "act") { const u = units.find((x) => x.id === m.id); if (u) doAttack(u, m.tx, m.ty, m.actType, false); }
+      if (m.t === "room") {
+        mySlot = m.slot;
+        document.getElementById("net-stat").textContent = `ROOM ${m.code} (P${mySlot + 1})`;
+        log(`Joined room ${m.code} as P${mySlot + 1}`, "#21cbc2");
+        updateBanner();
+      }
+      if (m.t === "peer_join") { log(`${m.peer} entered the cone! Syncing map...`, "#d9ff3b"); if (mySlot === 0) sendSyncState(); }
+      if (m.t === "sync") {
+        mapIdx = m.mapIdx; document.getElementById("sel-map").value = String(mapIdx);
+        grid = m.grid.map((r) => Uint8Array.from(r));
+        elev = m.elev.map((r) => Uint8Array.from(r));
+        coverHp = m.coverHp.map((r) => Int16Array.from(r));
+        units = m.units; turn = m.turn; activeSide = m.activeSide; selId = m.selId; gameOver = m.gameOver;
+        log("Synced arena & squads from Host!", "#21cbc2");
+        updateBanner(); renderRoster();
+      }
+      if (m.t === "move") { const u = units.find((x) => x.id === m.id); if (u) { if (m.weapon) u.weapon = m.weapon; doMove(u, m.x, m.y, m.cost, false); } }
+      if (m.t === "act") { const u = units.find((x) => x.id === m.id); if (u) doAttack(u, m.tx, m.ty, m.actType, false, m.roll); }
       if (m.t === "end") endTurn(false);
       if (m.t === "err") log(m.msg, "#d82d22");
     };
@@ -295,15 +313,16 @@
     units = makeSquad(0).concat(makeSquad(1));
     selId = units[0].id;
     document.getElementById("log").innerHTML = "";
-    log("Match deployed. Select a unit, click green tiles to move, or aim at red targets!", "#21cbc2");
-    document.getElementById("turn-banner").textContent = "TURN 1 // P1 SCAVS";
-    renderRoster();
+    log("Match deployed. Select a unit, click teal tiles to move, or aim at foes!", "#21cbc2");
+    updateBanner(); renderRoster();
+    if (mode === "net" && mySlot === 0) sendSyncState();
   }
 
   function draw() {
     ctx.fillStyle = "#0a0c0c"; ctx.fillRect(0, 0, cv.width, cv.height);
     const sel = units.find((u) => u.id === selId && u.hp > 0);
-    const reach = (sel && sel.side === activeSide && !gameOver) ? calcReach(sel) : null;
+    const canAct = sel && sel.side === activeSide && !gameOver && (mode !== "net" || activeSide === mySlot);
+    const reach = canAct ? calcReach(sel) : null;
 
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const px = x * SZ, py = y * SZ, g = grid[y][x], ev = elev[y][x];
@@ -331,7 +350,7 @@
       ctx.fillStyle = u.hp > 10 ? "#52ff96" : "#d82d22"; ctx.fillRect(cx - 14, cy - 22, Math.max(2, (28 * u.hp) / u.maxHp), 5);
     });
 
-    if (sel && sel.side === activeSide && !gameOver) {
+    if (canAct) {
       const tgt = unitAt(hover.x, hover.y);
       if (actionMode === "splash") {
         ctx.strokeStyle = "#ff7744"; ctx.strokeRect((hover.x - 1) * SZ, (hover.y - 1) * SZ, SZ * 3, SZ * 3);
@@ -383,7 +402,9 @@
     actionMode = b.dataset.act;
     document.querySelectorAll("[data-act]").forEach((x) => x.classList.toggle("on", x === b));
     const sel = units.find((x) => x.id === selId && x.hp > 0);
-    if (sel && (actionMode === "vice" || actionMode === "heal")) { doAttack(sel, sel.x, sel.y, actionMode, mode === "net"); actionMode = "primary"; }
+    if (sel && (actionMode === "vice" || actionMode === "heal") && (mode !== "net" || activeSide === mySlot)) {
+      doAttack(sel, sel.x, sel.y, actionMode, mode === "net"); actionMode = "primary";
+    }
   });
   document.getElementById("sel-mode").onchange = (e) => {
     document.getElementById("lobby-ui").style.display = e.target.value === "net" ? "inline-flex" : "none";
