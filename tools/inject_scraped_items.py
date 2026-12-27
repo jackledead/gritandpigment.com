@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/inject_scraped_items.py — Builds items_db.json + roster_db.json from wiki_items.json & character-icons/."""
+"""tools/inject_scraped_items.py — Builds items_db.json + roster_db.json cleanly."""
 import argparse, json, re, urllib.parse
 from pathlib import Path
 
@@ -54,7 +54,8 @@ def pick_icon(key: str, eras: dict) -> str:
     return "/assets/wiki/vredit.webp" if (ROOT / "assets/wiki/vredit.webp").exists() else ""
 
 def classify_item(key: str, cat: str, row: dict) -> dict:
-    low = (key + " " + cat).lower()
+    low = key.lower()
+    cat_l = cat.lower()
     dmg = int(first_num(row.get("damage"), 0))
     if any(w in low for w in ("syringe", "serum", "cocktail")):
         return {"role": "vice", "ap_cost": 1, "range": 0, "damage": 0, "splash": 0, "knockback": 0, "status": "surge"}
@@ -64,12 +65,12 @@ def classify_item(key: str, cat: str, row: dict) -> dict:
         return {"role": "heal", "ap_cost": 1, "range": 1, "damage": 0, "splash": 0, "knockback": 0, "status": "heal"}
     if any(w in low for w in ("grenade", "bomb", "rocket", "chemthrower", "fire_bottle")):
         return {"role": "splash", "ap_cost": 1, "range": 8, "damage": max(14, dmg or 16), "splash": 1, "knockback": 1, "status": "yellow"}
-    if any(w in low for w in ("dmr", "eel", "bolt", "carbine", "rifle", "bow")):
-        return {"role": "sniper", "ap_cost": 1, "range": 14, "damage": max(13, dmg or 15), "splash": 0, "knockback": 0, "status": ""}
-    if any(w in low for w in ("shotgun", "boomstick", "auto_5", "smg", "pistol", "revolver", "mg_15")) or cat.lower() == "gun":
-        return {"role": "gun", "ap_cost": 1, "range": 10, "damage": max(10, dmg or 12), "splash": 0, "knockback": 1 if "shotgun" in low or "boomstick" in low else 0, "status": ""}
-    if any(w in low for w in ("lead_pipe", "knife", "machete", "sword", "flamberge", "warhammer", "hammer", "axe", "kopesh", "spear", "jav", "boomerang", "skull", "shuriken")) or cat.lower() == "melee":
+    if cat_l == "melee" or any(w in low for w in ("lead_pipe", "knife", "machete", "sword", "flamberge", "warhammer", "hammer", "axe", "kopesh", "spear", "jav", "boomerang", "skull", "shuriken", "falchion", "bastard", "akinakes", "shotel")):
         return {"role": "melee", "ap_cost": 1, "range": 1, "damage": max(10, dmg or 12), "splash": 0, "knockback": 1, "status": ""}
+    if any(w in low for w in ("eel54", "eel_54", "dmr", "g_rifle", "blaster_rifle", "bolt", "carbine", "bow")):
+        return {"role": "sniper", "ap_cost": 1, "range": 14, "damage": max(13, dmg or 15), "splash": 0, "knockback": 0, "status": ""}
+    if cat_l == "gun" or any(w in low for w in ("shotgun", "boomstick", "auto_5", "smg", "pistol", "revolver", "mg_15")):
+        return {"role": "gun", "ap_cost": 1, "range": 10, "damage": max(10, dmg or 12), "splash": 0, "knockback": 1 if "shotgun" in low or "boomstick" in low else 0, "status": ""}
     return {"role": "misc", "ap_cost": 1, "range": 1, "damage": dmg, "splash": 0, "knockback": 0, "status": ""}
 
 def build_items() -> list[dict]:

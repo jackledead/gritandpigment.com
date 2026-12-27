@@ -8,19 +8,19 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #141512; color: #f2ede2; font-family: "Silkscreen", monospace; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px; background: #080807; border-bottom: 3px solid #c5b66e; font-size: 11px; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 12px; background: #080807; border-bottom: 3px solid #c5b66e; font-size: 11px; }
     select, input, button { font-family: inherit; font-size: 11px; padding: 4px 8px; border: 2px solid #080807; background: #f2ede2; color: #080807; font-weight: 700; cursor: pointer; }
     button.act { background: #d9ff3b; }
     button.act.on, button:hover { background: #21cbc2; }
     button.warn { background: #d82d22; color: #fff; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .main { flex: 1; display: grid; grid-template-columns: 1fr 295px; min-height: 0; position: relative; }
-    .stage { position: relative; background: #0a0c0c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .main { flex: 1; display: grid; grid-template-columns: 1fr 305px; min-height: 0; }
+    .left-col { display: flex; flex-direction: column; min-height: 0; background: #0a0c0c; }
+    .feed-strip { background: #0e100d; border-bottom: 2px solid #333; padding: 5px 10px; min-height: 36px; display: flex; flex-direction: column; gap: 2px; font-size: 10px; }
+    .kf-line { border-left: 4px solid #d9ff3b; padding-left: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; overflow: hidden; }
     canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; border: 3px solid #080807; box-shadow: 0 0 0 2px #21cbc2; cursor: crosshair; }
-    .kill-feed { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(94%, 640px); pointer-events: none; display: flex; flex-direction: column; gap: 4px; z-index: 15; }
-    .kf-line { background: rgba(8, 8, 7, 0.88); border: 2px solid #000; border-left: 5px solid #d9ff3b; padding: 4px 10px; font-size: 11px; text-shadow: 1px 1px 0 #000; }
-    .tut-box { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(94%, 660px); background: #080807; border: 3px solid #21cbc2; box-shadow: 6px 6px 0 #000; padding: 10px 14px; font-size: 11px; line-height: 1.5; z-index: 16; display: none; }
-    .side { background: #1b1d19; border-left: 3px solid #080807; display: flex; flex-direction: column; padding: 10px; gap: 8px; overflow-y: auto; font-size: 11px; }
+    .bot-strip { background: #080807; border-top: 2px solid #21cbc2; padding: 6px 10px; font-size: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+    .side { background: #1b1d19; border-left: 3px solid #080807; display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px; }
     .box { background: #0e100d; border: 2px solid #c5b66e; padding: 8px; }
     .pips { display: flex; gap: 4px; margin-bottom: 6px; font-size: 10px; }
     .pip { flex: 1; text-align: center; padding: 3px; border: 1px solid #000; background: #222; color: #777; }
@@ -45,10 +45,13 @@
   </header>
 
   <div class="main">
-    <div class="stage">
-      <div id="kill-feed" class="kill-feed"></div>
-      <canvas id="cv" width="768" height="576"></canvas>
-      <div id="tut-box" class="tut-box"></div>
+    <div class="left-col">
+      <div id="kill-feed" class="feed-strip"><div class="kf-line">Welcome to the Cone. Pick a mode or Tutorial!</div></div>
+      <div class="stage"><canvas id="cv" width="768" height="576"></canvas></div>
+      <div class="bot-strip">
+        <span id="bot-msg" style="color:#f2ede2;flex:1;">Hover tiles to inspect cover, elevation, and VATS hit %.</span>
+        <button id="btn-skip-tut" type="button" style="display:none;background:#21cbc2;">Exit Tutorial</button>
+      </div>
     </div>
     <aside class="side">
       <div class="box">
@@ -61,7 +64,7 @@
         <div id="inv-strip" style="font-size:10px;line-height:1.5;margin-bottom:7px;color:#f2ede2;"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
           <button class="act on" data-act="primary" type="button">[1] Shoot / Melee</button>
-          <button class="act" data-act="nade" type="button">[2] Color Grenade</button>
+          <button class="act" id="btn-nade" data-act="nade" type="button">[2] Color Grenade</button>
           <button class="act" data-act="item" type="button">[3] Use Item / Revive</button>
           <button id="btn-tab" type="button">[TAB] Next Unit</button>
           <button id="btn-end" class="warn" style="grid-column:1 / -1;" type="button">[SPACE] End Turn</button>
