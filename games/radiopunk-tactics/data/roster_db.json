@@ -1,0 +1,362 @@
+{
+  "firstman": [
+    {
+      "name": "Firstman",
+      "img": "/games/radiopunk-tactics/assets/character-icons/firstman.png",
+      "file": "firstman.png"
+    },
+    {
+      "name": "Fritez",
+      "img": "/games/radiopunk-tactics/assets/character-icons/fritez_1a.png",
+      "file": "fritez_1a.png"
+    },
+    {
+      "name": "Makky",
+      "img": "/games/radiopunk-tactics/assets/character-icons/makky_1a.png",
+      "file": "makky_1a.png"
+    },
+    {
+      "name": "Redhead Woman",
+      "img": "/games/radiopunk-tactics/assets/character-icons/redhead_woman_1a.png",
+      "file": "redhead_woman_1a.png"
+    },
+    {
+      "name": "Sun Elf Female Avatar",
+      "img": "/games/radiopunk-tactics/assets/character-icons/sun_elf_female_avatar_01b.png",
+      "file": "sun_elf_female_avatar_01b.png"
+    },
+    {
+      "name": "Sun Elf Male Avatar",
+      "img": "/games/radiopunk-tactics/assets/character-icons/sun_elf_male_avatar_01b.png",
+      "file": "sun_elf_male_avatar_01b.png"
+    },
+    {
+      "name": "Togi",
+      "img": "/games/radiopunk-tactics/assets/character-icons/togi_1a.png",
+      "file": "togi_1a.png"
+    }
+  ],
+  "scavs": [
+    {
+      "name": "Gas Masker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/gas_masker.png",
+      "file": "gas_masker.png"
+    },
+    {
+      "name": "Masked",
+      "img": "/games/radiopunk-tactics/assets/character-icons/masked_1a.png",
+      "file": "masked_1a.png"
+    },
+    {
+      "name": "Nomad",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomad.png",
+      "file": "nomad.png"
+    },
+    {
+      "name": "Nomad",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomad01d.png",
+      "file": "nomad01d.png"
+    },
+    {
+      "name": "Nomad",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomad02b.png",
+      "file": "nomad02b.png"
+    },
+    {
+      "name": "Nomad",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomad03a.png",
+      "file": "nomad03a.png"
+    },
+    {
+      "name": "Nomadf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomadf01a.png",
+      "file": "nomadf01a.png"
+    },
+    {
+      "name": "Nomadf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nomadf02a.png",
+      "file": "nomadf02a.png"
+    },
+    {
+      "name": "Pipe Jockey",
+      "img": "/games/radiopunk-tactics/assets/character-icons/pipe_jockey.png",
+      "file": "pipe_jockey.png"
+    },
+    {
+      "name": "Rat",
+      "img": "/games/radiopunk-tactics/assets/character-icons/Rat.png",
+      "file": "Rat.png"
+    },
+    {
+      "name": "Rat Scav",
+      "img": "/games/radiopunk-tactics/assets/character-icons/rat_scav.png",
+      "file": "rat_scav.png"
+    },
+    {
+      "name": "Trader Warnut",
+      "img": "/games/radiopunk-tactics/assets/character-icons/trader_warnut.png",
+      "file": "trader_warnut.png"
+    }
+  ],
+  "vaster": [
+    {
+      "name": "Blubber Beggar",
+      "img": "/games/radiopunk-tactics/assets/character-icons/blubber_beggar.png",
+      "file": "blubber_beggar.png"
+    },
+    {
+      "name": "Mystery Dealer",
+      "img": "/games/radiopunk-tactics/assets/character-icons/mystery_dealer.png",
+      "file": "mystery_dealer.png"
+    },
+    {
+      "name": "Nord",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nord.png",
+      "file": "nord.png"
+    },
+    {
+      "name": "Nord",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nord01a.png",
+      "file": "nord01a.png"
+    },
+    {
+      "name": "Nord",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nord02a.png",
+      "file": "nord02a.png"
+    },
+    {
+      "name": "Nord",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nord03b.png",
+      "file": "nord03b.png"
+    },
+    {
+      "name": "Nord",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nord04a.png",
+      "file": "nord04a.png"
+    },
+    {
+      "name": "Nordf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nordf01a.png",
+      "file": "nordf01a.png"
+    },
+    {
+      "name": "Nordf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/nordf02a.png",
+      "file": "nordf02a.png"
+    },
+    {
+      "name": "Skirt Zombie",
+      "img": "/games/radiopunk-tactics/assets/character-icons/skirt_zombie.png",
+      "file": "skirt_zombie.png"
+    },
+    {
+      "name": "Sunken Woman",
+      "img": "/games/radiopunk-tactics/assets/character-icons/sunken_woman.png",
+      "file": "sunken_woman.png"
+    },
+    {
+      "name": "Trollgre",
+      "img": "/games/radiopunk-tactics/assets/character-icons/trollgre.png",
+      "file": "trollgre.png"
+    }
+  ],
+  "mutants": [
+    {
+      "name": "Bear",
+      "img": "/games/radiopunk-tactics/assets/character-icons/bear01a.png",
+      "file": "bear01a.png"
+    },
+    {
+      "name": "Frost Licker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/frost_licker.png",
+      "file": "frost_licker.png"
+    },
+    {
+      "name": "Green Mutant",
+      "img": "/games/radiopunk-tactics/assets/character-icons/green_mutant.png",
+      "file": "green_mutant.png"
+    },
+    {
+      "name": "Jolt Bat",
+      "img": "/games/radiopunk-tactics/assets/character-icons/jolt_bat.png",
+      "file": "jolt_bat.png"
+    },
+    {
+      "name": "Minotaur",
+      "img": "/games/radiopunk-tactics/assets/character-icons/minotaur.png",
+      "file": "minotaur.png"
+    },
+    {
+      "name": "Mutant",
+      "img": "/games/radiopunk-tactics/assets/character-icons/Mutant1a.png",
+      "file": "Mutant1a.png"
+    },
+    {
+      "name": "Orc",
+      "img": "/games/radiopunk-tactics/assets/character-icons/orc.png",
+      "file": "orc.png"
+    },
+    {
+      "name": "Orc",
+      "img": "/games/radiopunk-tactics/assets/character-icons/orc01a.png",
+      "file": "orc01a.png"
+    },
+    {
+      "name": "Orc",
+      "img": "/games/radiopunk-tactics/assets/character-icons/orc02a.png",
+      "file": "orc02a.png"
+    },
+    {
+      "name": "Orcf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/orcf01a.png",
+      "file": "orcf01a.png"
+    },
+    {
+      "name": "Orcf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/orcf02.png",
+      "file": "orcf02.png"
+    },
+    {
+      "name": "Stix Walker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/stix_walker.png",
+      "file": "stix_walker.png"
+    },
+    {
+      "name": "Wouse",
+      "img": "/games/radiopunk-tactics/assets/character-icons/wouse.png",
+      "file": "wouse.png"
+    }
+  ],
+  "saurians": [
+    {
+      "name": "Bluelizard",
+      "img": "/games/radiopunk-tactics/assets/character-icons/bluelizard01a.png",
+      "file": "bluelizard01a.png"
+    },
+    {
+      "name": "Bluelizard",
+      "img": "/games/radiopunk-tactics/assets/character-icons/bluelizard02a.png",
+      "file": "bluelizard02a.png"
+    },
+    {
+      "name": "Bluelizardf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/bluelizardf01a.png",
+      "file": "bluelizardf01a.png"
+    },
+    {
+      "name": "Crimson Saurian",
+      "img": "/games/radiopunk-tactics/assets/character-icons/crimson_saurian.png",
+      "file": "crimson_saurian.png"
+    },
+    {
+      "name": "Dark Elf Female Avatar",
+      "img": "/games/radiopunk-tactics/assets/character-icons/dark_elf_female_avatar_01b.png",
+      "file": "dark_elf_female_avatar_01b.png"
+    },
+    {
+      "name": "Dark Elf Male Avatar",
+      "img": "/games/radiopunk-tactics/assets/character-icons/dark_elf_male_avatar_01b.png",
+      "file": "dark_elf_male_avatar_01b.png"
+    },
+    {
+      "name": "Greenlizard",
+      "img": "/games/radiopunk-tactics/assets/character-icons/greenlizard01b.png",
+      "file": "greenlizard01b.png"
+    },
+    {
+      "name": "Greenlizard",
+      "img": "/games/radiopunk-tactics/assets/character-icons/greenlizard02a.png",
+      "file": "greenlizard02a.png"
+    },
+    {
+      "name": "Greenlizardf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/greenlizardf01a.png",
+      "file": "greenlizardf01a.png"
+    },
+    {
+      "name": "Outsider Canine",
+      "img": "/games/radiopunk-tactics/assets/character-icons/outsider_canine_1a.png",
+      "file": "outsider_canine_1a.png"
+    },
+    {
+      "name": "Outsider Seal",
+      "img": "/games/radiopunk-tactics/assets/character-icons/outsider_seal_1a.png",
+      "file": "outsider_seal_1a.png"
+    },
+    {
+      "name": "Pigboy",
+      "img": "/games/radiopunk-tactics/assets/character-icons/pigboy_1a.png",
+      "file": "pigboy_1a.png"
+    },
+    {
+      "name": "Pigperson",
+      "img": "/games/radiopunk-tactics/assets/character-icons/pigperson01a.png",
+      "file": "pigperson01a.png"
+    },
+    {
+      "name": "Pigperson",
+      "img": "/games/radiopunk-tactics/assets/character-icons/pigperson02b.png",
+      "file": "pigperson02b.png"
+    },
+    {
+      "name": "Pigpersonf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/pigpersonf01a.png",
+      "file": "pigpersonf01a.png"
+    },
+    {
+      "name": "Redlizard",
+      "img": "/games/radiopunk-tactics/assets/character-icons/redlizard01a.png",
+      "file": "redlizard01a.png"
+    },
+    {
+      "name": "Redlizardf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/redlizardf01a.png",
+      "file": "redlizardf01a.png"
+    },
+    {
+      "name": "Seeker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/seeker.png",
+      "file": "seeker.png"
+    },
+    {
+      "name": "Seeker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/seeker01a.png",
+      "file": "seeker01a.png"
+    },
+    {
+      "name": "Seeker",
+      "img": "/games/radiopunk-tactics/assets/character-icons/seeker02a.png",
+      "file": "seeker02a.png"
+    },
+    {
+      "name": "Seekerf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/seekerf01a.png",
+      "file": "seekerf01a.png"
+    },
+    {
+      "name": "Seekerf",
+      "img": "/games/radiopunk-tactics/assets/character-icons/seekerf02b.png",
+      "file": "seekerf02b.png"
+    },
+    {
+      "name": "Skeleton Archer",
+      "img": "/games/radiopunk-tactics/assets/character-icons/skeleton_archer.png",
+      "file": "skeleton_archer.png"
+    },
+    {
+      "name": "Undead Swordier",
+      "img": "/games/radiopunk-tactics/assets/character-icons/undead_swordier.png",
+      "file": "undead_swordier.png"
+    },
+    {
+      "name": "Verdant Saurian",
+      "img": "/games/radiopunk-tactics/assets/character-icons/verdant_saurian.png",
+      "file": "verdant_saurian.png"
+    },
+    {
+      "name": "Walrus",
+      "img": "/games/radiopunk-tactics/assets/character-icons/walrus01a.png",
+      "file": "walrus01a.png"
+    }
+  ]
+}

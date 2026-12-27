@@ -15,9 +15,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "45_acp_ammo",
@@ -35,9 +33,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "11mm_vaster_load",
@@ -56,9 +52,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "12_gauge_buckshot",
@@ -78,9 +72,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "crimson_serum",
@@ -94,15 +86,13 @@
     "icon": "/assets/wiki/red_syringe.webp",
     "value": 85,
     "description": "Vitality Serum.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "1944_crimson_serum",
@@ -114,15 +104,13 @@
     "icon": "/assets/wiki/red_syringe.webp",
     "value": 10,
     "description": "Bullrush size/lifesteal serum used by Grandpappy & Duke.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "ale",
@@ -140,9 +128,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "arrow",
@@ -161,9 +147,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "mint_luft_cigs",
@@ -182,9 +166,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "battery",
@@ -204,9 +186,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "black_serum",
@@ -221,15 +201,13 @@
     "icon": "/assets/wiki/black_syringe.webp",
     "value": 40,
     "description": "Poison Serum.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "blaster_rifle",
@@ -242,14 +220,12 @@
     "value": 60,
     "description": "Supercharged and lasery.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "blue_crystal_shards",
@@ -267,9 +243,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "blue_serum",
@@ -283,15 +257,13 @@
     "icon": "/assets/wiki/blue_syringe.webp",
     "value": 45,
     "description": "See thru walls.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "bone_shards",
@@ -309,9 +281,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "boomerang",
@@ -325,13 +295,11 @@
     "description": "",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
+    "range": 1,
     "damage": 14,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "boomstick",
@@ -345,14 +313,12 @@
     "value": 200,
     "description": "\"Send five shells of 12G buckshot down range faster than I can piss.\" -Moses Browning probably.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 5,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "brass_cavalry_bugle",
@@ -370,9 +336,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "brass_horse_bugle",
@@ -390,9 +354,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "broken_armor",
@@ -410,9 +372,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "broken_bow",
@@ -425,14 +385,12 @@
     "value": 4,
     "description": "Broken bow for crafting.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "bronze_emerald_ring",
@@ -450,9 +408,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "bronze_kopesh",
@@ -471,9 +427,7 @@
     "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "bronze_spear",
@@ -491,9 +445,7 @@
     "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "cabbage",
@@ -511,9 +463,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "chem_fuel_cell",
@@ -533,9 +483,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "chemical_cell",
@@ -553,9 +501,7 @@
     "damage": 10,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "claw_hammer",
@@ -570,12 +516,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "coffee",
@@ -593,9 +537,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "crimson_crystal_shards",
@@ -613,9 +555,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "crisp_waterskin",
@@ -634,9 +574,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "cyberskull",
@@ -652,13 +590,11 @@
     "description": "A powerful electronic skull, capable of dealing massive damage to electronics when thrown.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
-    "damage": 10,
+    "range": 1,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "debug_brass_cavalry_bugle",
@@ -676,9 +612,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "daal_bowl",
@@ -696,9 +630,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "debug_syringe",
@@ -712,15 +644,13 @@
     "icon": "/assets/wiki/debug_syringe.webp",
     "value": 1,
     "description": "DEBUG, DO NOT USE. HURT-THEM or yourself!",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "deck_of_photos",
@@ -738,9 +668,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "deformed_lead_bullet_projectile",
@@ -758,9 +686,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "dirty_martini",
@@ -780,9 +706,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "driftwood_bow",
@@ -795,14 +719,12 @@
     "value": 40,
     "description": "A poorly constructed bow, made from scrap wood.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 12,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 13,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "duct_tape",
@@ -820,9 +742,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "eel54_dmr",
@@ -835,14 +755,12 @@
     "value": 1100,
     "description": "A state of the art import SWAT firearm. Uses high power rifle cartridges shipped in as surplass from Desert Storm.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "everflame",
@@ -860,9 +778,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "expended_brass_rifle_cartridge",
@@ -875,14 +791,12 @@
     "value": 1,
     "description": "Critical ballistics evidence.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "fermented_apple",
@@ -902,9 +816,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "fiberglass_river_rod",
@@ -922,9 +834,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "fine_steel_axe",
@@ -937,14 +847,12 @@
     "value": 110,
     "description": "A sharp and strong, steel axe.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 16,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "fire_arrow",
@@ -963,9 +871,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "fire_bottle",
@@ -978,14 +884,12 @@
     "value": 30,
     "description": "Big Bada Burn.",
     "role": "splash",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 18,
+    "ap_cost": 1,
+    "range": 8,
+    "damage": 16,
     "splash": 1,
     "knockback": 1,
-    "status": "burn",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "yellow"
   },
   {
     "id": "fire_grenade",
@@ -999,14 +903,12 @@
     "value": 35,
     "description": "Big Bada Boom.",
     "role": "splash",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 18,
+    "ap_cost": 1,
+    "range": 8,
+    "damage": 16,
     "splash": 1,
     "knockback": 1,
-    "status": "burn",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "yellow"
   },
   {
     "id": "fire_hooch",
@@ -1026,9 +928,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "firesnap_grenade",
@@ -1041,14 +941,12 @@
     "value": 35,
     "description": "Big Bada Boom.",
     "role": "splash",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 18,
+    "ap_cost": 1,
+    "range": 8,
+    "damage": 16,
     "splash": 1,
     "knockback": 1,
-    "status": "burn",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "yellow"
   },
   {
     "id": "fists",
@@ -1068,9 +966,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "flamberge",
@@ -1086,12 +982,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "g_rifle",
@@ -1105,14 +999,12 @@
     "value": 250,
     "description": "Grandpappy's rifle maybe. A family heriloom...",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "gas_mask_filter",
@@ -1130,9 +1022,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "gold",
@@ -1150,9 +1040,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "yellow_serum",
@@ -1166,15 +1054,13 @@
     "icon": "/assets/wiki/yellow_syringe.webp",
     "value": 95,
     "description": "Speed Serum. Slow time, risk your heart's health.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "golden_apple",
@@ -1195,9 +1081,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "green_serum",
@@ -1212,15 +1096,13 @@
     "icon": "/assets/wiki/green_syringe.webp",
     "value": 45,
     "description": "Brute Serum.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "headwrap",
@@ -1238,9 +1120,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "health_kit",
@@ -1261,9 +1141,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "holy_eye_necklace",
@@ -1281,9 +1159,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_beer",
@@ -1303,9 +1179,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "iron_akinakes",
@@ -1324,9 +1198,7 @@
     "damage": 15,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "iron_bat_wand",
@@ -1344,9 +1216,7 @@
     "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "iron_shotel",
@@ -1364,9 +1234,7 @@
     "damage": 13,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "iron_wand_of_zapping_bats",
@@ -1384,9 +1252,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "knife",
@@ -1403,12 +1269,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "lead_pipe",
@@ -1425,12 +1289,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "light_headwrap",
@@ -1448,9 +1310,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "mg_15",
@@ -1464,14 +1324,12 @@
     "value": 1000,
     "description": "Vintage full-auto machinegun.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "machete",
@@ -1486,12 +1344,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "mint_luft_cigarettes",
@@ -1510,9 +1366,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "nato_7_62x51mm_fmj",
@@ -1530,9 +1384,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_breaching_hook",
@@ -1545,15 +1397,13 @@
     "icon": "/assets/wiki/nomad_climbing_leash_grappling_hook.webp",
     "value": 200,
     "description": "A weighted hook attached to a rope. It's the best way to get around, at least for some tribes.",
-    "role": "grapple",
+    "role": "misc",
     "ap_cost": 1,
-    "range": 6,
-    "damage": 4,
+    "range": 1,
+    "damage": 0,
     "splash": 0,
-    "knockback": -2,
-    "status": "pull",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "knockback": 0,
+    "status": ""
   },
   {
     "id": "nomad_horn_bow",
@@ -1567,14 +1417,12 @@
     "value": 100,
     "description": "A skillfully crafted bow, made from the horn of some animal.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 20,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "oil_flask",
@@ -1592,9 +1440,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "orange_electrolyte_drink",
@@ -1612,9 +1458,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "painkiller",
@@ -1635,9 +1479,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "pact_heavy_revolver",
@@ -1650,14 +1492,12 @@
     "value": 140,
     "description": "Well kept for a vintage artifact.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "paladin_tome",
@@ -1675,9 +1515,7 @@
     "damage": 22,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "paladin_s_tome_of_truth",
@@ -1695,9 +1533,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "peanut_butter_jar",
@@ -1715,9 +1551,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "ruby_pins_cigs",
@@ -1736,9 +1570,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "piece_of_chalk",
@@ -1756,9 +1588,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "pipe_pistol_loaded",
@@ -1773,14 +1603,12 @@
     "value": 15,
     "description": "A retrofitted, custom firearm. It looks like it could only fire once before exploding. It contains one round of some sort of handloaded ammunition.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "plant_fibers",
@@ -1798,9 +1626,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "pottery_shards",
@@ -1818,9 +1644,7 @@
     "damage": 5,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "pump_shotgun",
@@ -1834,14 +1658,12 @@
     "value": 75,
     "description": "Boomstick! Takes 12G Shells. The red ones.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 5,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "quicksilver_dust",
@@ -1859,9 +1681,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "quid",
@@ -1879,9 +1699,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "radio_meat",
@@ -1901,9 +1719,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "radiosmg",
@@ -1918,14 +1734,12 @@
     "value": 95,
     "description": "Supercharged.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "raptor_ossuary_flute",
@@ -1943,9 +1757,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "raw_fruit",
@@ -1963,9 +1775,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "raw_gobloinoid_meat",
@@ -1983,9 +1793,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "raw_mutant_meat",
@@ -2003,9 +1811,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "raw_red_meat",
@@ -2024,9 +1830,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "red_crystal",
@@ -2044,9 +1848,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rot_meat",
@@ -2065,9 +1867,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "ruby_pins_cigarettes",
@@ -2085,9 +1885,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "rusted_sword",
@@ -2105,9 +1903,7 @@
     "damage": 130,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_breastplate",
@@ -2125,9 +1921,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_greaves",
@@ -2145,9 +1939,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_greaves_and_sandals",
@@ -2165,9 +1957,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_helm",
@@ -2186,9 +1976,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_longsword",
@@ -2203,12 +1991,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 8,
+    "damage": 10,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_plate",
@@ -2226,9 +2012,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_and_emerald_ring",
@@ -2246,9 +2030,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "rusty_bronze_and_topaz_necklace",
@@ -2266,9 +2048,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "salted_skewer",
@@ -2287,9 +2067,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "scrap_bone",
@@ -2307,9 +2085,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_bronze",
@@ -2328,9 +2104,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_cloth",
@@ -2348,9 +2122,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_cordage",
@@ -2368,9 +2140,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_fur",
@@ -2388,9 +2158,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_iron",
@@ -2409,9 +2177,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_skin",
@@ -2429,9 +2195,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_steel",
@@ -2444,14 +2208,12 @@
     "value": 4,
     "description": "Steel scrap metal for crafting.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scrap_wood",
@@ -2469,9 +2231,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "scribe_chalk",
@@ -2489,9 +2249,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "sealed_mre_sage_pate",
@@ -2509,9 +2267,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "seaman_crackers",
@@ -2529,9 +2285,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "shock_javelin",
@@ -2547,13 +2301,11 @@
     "description": "A makeshift shocking/stabbing weapon. Deals massive damage to robotics! LMB melee, RMB to throw.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
-    "damage": 10,
+    "range": 1,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "shock",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "shovel",
@@ -2568,12 +2320,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "shuriken",
@@ -2587,13 +2337,11 @@
     "description": "Backyard mall ninja star.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
-    "damage": 10,
+    "range": 1,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "skull",
@@ -2607,13 +2355,11 @@
     "description": "A humanoid skull. It smells like there's still some brains inside.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
+    "range": 1,
     "damage": 15,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "slice_of_cheesecake",
@@ -2631,9 +2377,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "steel_bastard_sword",
@@ -2647,14 +2391,12 @@
     "value": 110,
     "description": "A well-forged one-and-a-half handed sword. Keen and durable.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "steel_falchion",
@@ -2667,14 +2409,12 @@
     "value": 65,
     "description": "A fine steel single-blade sword. Maybe used by a pirate.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 12,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 13,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "steel_fine_axe",
@@ -2687,14 +2427,12 @@
     "value": 140,
     "description": "",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 20,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "sticky_grenade",
@@ -2707,14 +2445,12 @@
     "value": 10,
     "description": "Cookable 2.5s trench explosive.",
     "role": "splash",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 18,
+    "ap_cost": 1,
+    "range": 8,
+    "damage": 16,
     "splash": 1,
     "knockback": 1,
-    "status": "acid",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "yellow"
   },
   {
     "id": "strong_brandy",
@@ -2732,9 +2468,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "throwing_axe",
@@ -2749,13 +2483,11 @@
     "description": "A forged metal axe, shaped and hafted for throwing.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
+    "range": 1,
     "damage": 18,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "timebomb_cocktail",
@@ -2770,15 +2502,13 @@
     "icon": "/assets/wiki/timebomb_cocktail.webp",
     "value": 130,
     "description": "Turns you into a god, but gives the hangover of a demon.",
-    "role": "syringe",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 1,
+    "range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "vice_surge",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "surge"
   },
   {
     "id": "toad_ocarina",
@@ -2797,9 +2527,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "toothpicks",
@@ -2817,9 +2545,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "trash_bag",
@@ -2837,9 +2563,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "utility_knife",
@@ -2854,12 +2578,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_auto_pistol",
@@ -2872,14 +2594,12 @@
     "value": 115,
     "description": "\"Interchangable system .38S&W for 11mmV\" it reads.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_carbine_m30",
@@ -2892,14 +2612,12 @@
     "value": 160,
     "description": "",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 18,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_carbine_model_30",
@@ -2913,14 +2631,12 @@
     "value": 90,
     "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
-    "damage": 14,
+    "ap_cost": 1,
+    "range": 14,
+    "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_chemthrower",
@@ -2935,14 +2651,12 @@
     "value": 130,
     "description": "Melt them with science!",
     "role": "splash",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 18,
+    "ap_cost": 1,
+    "range": 8,
+    "damage": 16,
     "splash": 1,
     "knockback": 1,
-    "status": "acid",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "yellow"
   },
   {
     "id": "vaster_police_pistol",
@@ -2956,14 +2670,12 @@
     "value": 65,
     "description": "Freeze! Fires 11mm. Fast.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "vaster_swat_breaching_hook",
@@ -2976,15 +2688,13 @@
     "icon": "/assets/wiki/vaster_breaching_hook.webp",
     "value": 90,
     "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
-    "role": "grapple",
+    "role": "gun",
     "ap_cost": 1,
-    "range": 6,
-    "damage": 4,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
-    "knockback": -2,
-    "status": "pull",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "knockback": 0,
+    "status": ""
   },
   {
     "id": "vaster_sardines",
@@ -3004,9 +2714,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "vaster_spinach",
@@ -3025,9 +2733,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "purge_rot",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": "heal"
   },
   {
     "id": "vredit",
@@ -3046,9 +2752,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "warhammer",
@@ -3064,12 +2768,10 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "webley_revolver",
@@ -3082,14 +2784,12 @@
     "value": 70,
     "description": "\"Fire me.\\",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 6,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "wine_flask",
@@ -3107,9 +2807,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "wood_chunks",
@@ -3127,9 +2825,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "wooden_boomerang",
@@ -3143,13 +2839,11 @@
     "description": "A wooden throwing stick with a bend, designed for aerodynamics.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 4,
+    "range": 1,
     "damage": 20,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "wooden_bow",
@@ -3163,14 +2857,12 @@
     "value": 65,
     "description": "A simple but well made bow made from an unknown wood. Looks quite used.",
     "role": "sniper",
-    "ap_cost": 2,
-    "range": 9,
+    "ap_cost": 1,
+    "range": 14,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   },
   {
     "id": "wooden_tobacco_pipe",
@@ -3188,9 +2880,7 @@
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": "bpm_boost",
-    "vice_spike": 2,
-    "vice_crash": 1
+    "status": "bpm_boost"
   },
   {
     "id": "franklin_pump_action_shotgun",
@@ -3203,13 +2893,11 @@
     "value": 100,
     "description": "Boomstick! Takes 12G Shells. The red ones.",
     "role": "gun",
-    "ap_cost": 2,
-    "range": 5,
-    "damage": 11,
+    "ap_cost": 1,
+    "range": 10,
+    "damage": 12,
     "splash": 0,
     "knockback": 1,
-    "status": "",
-    "vice_spike": 0,
-    "vice_crash": 0
+    "status": ""
   }
 ]
