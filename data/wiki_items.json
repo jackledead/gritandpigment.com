@@ -1,17 +1,29 @@
 [
   {
-    "key": "vredit",
-    "title": "Vredit",
+    "key": "38_smith_wesson",
+    "title": ".38 Smith & Wesson",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "vredit",
-        "display_name": "Vredit",
-        "item_category": "Currency",
-        "base_value": "1",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_vredit.webp",
-        "source_file": "ContentDB.gd#vredit"
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "38SW_Data.tres",
+        "display_name": ".38 Smith & Wesson",
+        "description": "Medium penetration ammo.",
+        "base_value": "2",
+        "item_category": "Ammo"
+      }
+    }
+  },
+  {
+    "key": "45_acp_ammo",
+    "title": ".45 ACP Ammo",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "45ACP_Data.tres",
+        "display_name": ".45 ACP Ammo",
+        "description": "High penetration ammo.",
+        "base_value": "3",
+        "item_category": "Ammo"
       }
     }
   },
@@ -19,6 +31,15 @@
     "key": "11mm_vaster_load",
     "title": "11mm Vaster Load",
     "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "11mm_Data.tres",
+        "display_name": "11mm Vaster Load",
+        "description": "Medium penetration ammo.",
+        "base_value": "2",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/11mm.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "ammo_11mm",
@@ -35,6 +56,23 @@
     "key": "12_gauge_buckshot",
     "title": "12 Gauge Buckshot",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "12Gauge_Data.tres",
+        "display_name": "12 Gauge Buckshot",
+        "description": "Shotgun Ammo.",
+        "base_value": "4",
+        "item_category": "Ammo"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "12Gauge_Data.tres",
+        "display_name": "12 Gauge Buckshot",
+        "description": "Shotgun Ammo.",
+        "base_value": "4",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/12gauge.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "ammo_12g",
@@ -48,34 +86,72 @@
     }
   },
   {
-    "key": "chemical_cell",
-    "title": "Chemical Cell",
+    "key": "crimson_serum",
+    "title": "1944 Armored Pact Crimson Serum",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Red_Syringe_Data.tres",
+        "hp_change": "25",
+        "bpm_change": "35",
+        "rot_meter_change": "25",
+        "display_name": "1944 Armored Pact Crimson Serum",
+        "description": "Grants 35% Lifesteal on ALL MELEE & FIREARM HITS (30s).",
+        "base_value": "85",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/red_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Red_Syringe_Data.tres",
+        "hp_change": "25",
+        "bpm_change": "25",
+        "display_name": "Crimson Serum",
+        "description": "Vitality Serum.",
+        "base_value": "85",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/red_syringe.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "chem_cell",
-        "display_name": "Chemical Cell",
-        "item_category": "Ammo",
-        "base_value": "8",
-        "damage": "10",
-        "icon_web": "/assets/wiki/lite_chem_cell.webp",
-        "source_file": "ContentDB.gd#chem_cell"
+        "id": "crimson_serum",
+        "display_name": "Crimson Serum",
+        "item_category": "Narcotic",
+        "base_value": "75",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_crimson_serum.webp",
+        "source_file": "ContentDB.gd#crimson_serum"
       }
     }
   },
   {
-    "key": "battery",
-    "title": "Battery",
+    "key": "1944_crimson_serum",
+    "title": "1944 Crimson Serum",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "battery",
-        "display_name": "Battery",
-        "item_category": "Ammo",
-        "base_value": "25",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_battery.webp",
-        "source_file": "ContentDB.gd#battery"
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "1944 Crimson Serum",
+        "item_category": "Narcotic",
+        "description": "Bullrush size/lifesteal serum used by Grandpappy & Duke.",
+        "source_file": "PlayerCharacter.gd"
+      }
+    }
+  },
+  {
+    "key": "ale",
+    "title": "Ale",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "VasterBeer_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "-5",
+        "display_name": "Ale",
+        "description": "Hops and grain based amber brew.",
+        "base_value": "15",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Drink\", \"Alcohol\", \"Grain\", \"Plant\", \"Horn\", \"Natural\", \"Bone\", \"Wet\"])",
+        "icon_web": "/assets/wiki/vasterbeer.webp"
       }
     }
   },
@@ -83,6 +159,16 @@
     "key": "arrow",
     "title": "Arrow",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Arrow_Ammo_Data.tres",
+        "display_name": "Arrow",
+        "description": "A wooden arrow with a simple arrowhead made for piercing.",
+        "base_value": "2",
+        "item_category": "Ammo",
+        "tags": "Array[String]([\"Windy\", \"Projectile\", \"Sharp\", \"Wood\"])",
+        "icon_web": "/assets/wiki/arrow_ammo.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "arrow",
@@ -96,290 +182,205 @@
     }
   },
   {
-    "key": "fire_arrow",
-    "title": "Fire Arrow",
+    "key": "mint_luft_cigs",
+    "title": "Atlantis Menthol Cigarettes",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "MintLufts_Data.tres",
+        "bpm_change": "5",
+        "display_name": "Atlantis Menthol Cigarettes",
+        "description": "Get rich on Atlantis 100s.",
+        "base_value": "5",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/mintlufts.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "fire_arrow",
-        "display_name": "Fire Arrow",
+        "id": "mint_lufts",
+        "display_name": "Mint Luft Cigs",
+        "item_category": "Narcotic",
+        "base_value": "15",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_mint_lufts.webp",
+        "source_file": "ContentDB.gd#mint_lufts"
+      }
+    }
+  },
+  {
+    "key": "battery",
+    "title": "Battery",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Battery_Data.tres",
+        "display_name": "Battery",
+        "description": "An old power cell. Smells like copper.",
+        "base_value": "15",
         "item_category": "Ammo",
-        "base_value": "9",
-        "damage": "12",
-        "icon_web": "/assets/wiki/lite_fire_arrow.webp",
-        "source_file": "ContentDB.gd#fire_arrow"
-      }
-    }
-  },
-  {
-    "key": "vaster_carbine_m30",
-    "title": "Vaster Carbine M30",
-    "eras": {
+        "icon_web": "/assets/wiki/battery.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Battery_Data.tres",
+        "display_name": "Battery",
+        "description": "An old power cell. Smells like copper.",
+        "base_value": "15",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/battery.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "carbine",
-        "display_name": "Vaster Carbine M30",
-        "item_category": "Weapon",
-        "base_value": "160",
-        "damage": "18",
-        "icon_web": "/assets/wiki/lite_carbine.webp",
-        "source_file": "ContentDB.gd#carbine"
-      }
-    }
-  },
-  {
-    "key": "vaster_police_pistol",
-    "title": "Vaster Police Pistol",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "police_pistol",
-        "display_name": "Vaster Police Pistol",
-        "item_category": "Weapon",
-        "base_value": "95",
-        "damage": "13",
-        "icon_web": "/assets/wiki/lite_police_pistol.webp",
-        "source_file": "ContentDB.gd#police_pistol"
-      }
-    }
-  },
-  {
-    "key": "pipe_pistol_loaded",
-    "title": "Pipe Pistol (Loaded)",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "pipe_pistol",
-        "display_name": "Pipe Pistol (Loaded)",
-        "item_category": "Weapon",
-        "base_value": "30",
-        "damage": "34",
-        "icon_web": "/assets/wiki/lite_pipe_pistol.webp",
-        "source_file": "ContentDB.gd#pipe_pistol"
-      }
-    }
-  },
-  {
-    "key": "pump_action_shotgun",
-    "title": "Pump Action Shotgun",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "pump_shotgun",
-        "display_name": "Pump Action Shotgun",
-        "item_category": "Weapon",
-        "base_value": "185",
-        "damage": "7",
-        "icon_web": "/assets/wiki/lite_pump_shotgun.webp",
-        "source_file": "ContentDB.gd#pump_shotgun"
-      }
-    }
-  },
-  {
-    "key": "radiosmg",
-    "title": "RadioSMG",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "radio_smg",
-        "display_name": "RadioSMG",
-        "item_category": "Weapon",
-        "base_value": "210",
-        "damage": "10",
-        "icon_web": "/assets/wiki/lite_radio_smg.webp",
-        "source_file": "ContentDB.gd#radio_smg"
-      }
-    }
-  },
-  {
-    "key": "vaster_chemthrower",
-    "title": "Vaster Chemthrower",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "chemthrower",
-        "display_name": "Vaster Chemthrower",
-        "item_category": "Weapon",
-        "base_value": "220",
-        "damage": "12",
-        "icon_web": "/assets/wiki/lite_chemthrower.webp",
-        "source_file": "ContentDB.gd#chemthrower"
-      }
-    }
-  },
-  {
-    "key": "vaster_breaching_hook",
-    "title": "Vaster Breaching Hook",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "breaching_hook",
-        "display_name": "Vaster Breaching Hook",
-        "item_category": "Weapon",
-        "base_value": "140",
-        "damage": "8",
-        "icon_web": "/assets/wiki/lite_breaching_hook.webp",
-        "source_file": "ContentDB.gd#breaching_hook"
-      }
-    }
-  },
-  {
-    "key": "shock_javelin",
-    "title": "Shock Javelin",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "shock_jav",
-        "display_name": "Shock Javelin",
-        "item_category": "Weapon",
-        "base_value": "55",
-        "damage": "14",
-        "icon_web": "/assets/wiki/lite_shock_jav.webp",
-        "source_file": "ContentDB.gd#shock_jav"
-      }
-    }
-  },
-  {
-    "key": "cyberskull",
-    "title": "Cyberskull",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "cyberskull",
-        "display_name": "Cyberskull",
-        "item_category": "Weapon",
-        "base_value": "75",
-        "damage": "28",
-        "icon_web": "/assets/wiki/lite_cyberskull.webp",
-        "source_file": "ContentDB.gd#cyberskull"
-      }
-    }
-  },
-  {
-    "key": "fire_grenade",
-    "title": "Fire Grenade",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "fire_grenade",
-        "display_name": "Fire Grenade",
-        "item_category": "Weapon",
-        "base_value": "45",
-        "damage": "24",
-        "icon_web": "/assets/wiki/lite_fire_grenade.webp",
-        "source_file": "ContentDB.gd#fire_grenade"
-      }
-    }
-  },
-  {
-    "key": "knife",
-    "title": "Knife",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "knife",
-        "display_name": "Knife",
-        "item_category": "Weapon",
+        "id": "battery",
+        "display_name": "Battery",
+        "item_category": "Ammo",
         "base_value": "25",
-        "damage": "9",
-        "icon_web": "/assets/wiki/lite_knife.webp",
-        "source_file": "ContentDB.gd#knife"
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_battery.webp",
+        "source_file": "ContentDB.gd#battery"
       }
     }
   },
   {
-    "key": "lead_pipe",
-    "title": "Lead Pipe",
+    "key": "black_serum",
+    "title": "Black Serum",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Black_Syringe_Data.tres",
+        "hp_change": "-5",
+        "bpm_change": "-40",
+        "rot_meter_change": "15",
+        "display_name": "Black Serum",
+        "description": "Poison Serum.",
+        "base_value": "40",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/black_syringe.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Black_Syringe_Data.tres",
+        "hp_change": "-20",
+        "bpm_change": "-40",
+        "rot_meter_change": "90",
+        "display_name": "\\\"Sump\\\" Sunken Tar Serum",
+        "description": "The prize of most Sunken populae. Heavily addictive. Makes the world fade away.",
+        "base_value": "40",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/black_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Black_Syringe_Data.tres",
+        "hp_change": "-20",
+        "bpm_change": "-40",
+        "rot_meter_change": "60",
+        "display_name": "Black Serum",
+        "description": "Poison Serum.",
+        "base_value": "40",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/black_syringe.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "lead_pipe",
-        "display_name": "Lead Pipe",
-        "item_category": "Weapon",
-        "base_value": "28",
-        "damage": "12",
-        "icon_web": "/assets/wiki/lite_lead_pipe.webp",
-        "source_file": "ContentDB.gd#lead_pipe"
+        "id": "black_serum",
+        "display_name": "Black Serum",
+        "item_category": "Narcotic",
+        "base_value": "35",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_black_serum.webp",
+        "source_file": "ContentDB.gd#black_serum"
       }
     }
   },
   {
-    "key": "bronze_kopesh",
-    "title": "Bronze Kopesh",
+    "key": "blaster_rifle",
+    "title": "Blaster Rifle",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "BlasterRifle_Data.tres",
+        "fire_rate": "0.08",
+        "accuracy_spread_deg": "3.7",
+        "display_name": "Blaster Rifle",
+        "description": "Supercharged and lasery.",
+        "base_value": "60",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "blue_crystal_shards",
+    "title": "Blue Crystal Shards",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Blue_Shards_Data.tres",
+        "hp_change": "7",
+        "mana_change": "60",
+        "bpm_change": "15",
+        "display_name": "Blue Crystal Shards",
+        "description": "Oracle's choice source of Mana.",
+        "base_value": "24",
+        "item_category": "Magic",
+        "tags": "Array[String]([\"Magic\", \"Crystal\", \"Glass\", \"Mana\", \"Cold\", \"Salty\"])",
+        "icon_web": "/assets/wiki/blue_shards.webp"
+      }
+    }
+  },
+  {
+    "key": "blue_serum",
+    "title": "Blue Phosphor Radar Serum",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Blue_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "25",
+        "rot_meter_change": "20",
+        "display_name": "Blue Phosphor Radar Serum",
+        "description": "15% Focus Bullet Time.",
+        "base_value": "50",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/blue_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Blue_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "20",
+        "display_name": "Blue Serum",
+        "description": "See thru walls.",
+        "base_value": "45",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/blue_syringe.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "bronze_kopesh",
-        "display_name": "Bronze Kopesh",
-        "item_category": "Weapon",
+        "id": "blue_serum",
+        "display_name": "Blue Serum",
+        "item_category": "Narcotic",
         "base_value": "65",
-        "damage": "15",
-        "icon_web": "/assets/wiki/lite_bronze_kopesh.webp",
-        "source_file": "ContentDB.gd#bronze_kopesh"
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_blue_serum.webp",
+        "source_file": "ContentDB.gd#blue_serum"
       }
     }
   },
   {
-    "key": "iron_akinakes",
-    "title": "Iron Akinakes",
+    "key": "bone_shards",
+    "title": "Bone Shards",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "iron_akinakes",
-        "display_name": "Iron Akinakes",
-        "item_category": "Weapon",
-        "base_value": "55",
-        "damage": "12",
-        "icon_web": "/assets/wiki/lite_iron_akinakes.webp",
-        "source_file": "ContentDB.gd#iron_akinakes"
-      }
-    }
-  },
-  {
-    "key": "steel_bastard_sword",
-    "title": "Steel Bastard Sword",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "steel_bastard",
-        "display_name": "Steel Bastard Sword",
-        "item_category": "Weapon",
-        "base_value": "165",
-        "damage": "22",
-        "icon_web": "/assets/wiki/lite_steel_bastard.webp",
-        "source_file": "ContentDB.gd#steel_bastard"
-      }
-    }
-  },
-  {
-    "key": "steel_fine_axe",
-    "title": "Steel Fine Axe",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "steel_fine_axe",
-        "display_name": "Steel Fine Axe",
-        "item_category": "Weapon",
-        "base_value": "140",
-        "damage": "20",
-        "icon_web": "/assets/wiki/lite_steel_fine_axe.webp",
-        "source_file": "ContentDB.gd#steel_fine_axe"
-      }
-    }
-  },
-  {
-    "key": "throwing_axe",
-    "title": "Throwing Axe",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "throwing_axe",
-        "display_name": "Throwing Axe",
-        "item_category": "Weapon",
-        "base_value": "30",
-        "damage": "14",
-        "icon_web": "/assets/wiki/lite_throwing_axe.webp",
-        "source_file": "ContentDB.gd#throwing_axe"
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Bone_Resource_Data.tres",
+        "display_name": "Bone Shards",
+        "description": "Bone scrap for crafting.",
+        "base_value": "1",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Bone\", \"Horror\", \"Natural\", \"Animal\"])",
+        "icon_web": "/assets/wiki/scrap_bone_resource.webp"
       }
     }
   },
@@ -400,66 +401,48 @@
     }
   },
   {
-    "key": "wooden_bow",
-    "title": "Wooden Bow",
+    "key": "boomstick",
+    "title": "Boomstick",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "wooden_bow",
-        "display_name": "Wooden Bow",
-        "item_category": "Weapon",
-        "base_value": "60",
-        "damage": "8",
-        "icon_web": "/assets/wiki/lite_wooden_bow.webp",
-        "source_file": "ContentDB.gd#wooden_bow"
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "Boomstick",
+        "item_category": "Gun",
+        "damage": "25 x 20 pellets",
+        "fire_rate": "0.65",
+        "description": "Browning Auto 5 predecessor; trench meat-grinder.",
+        "source_file": "PlayerCharacter.gd"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Auto5_Shotgun_Data.tres",
+        "fire_rate": "0.45",
+        "ammo_type": "12Gauge",
+        "accuracy_spread_deg": "11.0",
+        "display_name": "Browning Auto 5 Repeating Shotgun",
+        "description": "\\\"Send five shells of 12G buckshot down range faster than I can piss.\\\" -Moses Browning probably.",
+        "base_value": "200",
+        "item_category": "Gun",
+        "is_weapon": "true"
       }
     }
   },
   {
-    "key": "nomad_horn_bow",
-    "title": "Nomad Horn Bow",
+    "key": "brass_cavalry_bugle",
+    "title": "Brass Cavalry Bugle",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "nomad_horn_bow",
-        "display_name": "Nomad Horn Bow",
-        "item_category": "Weapon",
-        "base_value": "150",
-        "damage": "14",
-        "icon_web": "/assets/wiki/lite_nomad_horn_bow.webp",
-        "source_file": "ContentDB.gd#nomad_horn_bow"
-      }
-    }
-  },
-  {
-    "key": "paladin_tome",
-    "title": "Paladin Tome",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "paladin_tome",
-        "display_name": "Paladin Tome",
-        "item_category": "Weapon",
-        "base_value": "190",
-        "damage": "22",
-        "icon_web": "/assets/wiki/lite_paladin_tome.webp",
-        "source_file": "ContentDB.gd#paladin_tome"
-      }
-    }
-  },
-  {
-    "key": "iron_bat_wand",
-    "title": "Iron Bat Wand",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "bat_wand",
-        "display_name": "Iron Bat Wand",
-        "item_category": "Weapon",
-        "base_value": "175",
-        "damage": "15",
-        "icon_web": "/assets/wiki/lite_bat_wand.webp",
-        "source_file": "ContentDB.gd#bat_wand"
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Brass_Horse_Bugle.tres",
+        "damage": "0",
+        "heavy_damage": "0",
+        "display_name": "Brass Cavalry Bugle",
+        "description": "Call your steed!",
+        "base_value": "200",
+        "item_category": "Mount",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Windy\", \"Bronze\", \"Animal\", \"Instrument\"])",
+        "icon_web": "/assets/wiki/brass_horse_bugle.webp"
       }
     }
   },
@@ -480,98 +463,34 @@
     }
   },
   {
-    "key": "toad_ocarina",
-    "title": "Toad Ocarina",
+    "key": "broken_armor",
+    "title": "Broken Armor",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "toad_horn",
-        "display_name": "Toad Ocarina",
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_BrokenArmor_Resource_Data.tres",
+        "display_name": "Broken Armor",
+        "description": "Broken armor for crafting.",
+        "base_value": "20",
         "item_category": "Weapon",
-        "base_value": "240",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_toad_horn.webp",
-        "source_file": "ContentDB.gd#toad_horn"
+        "tags": "Array[String]([\"Armor\", \"Hardy\"])",
+        "icon_web": "/assets/wiki/scrap_brokenarmor_resource.webp"
       }
     }
   },
   {
-    "key": "scribe_chalk",
-    "title": "Scribe Chalk",
+    "key": "broken_bow",
+    "title": "Broken Bow",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "chalk",
-        "display_name": "Scribe Chalk",
-        "item_category": "Tool",
-        "base_value": "12",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_chalk.webp",
-        "source_file": "ContentDB.gd#chalk"
-      }
-    }
-  },
-  {
-    "key": "rusty_bronze_helm",
-    "title": "Rusty Bronze Helm",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "rusty_helm",
-        "display_name": "Rusty Bronze Helm",
-        "item_category": "Wearable",
-        "base_value": "70",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_rusty_helm.webp",
-        "source_file": "ContentDB.gd#rusty_helm"
-      }
-    }
-  },
-  {
-    "key": "rusty_bronze_plate",
-    "title": "Rusty Bronze Plate",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "rusty_plate",
-        "display_name": "Rusty Bronze Plate",
-        "item_category": "Wearable",
-        "base_value": "130",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_rusty_plate.webp",
-        "source_file": "ContentDB.gd#rusty_plate"
-      }
-    }
-  },
-  {
-    "key": "rusty_bronze_greaves",
-    "title": "Rusty Bronze Greaves",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "rusty_greaves",
-        "display_name": "Rusty Bronze Greaves",
-        "item_category": "Wearable",
-        "base_value": "85",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_rusty_greaves.webp",
-        "source_file": "ContentDB.gd#rusty_greaves"
-      }
-    }
-  },
-  {
-    "key": "light_headwrap",
-    "title": "Light Headwrap",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "nomad_wrap",
-        "display_name": "Light Headwrap",
-        "item_category": "Wearable",
-        "base_value": "55",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_nomad_wrap.webp",
-        "source_file": "ContentDB.gd#nomad_wrap"
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_BrokenBow_Resource_Data.tres",
+        "display_name": "Broken Bow",
+        "description": "Broken bow for crafting.",
+        "base_value": "4",
+        "item_category": "Weapon",
+        "tags": "Array[String]([\"Bow\", \"Wood\", \"String\"])",
+        "icon_web": "/assets/wiki/scrap_brokenbow_resource.webp"
       }
     }
   },
@@ -592,6 +511,990 @@
     }
   },
   {
+    "key": "bronze_kopesh",
+    "title": "Bronze Kopesh",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "BronzeKopeshSword_Data.tres",
+        "damage": "12",
+        "fire_rate": "0.79",
+        "heavy_damage": "32",
+        "display_name": "Bronze Kopesh",
+        "description": "A forged bronze kopesh style sword. Quite the chopper of an inner edge.",
+        "base_value": "60",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Bronze\", \"Sharp\", \"Melee\", \"Nomad\", \"Ancient\"])",
+        "icon_web": "/assets/wiki/bronzekopeshsword.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "bronze_kopesh",
+        "display_name": "Bronze Kopesh",
+        "item_category": "Weapon",
+        "base_value": "65",
+        "damage": "15",
+        "icon_web": "/assets/wiki/lite_bronze_kopesh.webp",
+        "source_file": "ContentDB.gd#bronze_kopesh"
+      }
+    }
+  },
+  {
+    "key": "bronze_spear",
+    "title": "Bronze Spear",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "BronzeSpear_Data.tres",
+        "damage": "12",
+        "fire_rate": "0.8",
+        "heavy_damage": "28",
+        "display_name": "Bronze Spear",
+        "description": "A forged bronze spear with a bladed tip. \\\"Poke, poke...\\",
+        "base_value": "50",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Bronze\", \"Melee\", \"Sharp\"])",
+        "icon_web": "/assets/wiki/bronzespear.webp"
+      }
+    }
+  },
+  {
+    "key": "cabbage",
+    "title": "Cabbage",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "SpinachCan_Data.tres",
+        "hp_change": "5",
+        "rot_meter_change": "-20",
+        "display_name": "Cabbage",
+        "description": "Fresh grown.",
+        "base_value": "25",
+        "item_category": "Narcotic"
+      }
+    }
+  },
+  {
+    "key": "chem_fuel_cell",
+    "title": "Chem-Fuel Cell",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Chemical_Cell_Data.tres",
+        "display_name": "Chem-Fuel Cell",
+        "description": "A glass vial of industrial solvent. Fuel for the Chemthrower. DO NOT DRINK.",
+        "base_value": "8",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/chemical_cell.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Chemical_Cell_Data.tres",
+        "display_name": "Chem-Fuel Cell",
+        "description": "A glass vial of industrial solvent. Fuel for the Chemthrower. DO NOT DRINK.",
+        "base_value": "8",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/chemical_cell.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Chemical_Cell_Data.tres",
+        "display_name": "Chem-Fuel Cell",
+        "description": "A glass vial of industrial solvent. Fuel for the Chemthrower. DO NOT DRINK.",
+        "base_value": "8",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/chemical_cell.webp"
+      }
+    }
+  },
+  {
+    "key": "chemical_cell",
+    "title": "Chemical Cell",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chem_cell",
+        "display_name": "Chemical Cell",
+        "item_category": "Ammo",
+        "base_value": "8",
+        "damage": "10",
+        "icon_web": "/assets/wiki/lite_chem_cell.webp",
+        "source_file": "ContentDB.gd#chem_cell"
+      }
+    }
+  },
+  {
+    "key": "claw_hammer",
+    "title": "Claw Hammer",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Lead_Pipe_Data.tres",
+        "ammo_type": "",
+        "display_name": "Claw Hammer",
+        "description": "A crude melee weapon, a heafty tool.",
+        "base_value": "28",
+        "item_category": "Melee",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "coffee",
+    "title": "Coffee",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Coffee_Cup_Data.tres",
+        "bpm_change": "10",
+        "rot_meter_change": "-5",
+        "display_name": "Coffee",
+        "description": "Vaster branded cuppa joe or mocha caramel latte?",
+        "base_value": "15",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/coffee_cup.webp"
+      }
+    }
+  },
+  {
+    "key": "crimson_crystal_shards",
+    "title": "Crimson Crystal Shards",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Red_Crystals_Data.tres",
+        "hp_change": "25",
+        "bpm_change": "25",
+        "rot_meter_change": "25",
+        "display_name": "Crimson Crystal Shards",
+        "description": "Vitality enhancing shards.",
+        "base_value": "25",
+        "item_category": "Magic",
+        "tags": "Array[String]([\"Crystal\", \"Magic\", \"Rot\", \"Horror\", \"Brutal\", \"Spicy\", \"Vampiric\"])",
+        "icon_web": "/assets/wiki/red_crystals.webp"
+      }
+    }
+  },
+  {
+    "key": "crisp_waterskin",
+    "title": "Crisp Waterskin",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Crisp_WaterSkin_Data.tres",
+        "hp_change": "15",
+        "mana_change": "15",
+        "display_name": "Crisp Waterskin",
+        "description": "Refreshing water. For both mind and body.",
+        "base_value": "25",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Wet\", \"Cold\", \"Leather\", \"Consumable\", \"Drink\", \"Natural\"])",
+        "icon_web": "/assets/wiki/crisp_waterskin.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "waterskin",
+        "display_name": "Crisp Waterskin",
+        "item_category": "Consumable",
+        "base_value": "18",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_waterskin.webp",
+        "source_file": "ContentDB.gd#waterskin"
+      }
+    }
+  },
+  {
+    "key": "cyberskull",
+    "title": "Cyberskull",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Skull_Data.tres",
+        "fire_rate": "1.0",
+        "ammo_type": "SELF_DESTRUCT",
+        "display_name": "Cyberskull",
+        "description": "A powerful electronic skull, capable of dealing massive damage to electronics when thrown.",
+        "base_value": "40",
+        "item_category": "Thrown",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/skull.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Skull_Data.tres",
+        "fire_rate": "1.0",
+        "ammo_type": "",
+        "display_name": "Cyberskull",
+        "description": "A powerful electronic skull, capable of dealing massive damage to electronics when thrown.",
+        "base_value": "40",
+        "item_category": "Thrown",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/skull.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "cyberskull",
+        "display_name": "Cyberskull",
+        "item_category": "Weapon",
+        "base_value": "75",
+        "damage": "28",
+        "icon_web": "/assets/wiki/lite_cyberskull.webp",
+        "source_file": "ContentDB.gd#cyberskull"
+      }
+    }
+  },
+  {
+    "key": "debug_brass_cavalry_bugle",
+    "title": "DEBUG Brass Cavalry Bugle",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Brass_Horse_Bugle_DEBUG_OFMANYHORSES.tres",
+        "damage": "0",
+        "heavy_damage": "0",
+        "display_name": "DEBUG Brass Cavalry Bugle",
+        "description": "Call your steeds!",
+        "base_value": "200",
+        "item_category": "Mount",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/brass_horse_bugle_debug_ofmanyhorses.webp"
+      }
+    }
+  },
+  {
+    "key": "daal_bowl",
+    "title": "Daal Bowl",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "SpinachCan_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "10",
+        "rot_meter_change": "-20",
+        "display_name": "Daal Bowl",
+        "description": "Spiced green vegetable curry in a bowl. Tasty and nutritious!",
+        "base_value": "25",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Spicy\", \"Salty\", \"Plant\", \"Bowl\", \"Consumable\", \"Food\"])",
+        "icon_web": "/assets/wiki/spinachcan.webp"
+      }
+    }
+  },
+  {
+    "key": "debug_syringe",
+    "title": "Debug Syringe",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "DEBUG_Syringe_Data.tres",
+        "hp_change": "10",
+        "display_name": "Debug Syringe",
+        "description": "DEBUG, DO NOT USE. HURT-THEM or yourself!",
+        "base_value": "1",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/debug_syringe.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "DEBUG_Syringe_Data.tres",
+        "hp_change": "10",
+        "display_name": "Debug Syringe",
+        "description": "DEBUG, DO NOT USE. HURT-THEM or yourself!",
+        "base_value": "1",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/debug_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "DEBUG_Syringe_Data.tres",
+        "hp_change": "10",
+        "display_name": "Debug Syringe",
+        "description": "DEBUG, DO NOT USE. HURT-THEM or yourself!",
+        "base_value": "1",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/debug_syringe.webp"
+      }
+    }
+  },
+  {
+    "key": "deck_of_photos",
+    "title": "Deck of Photos",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Deck_Of_Photos_Data.tres",
+        "display_name": "Deck of Photos",
+        "description": "A stack of 3 vintage 35mm Polaroids. Use [LMB] to cycle the prints.",
+        "base_value": "75",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/deck_of_photos.webp"
+      }
+    }
+  },
+  {
+    "key": "deformed_lead_bullet_projectile",
+    "title": "Deformed Lead Bullet Projectile",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "38SW_Bullet_Collided_Mushroom_Data.tres",
+        "display_name": "Deformed Lead Bullet Projectile",
+        "description": "Mushroomed bullet core extracted from impact. Critical ballistics evidence.",
+        "base_value": "1",
+        "item_category": "Evidence"
+      }
+    }
+  },
+  {
+    "key": "dirty_martini",
+    "title": "Dirty Martini",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "DirtyMartini_Data.tres",
+        "hp_change": "3",
+        "bpm_change": "-15",
+        "rot_meter_change": "-5",
+        "display_name": "Dirty Martini",
+        "description": "A green olive martini blesses this can. Tasty!",
+        "base_value": "35",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/dirtymartini.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "DirtyMartini_Data.tres",
+        "hp_change": "3",
+        "bpm_change": "-15",
+        "rot_meter_change": "-5",
+        "display_name": "Dirty Martini",
+        "description": "A green olive martini blesses this can. Tasty!",
+        "base_value": "35",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/dirtymartini.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "dirty_martini",
+        "display_name": "Dirty Martini",
+        "item_category": "Consumable",
+        "base_value": "32",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_dirty_martini.webp",
+        "source_file": "ContentDB.gd#dirty_martini"
+      }
+    }
+  },
+  {
+    "key": "driftwood_bow",
+    "title": "Driftwood Bow",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Goblin_Bow_data.tres",
+        "damage": "12",
+        "heavy_damage": "11",
+        "ammo_type": "Arrow",
+        "display_name": "Driftwood Bow",
+        "description": "A poorly constructed bow, made from scrap wood.",
+        "base_value": "40",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Wood\", \"Fiber\", \"String\", \"Bow\", \"Windy\", \"Brutal\", \"Marine\", \"Natural\", \"Plant\"])",
+        "icon_web": "/assets/wiki/goblin_bow.webp"
+      }
+    }
+  },
+  {
+    "key": "duct_tape",
+    "title": "Duct Tape",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "DuctTapeRoll_Data.tres",
+        "display_name": "Duct Tape",
+        "description": "A single use roll for wrapping up a target... Use it to bind targets within 15 meters. E to pick up the wrapped body.",
+        "base_value": "8",
+        "item_category": "Utility",
+        "icon_web": "/assets/wiki/ducttaperoll.webp"
+      }
+    }
+  },
+  {
+    "key": "eel54_dmr",
+    "title": "Eel54 DMR",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "SniperRifleVaster54Nato308EelImportFoldableDMR_Data.tres",
+        "fire_rate": "0.65",
+        "ammo_type": "308NATO",
+        "display_name": "Eel54 DMR",
+        "description": "A state of the art import SWAT firearm. Uses high power rifle cartridges shipped in as surplass from Desert Storm.",
+        "base_value": "1100",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/sniperriflevaster54nato308eelimportfoldabledmr.webp"
+      }
+    }
+  },
+  {
+    "key": "everflame",
+    "title": "Everflame",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Battery_Data.tres",
+        "display_name": "Everflame",
+        "description": "An old burning magic.",
+        "base_value": "15",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/battery.webp"
+      }
+    }
+  },
+  {
+    "key": "expended_brass_rifle_cartridge",
+    "title": "Expended Brass Rifle Cartridge",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "KillersRifleCartridge_Evidence_Data.tres",
+        "display_name": "Expended Brass Rifle Cartridge",
+        "description": "Critical ballistics evidence.",
+        "base_value": "1",
+        "item_category": "Evidence",
+        "icon_web": "/assets/wiki/killersriflecartridge_evidence.webp"
+      }
+    }
+  },
+  {
+    "key": "fermented_apple",
+    "title": "Fermented Apple",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "FermentedApple_Data.tres",
+        "hp_change": "8",
+        "bpm_change": "-10",
+        "rot_meter_change": "10",
+        "display_name": "Fermented Apple",
+        "description": "An old apple, full of alcohol and grit.",
+        "base_value": "12",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Sour\", \"Fruity\", \"Food\", \"Consumable\", \"Plant\", \"Natural\"])",
+        "icon_web": "/assets/wiki/fermentedapple.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "FermentedApple_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-10",
+        "rot_meter_change": "10",
+        "display_name": "Fermented Apple",
+        "description": "An old apple, full of alcohol and grit.",
+        "base_value": "12",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/fermentedapple.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "FermentedApple_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-10",
+        "rot_meter_change": "10",
+        "display_name": "Fermented Apple",
+        "description": "An old apple, full of alcohol and grit.",
+        "base_value": "12",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/fermentedapple.webp"
+      }
+    }
+  },
+  {
+    "key": "fiberglass_river_rod",
+    "title": "Fiberglass River Rod",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Fishing_Rod_Data.tres",
+        "ammo_type": "None",
+        "accuracy_spread_deg": "1.5",
+        "display_name": "Fiberglass River Rod",
+        "description": "A lightweight collapsible fishing rod. Hold [LMB] to load tension and cast up to 40 feet. Mash [RMB] when the red bobber dips to reel in your catch.",
+        "base_value": "45",
+        "item_category": "FishingRod",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/fishing_rod.webp"
+      }
+    }
+  },
+  {
+    "key": "fine_steel_axe",
+    "title": "Fine Steel Axe",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Steel_Fine_Axe_Data.tres",
+        "damage": "16",
+        "fire_rate": "0.8300000000000001",
+        "heavy_damage": "35",
+        "display_name": "Fine Steel Axe",
+        "description": "A sharp and strong, steel axe.",
+        "base_value": "110",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Keen\", \"Sharp\", \"Fine\", \"Crystal\", \"Steel\", \"Brutal\"])",
+        "icon_web": "/assets/wiki/steel_fine_axe.webp"
+      }
+    }
+  },
+  {
+    "key": "fire_arrow",
+    "title": "Fire Arrow",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "FireArrow_Ammo_Data.tres",
+        "display_name": "Fire Arrow",
+        "description": "A metal arrow with a flammable wrapped tip.",
+        "base_value": "4",
+        "item_category": "Ammo",
+        "tags": "Array[String]([\"Fire\", \"Spicy\", \"Projectile\", \"Iron\", \"Feather\", \"Windy\"])",
+        "icon_web": "/assets/wiki/firearrow_ammo.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_arrow",
+        "display_name": "Fire Arrow",
+        "item_category": "Ammo",
+        "base_value": "9",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_fire_arrow.webp",
+        "source_file": "ContentDB.gd#fire_arrow"
+      }
+    }
+  },
+  {
+    "key": "fire_bottle",
+    "title": "Fire Bottle",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "FireGrenade_Data.tres",
+        "ammo_type": "SELF_DESTRUCT",
+        "accuracy_spread_deg": "2.0",
+        "display_name": "Fire Bottle",
+        "description": "Big Bada Burn.",
+        "base_value": "30",
+        "item_category": "Thrown",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "fire_grenade",
+    "title": "Fire Grenade",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "FireGrenade_Data.tres",
+        "accuracy_spread_deg": "2.0",
+        "ammo_type": "",
+        "display_name": "Fire Grenade",
+        "description": "Big Bada Boom.",
+        "base_value": "35",
+        "item_category": "Grenade",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/firegrenade.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_grenade",
+        "display_name": "Fire Grenade",
+        "item_category": "Weapon",
+        "base_value": "45",
+        "damage": "24",
+        "icon_web": "/assets/wiki/lite_fire_grenade.webp",
+        "source_file": "ContentDB.gd#fire_grenade"
+      }
+    }
+  },
+  {
+    "key": "fire_hooch",
+    "title": "Fire Hooch",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "FireHooch_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "-15",
+        "rot_meter_change": "5",
+        "display_name": "Fire Hooch",
+        "description": "Distilled liquor made from something horrible.",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/firehooch.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "FireHooch_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "-15",
+        "rot_meter_change": "5",
+        "display_name": "Fire Hooch",
+        "description": "Distilled liquor made from something horrible.",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/firehooch.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "fire_hooch",
+        "display_name": "Fire Hooch",
+        "item_category": "Consumable",
+        "base_value": "24",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_fire_hooch.webp",
+        "source_file": "ContentDB.gd#fire_hooch"
+      }
+    }
+  },
+  {
+    "key": "firesnap_grenade",
+    "title": "Firesnap Grenade",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "FireGrenade_Data.tres",
+        "display_name": "Firesnap Grenade",
+        "description": "Big Bada Boom.",
+        "base_value": "35",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Spicy\", \"Fire\", \"Explosive\", \"Grenade\", \"Magic\", \"Projectile\"])",
+        "icon_web": "/assets/wiki/firegrenade.webp"
+      }
+    }
+  },
+  {
+    "key": "fists",
+    "title": "Fists",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Fists_Data.tres",
+        "damage": "4",
+        "fire_rate": "0.69",
+        "heavy_damage": "8",
+        "display_name": "Fists",
+        "description": "Your natural defense mechanism.",
+        "item_category": "Melee"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Fists_Data.tres",
+        "ammo_type": "",
+        "display_name": "Fists",
+        "description": "Your natural defense mechanism."
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Fists_Data.tres",
+        "fire_rate": "0.69",
+        "ammo_type": "",
+        "display_name": "Fists",
+        "description": "Your natural defense mechanism."
+      }
+    }
+  },
+  {
+    "key": "flamberge",
+    "title": "Flamberge",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "Flamberge",
+        "item_category": "Melee",
+        "damage": "100",
+        "description": "Capt. Warmachine's primary greatsword (Epoch II).",
+        "source_file": "PlayerCharacter.gd"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Flamberge_Data.tres",
+        "fire_rate": "1.3",
+        "display_name": "Flamberge Greatsword",
+        "description": "Memories flash through your head when you touch the hilt. Your memories?",
+        "base_value": "250",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/flamberge.webp"
+      }
+    }
+  },
+  {
+    "key": "g_rifle",
+    "title": "G-Rifle",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "G-Rifle",
+        "item_category": "Gun",
+        "description": "Notzi grunt bolt-action rifle (also fielded scoped by snipers).",
+        "source_file": "NotziGrunt.gd"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "GrandpappiesBoltAction_Data.tres",
+        "fire_rate": "1.3",
+        "ammo_type": "308NATO",
+        "accuracy_spread_deg": "0.01",
+        "display_name": "Surplus Bolt Action Rifle",
+        "description": "Grandpappy's rifle maybe. A family heriloom...",
+        "base_value": "250",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "gas_mask_filter",
+    "title": "Gas Mask Filter",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "GasMaskFilter_Data.tres",
+        "display_name": "Gas Mask Filter",
+        "description": "Cold War Issue to Police and Hospitals for the Vaster P-H5 Masks like Wallace has.",
+        "base_value": "65",
+        "item_category": "Ammo",
+        "icon_web": "/assets/wiki/gasmaskfilter.webp"
+      }
+    }
+  },
+  {
+    "key": "gold",
+    "title": "Gold",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Vredit_Data.tres",
+        "display_name": "Gold",
+        "description": "Gold coins. Standard unit of trade.",
+        "base_value": "1",
+        "item_category": "Valuable",
+        "tags": "Array[String]([\"Gold\"])",
+        "icon_web": "/assets/wiki/vredit.webp"
+      }
+    }
+  },
+  {
+    "key": "yellow_serum",
+    "title": "Golden Adrenal Biokinetic Serum",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Yellow_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "40",
+        "display_name": "Golden Adrenal Biokinetic Serum",
+        "description": "Stackable 20% Time Dilation (Focus Bullet Time).",
+        "base_value": "95",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/yellow_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Yellow_Syringe_Data.tres",
+        "bpm_change": "25",
+        "display_name": "Yellow Serum",
+        "description": "Speed Serum. Slow time, risk your heart's health.",
+        "base_value": "95",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/yellow_syringe.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "yellow_serum",
+        "display_name": "Yellow Serum",
+        "item_category": "Narcotic",
+        "base_value": "85",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_yellow_serum.webp",
+        "source_file": "ContentDB.gd#yellow_serum"
+      }
+    }
+  },
+  {
+    "key": "golden_apple",
+    "title": "Golden Apple",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "GoldenApple_Data.tres",
+        "hp_change": "10",
+        "rot_meter_change": "-10",
+        "display_name": "Golden Apple",
+        "description": "An special apple. You feel wisdom inside of its flesh.",
+        "base_value": "150",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Fruity\", \"Magic\", \"Experienced\", \"Food\", \"Consumable\"])",
+        "icon_web": "/assets/wiki/goldenapple.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "GoldenApple_Data.tres",
+        "hp_change": "10",
+        "rot_meter_change": "-10",
+        "display_name": "Golden Apple",
+        "description": "An special apple. You feel wisdom inside of its flesh.",
+        "base_value": "150",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/goldenapple.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "GoldenApple_Data.tres",
+        "hp_change": "10",
+        "rot_meter_change": "-10",
+        "display_name": "Golden Apple",
+        "description": "An special apple. You feel wisdom inside of its flesh.",
+        "base_value": "150",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/goldenapple.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "golden_apple",
+        "display_name": "Golden Apple",
+        "item_category": "Consumable",
+        "base_value": "120",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_golden_apple.webp",
+        "source_file": "ContentDB.gd#golden_apple"
+      }
+    }
+  },
+  {
+    "key": "green_serum",
+    "title": "Green Serum",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Green_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "20",
+        "display_name": "Green Serum",
+        "description": "Brute Serum.",
+        "base_value": "45",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/green_syringe.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Green_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "20",
+        "display_name": "Green Serum",
+        "description": "Brute Serum.",
+        "base_value": "45",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/green_syringe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Green_Syringe_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "20",
+        "display_name": "Green Serum",
+        "description": "Brute Serum.",
+        "base_value": "45",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/green_syringe.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "green_serum",
+        "display_name": "Green Serum",
+        "item_category": "Narcotic",
+        "base_value": "60",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_green_serum.webp",
+        "source_file": "ContentDB.gd#green_serum"
+      }
+    }
+  },
+  {
+    "key": "headwrap",
+    "title": "Headwrap",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Headwrap.tres",
+        "slot_type": "Head",
+        "armor_rating": "0.031",
+        "display_name": "Headwrap",
+        "description": "A basic but ornate cloth made for wrapping the head or face.",
+        "base_value": "20",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Fiber\", \"Hardy\", \"Helmet\", \"Head\", \"Armor\", \"Colorful\", \"Cotton\", \"Cloth\", \"Woven\"])",
+        "icon_web": "/assets/wiki/headwrap.webp"
+      }
+    }
+  },
+  {
+    "key": "health_kit",
+    "title": "Health Kit",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "HealthKit_Data.tres",
+        "hp_change": "20",
+        "rot_meter_change": "-50",
+        "display_name": "Health Kit",
+        "description": "Vaster Corp branded Health Kit.",
+        "base_value": "80",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/healthkit.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "HealthKit_Data.tres",
+        "hp_change": "20",
+        "rot_meter_change": "-50",
+        "display_name": "Health Kit",
+        "description": "Vaster Corp branded Health Kit.",
+        "base_value": "80",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/healthkit.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "HealthKit_Data.tres",
+        "hp_change": "20",
+        "rot_meter_change": "-50",
+        "display_name": "Health Kit",
+        "description": "Vaster Corp branded Health Kit.",
+        "base_value": "80",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/healthkit.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "health_kit",
+        "display_name": "Health Kit",
+        "item_category": "Consumable",
+        "base_value": "55",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_health_kit.webp",
+        "source_file": "ContentDB.gd#health_kit"
+      }
+    }
+  },
+  {
     "key": "holy_eye_necklace",
     "title": "Holy Eye Necklace",
     "eras": {
@@ -608,137 +1511,30 @@
     }
   },
   {
-    "key": "black_serum",
-    "title": "Black Serum",
+    "key": "vaster_beer",
+    "title": "Imported Beer",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "black_serum",
-        "display_name": "Black Serum",
-        "item_category": "Narcotic",
-        "base_value": "35",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_black_serum.webp",
-        "source_file": "ContentDB.gd#black_serum"
-      }
-    }
-  },
-  {
-    "key": "blue_serum",
-    "title": "Blue Serum",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "blue_serum",
-        "display_name": "Blue Serum",
-        "item_category": "Narcotic",
-        "base_value": "65",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_blue_serum.webp",
-        "source_file": "ContentDB.gd#blue_serum"
-      }
-    }
-  },
-  {
-    "key": "green_serum",
-    "title": "Green Serum",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "green_serum",
-        "display_name": "Green Serum",
-        "item_category": "Narcotic",
-        "base_value": "60",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_green_serum.webp",
-        "source_file": "ContentDB.gd#green_serum"
-      }
-    }
-  },
-  {
-    "key": "crimson_serum",
-    "title": "Crimson Serum",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "crimson_serum",
-        "display_name": "Crimson Serum",
-        "item_category": "Narcotic",
-        "base_value": "75",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_crimson_serum.webp",
-        "source_file": "ContentDB.gd#crimson_serum"
-      }
-    }
-  },
-  {
-    "key": "yellow_serum",
-    "title": "Yellow Serum",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "yellow_serum",
-        "display_name": "Yellow Serum",
-        "item_category": "Narcotic",
-        "base_value": "85",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_yellow_serum.webp",
-        "source_file": "ContentDB.gd#yellow_serum"
-      }
-    }
-  },
-  {
-    "key": "timebomb_cocktail",
-    "title": "Timebomb Cocktail",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "timebomb",
-        "display_name": "Timebomb Cocktail",
-        "item_category": "Narcotic",
-        "base_value": "110",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_timebomb.webp",
-        "source_file": "ContentDB.gd#timebomb"
-      }
-    }
-  },
-  {
-    "key": "mint_luft_cigs",
-    "title": "Mint Luft Cigs",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "mint_lufts",
-        "display_name": "Mint Luft Cigs",
-        "item_category": "Narcotic",
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "VasterBeer_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "-5",
+        "display_name": "Imported Beer",
+        "description": "Hops based amber brew from overseas.",
         "base_value": "15",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_mint_lufts.webp",
-        "source_file": "ContentDB.gd#mint_lufts"
-      }
-    }
-  },
-  {
-    "key": "ruby_pins_cigs",
-    "title": "Ruby Pins Cigs",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "ruby_pins",
-        "display_name": "Ruby Pins Cigs",
+        "item_category": "Narcotic"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "VasterBeer_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "-5",
+        "display_name": "Vaster Corp Beer",
+        "description": "Hops based amber brew from the core of the Highrise.",
+        "base_value": "15",
         "item_category": "Narcotic",
-        "base_value": "18",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_ruby_pins.webp",
-        "source_file": "ContentDB.gd#ruby_pins"
-      }
-    }
-  },
-  {
-    "key": "vaster_corp_beer",
-    "title": "Vaster Corp Beer",
-    "eras": {
+        "icon_web": "/assets/wiki/vasterbeer.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "vaster_beer",
@@ -752,98 +1548,351 @@
     }
   },
   {
-    "key": "dirty_martini",
-    "title": "Dirty Martini",
+    "key": "iron_akinakes",
+    "title": "Iron Akinakes",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "IronAkinakesSword_Data.tres",
+        "damage": "15",
+        "fire_rate": "0.65",
+        "heavy_damage": "23",
+        "display_name": "Iron Akinakes",
+        "description": "An iron forged, bronze decorated stabbing short sword.",
+        "base_value": "75",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Iron\", \"Sharp\", \"Bronze\", \"Nomad\", \"Keen\", \"Ancient\"])",
+        "icon_web": "/assets/wiki/ironakinakessword.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "dirty_martini",
-        "display_name": "Dirty Martini",
-        "item_category": "Consumable",
-        "base_value": "32",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_dirty_martini.webp",
-        "source_file": "ContentDB.gd#dirty_martini"
+        "id": "iron_akinakes",
+        "display_name": "Iron Akinakes",
+        "item_category": "Weapon",
+        "base_value": "55",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_iron_akinakes.webp",
+        "source_file": "ContentDB.gd#iron_akinakes"
       }
     }
   },
   {
-    "key": "fire_hooch",
-    "title": "Fire Hooch",
+    "key": "iron_bat_wand",
+    "title": "Iron Bat Wand",
     "eras": {
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "fire_hooch",
-        "display_name": "Fire Hooch",
-        "item_category": "Consumable",
-        "base_value": "24",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_fire_hooch.webp",
-        "source_file": "ContentDB.gd#fire_hooch"
+        "id": "bat_wand",
+        "display_name": "Iron Bat Wand",
+        "item_category": "Weapon",
+        "base_value": "175",
+        "damage": "15",
+        "icon_web": "/assets/wiki/lite_bat_wand.webp",
+        "source_file": "ContentDB.gd#bat_wand"
       }
     }
   },
   {
-    "key": "vaster_spinach",
-    "title": "Vaster Spinach",
+    "key": "iron_shotel",
+    "title": "Iron Shotel",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "spinach",
-        "display_name": "Vaster Spinach",
-        "item_category": "Consumable",
-        "base_value": "25",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_spinach.webp",
-        "source_file": "ContentDB.gd#spinach"
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "ShotelSickleSword_Data.tres",
+        "damage": "13",
+        "fire_rate": "0.65",
+        "display_name": "Iron Shotel",
+        "description": "An iron sickle sword. Useful for reaching where you can't normally.",
+        "base_value": "48",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Iron\", \"Sharp\", \"Brutal\", \"Keen\"])",
+        "icon_web": "/assets/wiki/shotelsicklesword.webp"
       }
     }
   },
   {
-    "key": "vaster_sardines",
-    "title": "Vaster Sardines",
+    "key": "iron_wand_of_zapping_bats",
+    "title": "Iron Wand of Zapping Bats",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "sardines",
-        "display_name": "Vaster Sardines",
-        "item_category": "Consumable",
-        "base_value": "26",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_sardines.webp",
-        "source_file": "ContentDB.gd#sardines"
-      }
-    }
-  },
-  {
-    "key": "golden_apple",
-    "title": "Golden Apple",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "golden_apple",
-        "display_name": "Golden Apple",
-        "item_category": "Consumable",
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "BatWandSpell_Data.tres",
+        "display_name": "Iron Wand of Zapping Bats",
+        "description": "A relic capable of summoning bats full of a strong charge!",
         "base_value": "120",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_golden_apple.webp",
-        "source_file": "ContentDB.gd#golden_apple"
+        "item_category": "Magic",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Magic\", \"Horror\", \"Animal\", \"Brutal\", \"Iron\", \"Wood\", \"Spell\", \"Wand\"])",
+        "icon_web": "/assets/wiki/batwandspell.webp"
       }
     }
   },
   {
-    "key": "health_kit",
-    "title": "Health Kit",
+    "key": "knife",
+    "title": "Knife",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Knife_Data.tres",
+        "damage": "6",
+        "fire_rate": "0.66",
+        "heavy_damage": "18",
+        "display_name": "Knife",
+        "description": "A sharp and easy to use knife. Fast in the right hands.",
+        "base_value": "30",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Iron\", \"Sharp\"])",
+        "icon_web": "/assets/wiki/knife.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Knife_Data.tres",
+        "fire_rate": "0.7",
+        "display_name": "Knife",
+        "description": "A sharp and easy to use knife. Fast in the right hands.",
+        "base_value": "30",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/knife.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "knife",
+        "display_name": "Knife",
+        "item_category": "Weapon",
+        "base_value": "25",
+        "damage": "9",
+        "icon_web": "/assets/wiki/lite_knife.webp",
+        "source_file": "ContentDB.gd#knife"
+      }
+    }
+  },
+  {
+    "key": "lead_pipe",
+    "title": "Lead Pipe",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Lead_Pipe_Data.tres",
+        "damage": "15",
+        "display_name": "Lead Pipe",
+        "description": "A crude melee weapon made from a scavenged heavy pipe.",
+        "base_value": "28",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/lead_pipe.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Lead_Pipe_Data.tres",
+        "ammo_type": "",
+        "display_name": "Lead Pipe",
+        "description": "A crude melee weapon made from a scavenged heavy pipe.",
+        "base_value": "28",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/lead_pipe.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "lead_pipe",
+        "display_name": "Lead Pipe",
+        "item_category": "Weapon",
+        "base_value": "28",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_lead_pipe.webp",
+        "source_file": "ContentDB.gd#lead_pipe"
+      }
+    }
+  },
+  {
+    "key": "light_headwrap",
+    "title": "Light Headwrap",
     "eras": {
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "health_kit",
-        "display_name": "Health Kit",
-        "item_category": "Consumable",
+        "id": "nomad_wrap",
+        "display_name": "Light Headwrap",
+        "item_category": "Wearable",
         "base_value": "55",
         "damage": "",
-        "icon_web": "/assets/wiki/lite_health_kit.webp",
-        "source_file": "ContentDB.gd#health_kit"
+        "icon_web": "/assets/wiki/lite_nomad_wrap.webp",
+        "source_file": "ContentDB.gd#nomad_wrap"
+      }
+    }
+  },
+  {
+    "key": "mg_15",
+    "title": "MG 15",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "MG 15",
+        "item_category": "Gun",
+        "damage": "20",
+        "fire_rate": "0.055",
+        "ammo_type": "11mm",
+        "description": "High-RPM drum machine gun.",
+        "source_file": "PlayerCharacter.gd"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "mg15_762_machinegun_Data.tres",
+        "fire_rate": "0.1",
+        "ammo_type": "308NATO",
+        "accuracy_spread_deg": "0.5",
+        "display_name": "MG-15",
+        "description": "Vintage full-auto machinegun.",
+        "base_value": "1000",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/mg15_762_machinegun.webp"
+      }
+    }
+  },
+  {
+    "key": "machete",
+    "title": "Machete",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Machete_Data.tres",
+        "fire_rate": "0.9",
+        "display_name": "Machete",
+        "description": "Grandma had one of these in her shed. For the roses.",
+        "base_value": "50",
+        "item_category": "Melee",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "mint_luft_cigarettes",
+    "title": "Mint Luft Cigarettes",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "MintLufts_Data.tres",
+        "bpm_change": "5",
+        "display_name": "Mint Luft Cigarettes",
+        "description": "Vaster Corp approved cigarettes, for a more productive working space.",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/mintlufts.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "MintLufts_Data.tres",
+        "bpm_change": "5",
+        "display_name": "Mint Luft Cigarettes",
+        "description": "Vaster Corp approved cigarettes, for a more productive working space.",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/mintlufts.webp"
+      }
+    }
+  },
+  {
+    "key": "nato_7_62x51mm_fmj",
+    "title": "NATO 7.62x51mm FMJ",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "308NATO_Data.tres",
+        "display_name": "NATO 7.62x51mm FMJ",
+        "description": "Big kick. ",
+        "base_value": "4",
+        "item_category": "Ammo"
+      }
+    }
+  },
+  {
+    "key": "vaster_breaching_hook",
+    "title": "Nomad Climbing Leash",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Nomad Climbing Leash Grappling Hook.tres",
+        "damage": "0",
+        "fire_rate": "1.0",
+        "ammo_type": "Infinite",
+        "display_name": "Nomad Climbing Leash",
+        "description": "A weighted hook attached to a rope. It's the best way to get around, at least for some tribes.",
+        "base_value": "200",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Magic\", \"Nomad\", \"Fiber\", \"Iron\", \"String\"])",
+        "icon_web": "/assets/wiki/nomad_climbing_leash_grappling_hook.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "breaching_hook",
+        "display_name": "Vaster Breaching Hook",
+        "item_category": "Weapon",
+        "base_value": "140",
+        "damage": "8",
+        "icon_web": "/assets/wiki/lite_breaching_hook.webp",
+        "source_file": "ContentDB.gd#breaching_hook"
+      }
+    }
+  },
+  {
+    "key": "nomad_horn_bow",
+    "title": "Nomad Horn Bow",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Nomad_Horn_Bow_data.tres",
+        "damage": "20",
+        "heavy_damage": "20",
+        "ammo_type": "Arrow",
+        "display_name": "Nomad Horn Bow",
+        "description": "A skillfully crafted bow, made from the horn of some animal.",
+        "base_value": "100",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Bone\", \"Horn\", \"Windy\", \"String\", \"Fiber\", \"Natural\", \"Nomad\", \"Bow\"])",
+        "icon_web": "/assets/wiki/nomad_horn_bow.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "nomad_horn_bow",
+        "display_name": "Nomad Horn Bow",
+        "item_category": "Weapon",
+        "base_value": "150",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_nomad_horn_bow.webp",
+        "source_file": "ContentDB.gd#nomad_horn_bow"
+      }
+    }
+  },
+  {
+    "key": "oil_flask",
+    "title": "Oil Flask",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "OilFlask_Data.tres",
+        "display_name": "Oil Flask",
+        "item_category": "Ammo"
+      }
+    }
+  },
+  {
+    "key": "orange_electrolyte_drink",
+    "title": "Orange Electrolyte Drink",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "JackleAid_Data.tres",
+        "hp_change": "5",
+        "rot_meter_change": "-10",
+        "display_name": "Orange Electrolyte Drink",
+        "description": "Enhanced liquid made from something horribly citrus-y.",
+        "base_value": "45",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/jackleaid.webp"
       }
     }
   },
@@ -851,6 +1900,39 @@
     "key": "painkiller",
     "title": "PAINKILLER",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Painkiller_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-20",
+        "display_name": "PAINKILLER",
+        "description": "Vaster Brand PAINKILLER. Heal 5 HP, -1 DEX, +2 CON",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/painkiller.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Painkiller_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-20",
+        "display_name": "PAINKILLER",
+        "description": "Vaster Brand PAINKILLER. Heal 5 HP, -1 DEX, +2 CON",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/painkiller.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Painkiller_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-20",
+        "display_name": "PAINKILLER",
+        "description": "Vaster Brand PAINKILLER. Heal 5 HP, -1 DEX, +2 CON",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/painkiller.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "painkiller",
@@ -864,9 +1946,279 @@
     }
   },
   {
+    "key": "pact_heavy_revolver",
+    "title": "Pact Heavy Revolver",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "HeavyRevolver_Data.tres",
+        "fire_rate": "0.62",
+        "ammo_type": ".45ACP",
+        "accuracy_spread_deg": "2.0",
+        "display_name": "Pact Heavy Revolver",
+        "description": "Well kept for a vintage artifact.",
+        "base_value": "140",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "paladin_tome",
+    "title": "Paladin Tome",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "paladin_tome",
+        "display_name": "Paladin Tome",
+        "item_category": "Weapon",
+        "base_value": "190",
+        "damage": "22",
+        "icon_web": "/assets/wiki/lite_paladin_tome.webp",
+        "source_file": "ContentDB.gd#paladin_tome"
+      }
+    }
+  },
+  {
+    "key": "paladin_s_tome_of_truth",
+    "title": "Paladin's Tome of Truth",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "PaladinTome_Data.tres",
+        "display_name": "Paladin's Tome of Truth",
+        "description": "A spell tome with the ability to severely punish the undead.",
+        "base_value": "200",
+        "item_category": "Magic",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Paper\", \"Leather\", \"Magic\", \"Holy\", \"Spell\"])",
+        "icon_web": "/assets/wiki/paladintome.webp"
+      }
+    }
+  },
+  {
+    "key": "peanut_butter_jar",
+    "title": "Peanut Butter Jar",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "PeanutButter_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-5",
+        "rot_meter_change": "-2",
+        "display_name": "Peanut Butter Jar",
+        "description": "\\\"Fresh grown, Hand sealed.\\",
+        "base_value": "25",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/peanutbutter.webp"
+      }
+    }
+  },
+  {
+    "key": "ruby_pins_cigs",
+    "title": "Petrichor Reds Cigarettes",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "RubyPins_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "5",
+        "display_name": "Petrichor Reds Cigarettes",
+        "description": "A smokier cigarette.",
+        "base_value": "5",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/rubypins.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "ruby_pins",
+        "display_name": "Ruby Pins Cigs",
+        "item_category": "Narcotic",
+        "base_value": "18",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_ruby_pins.webp",
+        "source_file": "ContentDB.gd#ruby_pins"
+      }
+    }
+  },
+  {
+    "key": "piece_of_chalk",
+    "title": "Piece of Chalk",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Chalk_Data.tres",
+        "damage": "0",
+        "display_name": "Piece of Chalk",
+        "description": "Could be used for marking your way in a maze, or writing your name on an ancient pillar.",
+        "item_category": "Tool",
+        "tags": "Array[String]([\"Stone\", \"Natural\", \"Earth\", \"Colorful\"])",
+        "icon_web": "/assets/wiki/chalk.webp"
+      }
+    }
+  },
+  {
+    "key": "pipe_pistol_loaded",
+    "title": "Pipe Pistol (Loaded)",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "PipePistol_Data.tres",
+        "fire_rate": "1.2",
+        "ammo_type": "SELF_DESTRUCT",
+        "accuracy_spread_deg": "4.0",
+        "display_name": "Pipe Pistol (Loaded)",
+        "description": "A retrofitted, custom firearm. It looks like it could only fire once before exploding. It contains one round of some sort of handloaded ammunition.",
+        "base_value": "15",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "PipePistol_Data.tres",
+        "fire_rate": "1.2",
+        "accuracy_spread_deg": "4.0",
+        "ammo_type": "SELF_DESTRUCT",
+        "display_name": "Pipe Pistol (Loaded)",
+        "description": "A retrofitted, custom firearm. It looks like it could only fire once before exploding. It contains one round of some sort of handloaded ammunition.",
+        "base_value": "15",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/pipepistol.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "pipe_pistol",
+        "display_name": "Pipe Pistol (Loaded)",
+        "item_category": "Weapon",
+        "base_value": "30",
+        "damage": "34",
+        "icon_web": "/assets/wiki/lite_pipe_pistol.webp",
+        "source_file": "ContentDB.gd#pipe_pistol"
+      }
+    }
+  },
+  {
+    "key": "plant_fibers",
+    "title": "Plant Fibers",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Bark_Resource_Data.tres",
+        "display_name": "Plant Fibers",
+        "description": "Plant fiber scrap for crafting.",
+        "base_value": "1",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Natural\", \"Plant\", \"Fiber\"])",
+        "icon_web": "/assets/wiki/scrap_bark_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "pottery_shards",
+    "title": "Pottery Shards",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_PotteryShards_Resource_Data.tres",
+        "damage": "5",
+        "heavy_damage": "6",
+        "display_name": "Pottery Shards",
+        "description": "Assorted sizes of sharp pottery fragments. Useful for creating distractions or crafting.",
+        "base_value": "3",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Earth\", \"Clay\", \"Natural\", \"Dirty\", \"Sharp\", \"Colorful\"])",
+        "icon_web": "/assets/wiki/scrap_potteryshards_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "pump_shotgun",
+    "title": "Pump Action Shotgun",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "PumpShotgun_Data.tres",
+        "fire_rate": "0.65",
+        "accuracy_spread_deg": "7.2",
+        "ammo_type": "12Gauge",
+        "display_name": "Pump Action Shotgun",
+        "description": "Boomstick! Takes 12G Shells. The red ones.",
+        "base_value": "75",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/pumpshotgun.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "pump_shotgun",
+        "display_name": "Pump Action Shotgun",
+        "item_category": "Weapon",
+        "base_value": "185",
+        "damage": "7",
+        "icon_web": "/assets/wiki/lite_pump_shotgun.webp",
+        "source_file": "ContentDB.gd#pump_shotgun"
+      }
+    }
+  },
+  {
+    "key": "quicksilver_dust",
+    "title": "Quicksilver Dust",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "QuicksilverDust_Data.tres",
+        "bpm_change": "20",
+        "display_name": "Quicksilver Dust",
+        "description": "The shining dust of speed. Slow time. Risk your heart health.",
+        "base_value": "100",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Magic\", \"Stimulant\", \"Silver\", \"Sharp\"])",
+        "icon_web": "/assets/wiki/quicksilverdust.webp"
+      }
+    }
+  },
+  {
+    "key": "quid",
+    "title": "Quid",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Vredit_Data.tres",
+        "display_name": "Quid",
+        "description": "Pounds. Quid. Moot currency ultimately.",
+        "base_value": "1",
+        "item_category": "Currency",
+        "icon_web": "/assets/wiki/vredit.webp"
+      }
+    }
+  },
+  {
     "key": "radio_meat",
     "title": "Radio Meat",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Radio_Meat_Data.tres",
+        "hp_change": "7",
+        "rot_meter_change": "25",
+        "display_name": "Radio Meat",
+        "description": "Meat from an unknown genepool.",
+        "base_value": "5",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/radio_meat.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Radio_Meat_Data.tres",
+        "hp_change": "7",
+        "rot_meter_change": "25",
+        "display_name": "Radio Meat",
+        "description": "Meat from an unknown genepool.",
+        "base_value": "5",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/radio_meat.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "radio_meat",
@@ -880,98 +2232,135 @@
     }
   },
   {
-    "key": "salted_skewer",
-    "title": "Salted Skewer",
+    "key": "radiosmg",
+    "title": "RadioSMG",
     "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "RadioSMG_Data.tres",
+        "fire_rate": "0.1",
+        "accuracy_spread_deg": "3.0",
+        "display_name": "RadioSMG",
+        "description": "Supercharged street trash.",
+        "base_value": "140",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "RadioSMG_Data.tres",
+        "fire_rate": "0.1",
+        "accuracy_spread_deg": "4.0",
+        "ammo_type": "11mm",
+        "display_name": "RadioSMG",
+        "description": "Supercharged.",
+        "base_value": "95",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/radiosmg.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "salted_skewer",
-        "display_name": "Salted Skewer",
+        "id": "radio_smg",
+        "display_name": "RadioSMG",
+        "item_category": "Weapon",
+        "base_value": "210",
+        "damage": "10",
+        "icon_web": "/assets/wiki/lite_radio_smg.webp",
+        "source_file": "ContentDB.gd#radio_smg"
+      }
+    }
+  },
+  {
+    "key": "raptor_ossuary_flute",
+    "title": "Raptor Ossuary Flute",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Raptor_Ossuary_Bone_Flute.tres",
+        "damage": "0",
+        "heavy_damage": "0",
+        "display_name": "Raptor Ossuary Flute",
+        "description": "Bone flute, play it a tune to call or dismiss your Raptor.",
+        "base_value": "400",
+        "item_category": "Mount",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Instrument\", \"Bone\", \"Natural\", \"Nomad\", \"Animal\", \"Windy\"])",
+        "icon_web": "/assets/wiki/raptor_ossuary_bone_flute.webp"
+      }
+    }
+  },
+  {
+    "key": "raw_fruit",
+    "title": "Raw Fruit",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Raw_Fruit_Resource_Data.tres",
+        "display_name": "Raw Fruit",
+        "description": "Raw fruit for crafting.",
+        "base_value": "4",
         "item_category": "Consumable",
-        "base_value": "20",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_salted_skewer.webp",
-        "source_file": "ContentDB.gd#salted_skewer"
+        "tags": "Array[String]([\"Natural\", \"Plant\", \"Fruity\", \"Raw\", \"Sour\", \"Sweet\", \"Food\", \"Consumable\", \"Colorful\"])",
+        "icon_web": "/assets/wiki/raw_fruit_resource.webp"
       }
     }
   },
   {
-    "key": "crisp_waterskin",
-    "title": "Crisp Waterskin",
+    "key": "raw_gobloinoid_meat",
+    "title": "Raw Gobloinoid Meat",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "waterskin",
-        "display_name": "Crisp Waterskin",
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Raw_GoblinMeat_Resource_Data.tres",
+        "display_name": "Raw Gobloinoid Meat",
+        "description": "Raw goblinoid meat for crafting.",
+        "base_value": "2",
         "item_category": "Consumable",
-        "base_value": "18",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_waterskin.webp",
-        "source_file": "ContentDB.gd#waterskin"
+        "tags": "Array[String]([\"Natural\", \"Animal\", \"Horror\", \"Raw\", \"Meat\", \"Food\", \"Blood\", \"Humanoid\", \"Cannibal\", \"Brutal\"])",
+        "icon_web": "/assets/wiki/raw_goblinmeat_resource.webp"
       }
     }
   },
   {
-    "key": "scrap_iron",
-    "title": "Scrap Iron",
+    "key": "raw_mutant_meat",
+    "title": "Raw Mutant Meat",
     "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "scrap_iron",
-        "display_name": "Scrap Iron",
-        "item_category": "Resource",
-        "base_value": "14",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_scrap_iron.webp",
-        "source_file": "ContentDB.gd#scrap_iron"
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Raw_MutantMeat_Resource_Data.tres",
+        "display_name": "Raw Mutant Meat",
+        "description": "Raw mutant meat for crafting.",
+        "base_value": "1",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Animal\", \"Horror\", \"Raw\", \"Meat\", \"Food\", \"Blood\", \"Mutant\", \"Consumable\"])",
+        "icon_web": "/assets/wiki/raw_mutantmeat_resource.webp"
       }
     }
   },
   {
-    "key": "scrap_bronze",
-    "title": "Scrap Bronze",
+    "key": "raw_red_meat",
+    "title": "Raw Red Meat",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Raw_MammalMeat_Resource_Data.tres",
+        "display_name": "Raw Red Meat",
+        "description": "Raw mammal meat for crafting.",
+        "base_value": "3",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Natural\", \"Animal\", \"Horror\", \"Raw\", \"Meat\", \"Mammal\", \"Food\", \"Blood\", \"Consumable\"])",
+        "icon_web": "/assets/wiki/raw_mammalmeat_resource.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
-        "id": "scrap_bronze",
-        "display_name": "Scrap Bronze",
-        "item_category": "Resource",
-        "base_value": "16",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_scrap_bronze.webp",
-        "source_file": "ContentDB.gd#scrap_bronze"
-      }
-    }
-  },
-  {
-    "key": "scrap_wood",
-    "title": "Scrap Wood",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "scrap_wood",
-        "display_name": "Scrap Wood",
-        "item_category": "Resource",
-        "base_value": "10",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_scrap_wood.webp",
-        "source_file": "ContentDB.gd#scrap_wood"
-      }
-    }
-  },
-  {
-    "key": "scrap_bone",
-    "title": "Scrap Bone",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "scrap_bone",
-        "display_name": "Scrap Bone",
-        "item_category": "Resource",
+        "id": "raw_meat",
+        "display_name": "Raw Red Meat",
+        "item_category": "Consumable",
         "base_value": "12",
         "damage": "",
-        "icon_web": "/assets/wiki/lite_scrap_bone.webp",
-        "source_file": "ContentDB.gd#scrap_bone"
+        "icon_web": "/assets/wiki/lite_raw_meat.webp",
+        "source_file": "ContentDB.gd#raw_meat"
       }
     }
   },
@@ -992,25 +2381,21 @@
     }
   },
   {
-    "key": "raw_red_meat",
-    "title": "Raw Red Meat",
-    "eras": {
-      "ouroboros_lite": {
-        "era_label": "2.5D Micro Lite",
-        "id": "raw_meat",
-        "display_name": "Raw Red Meat",
-        "item_category": "Consumable",
-        "base_value": "12",
-        "damage": "",
-        "icon_web": "/assets/wiki/lite_raw_meat.webp",
-        "source_file": "ContentDB.gd#raw_meat"
-      }
-    }
-  },
-  {
     "key": "rot_meat",
     "title": "Rot Meat",
     "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Rot_Meat_Data.tres",
+        "hp_change": "7",
+        "rot_meter_change": "50",
+        "display_name": "Rot Meat",
+        "description": "Bad meat from an unknown genepool.",
+        "base_value": "5",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Meat\", \"Oily\", \"Toxic\", \"Consumable\", \"Raw\", \"Horror\", \"Mutant\", \"Brutal\"])",
+        "icon_web": "/assets/wiki/rot_meat.webp"
+      },
       "ouroboros_lite": {
         "era_label": "2.5D Micro Lite",
         "id": "rot_meat",
@@ -1020,6 +2405,1211 @@
         "damage": "",
         "icon_web": "/assets/wiki/lite_rot_meat.webp",
         "source_file": "ContentDB.gd#rot_meat"
+      }
+    }
+  },
+  {
+    "key": "ruby_pins_cigarettes",
+    "title": "Ruby Pins Cigarettes",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "RubyPins_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "5",
+        "display_name": "Ruby Pins Cigarettes",
+        "description": "A smokier cigarette. For the cantina, or the zone, Ruby Pins have you covered.",
+        "base_value": "9",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/rubypins.webp"
+      }
+    }
+  },
+  {
+    "key": "rusted_sword",
+    "title": "Rusted Sword",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "Rusted Sword",
+        "item_category": "Melee",
+        "damage": "130",
+        "description": "Jagged trench blade (+30% dmg).",
+        "source_file": "PlayerCharacter.gd"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_breastplate",
+    "title": "Rusty Bronze Breastplate",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeBreastplate.tres",
+        "armor_rating": "0.114",
+        "display_name": "Rusty Bronze Breastplate",
+        "description": "An old piece of chest armor, made from decaying bronze.",
+        "base_value": "50",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Bronze\", \"Hardy\"])",
+        "icon_web": "/assets/wiki/rustybronzebreastplate.webp"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_greaves",
+    "title": "Rusty Bronze Greaves",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_greaves",
+        "display_name": "Rusty Bronze Greaves",
+        "item_category": "Wearable",
+        "base_value": "85",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_greaves.webp",
+        "source_file": "ContentDB.gd#rusty_greaves"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_greaves_and_sandals",
+    "title": "Rusty Bronze Greaves and Sandals",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeGreaves.tres",
+        "slot_type": "Legs",
+        "armor_rating": "0.041",
+        "display_name": "Rusty Bronze Greaves and Sandals",
+        "description": "An old set of legwear, made from decaying bronze and natural materials.",
+        "base_value": "30",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Bronze\", \"Hardy\", \"Boot\", \"Foot\", \"Armor\"])",
+        "icon_web": "/assets/wiki/rustybronzegreaves.webp"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_helm",
+    "title": "Rusty Bronze Helm",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeHelm.tres",
+        "slot_type": "Head",
+        "armor_rating": "0.041",
+        "display_name": "Rusty Bronze Helm",
+        "description": "An old bronze helmet with a yellow-dyed horse fur decoration on top. Its nose protector is almost rusting off.",
+        "base_value": "35",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Bronze\", \"Hardy\", \"Helmet\", \"Head\", \"Armor\"])",
+        "icon_web": "/assets/wiki/rustybronzehelm.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_helm",
+        "display_name": "Rusty Bronze Helm",
+        "item_category": "Wearable",
+        "base_value": "70",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_helm.webp",
+        "source_file": "ContentDB.gd#rusty_helm"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_longsword",
+    "title": "Rusty Bronze Longsword",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeLongsword_Data.tres",
+        "damage": "8",
+        "fire_rate": "0.7",
+        "heavy_damage": "23",
+        "display_name": "Rusty Bronze Longsword",
+        "description": "Hammed bronze, tempered to the best of the ancients' ability. It resembles a sword.",
+        "base_value": "30",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Ancient\", \"Bronze\", \"Sharp\", \"Rusty\", \"Dusty\", \"Dirty\"])",
+        "icon_web": "/assets/wiki/rustybronzelongsword.webp"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_plate",
+    "title": "Rusty Bronze Plate",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "rusty_plate",
+        "display_name": "Rusty Bronze Plate",
+        "item_category": "Wearable",
+        "base_value": "130",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_rusty_plate.webp",
+        "source_file": "ContentDB.gd#rusty_plate"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_and_emerald_ring",
+    "title": "Rusty Bronze and Emerald Ring",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeAndEmeraldRing.tres",
+        "slot_type": "Ring",
+        "armor_rating": "0.0",
+        "display_name": "Rusty Bronze and Emerald Ring",
+        "description": "An old piece of enchanted jewelry. Allows the wearer to always see the Undead.",
+        "base_value": "340",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Bronze\", \"Crystal\", \"Magic\", \"Finger\", \"Ring\", \"Enchanted\"])",
+        "icon_web": "/assets/wiki/rustybronzeandemeraldring.webp"
+      }
+    }
+  },
+  {
+    "key": "rusty_bronze_and_topaz_necklace",
+    "title": "Rusty Bronze and Topaz Necklace",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "RustyBronzeOrnateNecklace.tres",
+        "slot_type": "Necklace",
+        "armor_rating": "0.0",
+        "display_name": "Rusty Bronze and Topaz Necklace",
+        "description": "An old piece of enchanted jewelry. Enhances abilities.",
+        "base_value": "200",
+        "item_category": "Wearable",
+        "tags": "Array[String]([\"Magic\", \"Bronze\", \"Crystal\", \"Hardy\", \"Neck\", \"Chain\", \"Enchanted\"])",
+        "icon_web": "/assets/wiki/rustybronzeornatenecklace.webp"
+      }
+    }
+  },
+  {
+    "key": "salted_skewer",
+    "title": "Salted Skewer",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "SaltedSkewer_Data.tres",
+        "hp_change": "10",
+        "bpm_change": "-5",
+        "display_name": "Salted Skewer",
+        "description": "Smoked and salted fish and meat. Oily as all hell. Drink some water after this.",
+        "base_value": "25",
+        "item_category": "Consumable",
+        "tags": "Array[String]([\"Oily\", \"Salty\", \"Meat\", \"Consumable\", \"Marine\"])",
+        "icon_web": "/assets/wiki/saltedskewer.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "salted_skewer",
+        "display_name": "Salted Skewer",
+        "item_category": "Consumable",
+        "base_value": "20",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_salted_skewer.webp",
+        "source_file": "ContentDB.gd#salted_skewer"
+      }
+    }
+  },
+  {
+    "key": "scrap_bone",
+    "title": "Scrap Bone",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_bone",
+        "display_name": "Scrap Bone",
+        "item_category": "Resource",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_bone.webp",
+        "source_file": "ContentDB.gd#scrap_bone"
+      }
+    }
+  },
+  {
+    "key": "scrap_bronze",
+    "title": "Scrap Bronze",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Bronze_Resource_Data.tres",
+        "display_name": "Scrap Bronze",
+        "description": "Bronze scrap metal for crafting.",
+        "base_value": "2",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Bronze\", \"Hardy\", \"Ancient\"])",
+        "icon_web": "/assets/wiki/scrap_bronze_resource.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_bronze",
+        "display_name": "Scrap Bronze",
+        "item_category": "Resource",
+        "base_value": "16",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_bronze.webp",
+        "source_file": "ContentDB.gd#scrap_bronze"
+      }
+    }
+  },
+  {
+    "key": "scrap_cloth",
+    "title": "Scrap Cloth",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Cloth_Resource_Data.tres",
+        "display_name": "Scrap Cloth",
+        "description": "Some torn scrap cloth of a fabric.",
+        "base_value": "2",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Fiber\", \"String\", \"Hardy\", \"Cloth\", \"Natural\", \"Cotton\"])",
+        "icon_web": "/assets/wiki/scrap_cloth_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "scrap_cordage",
+    "title": "Scrap Cordage",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Cordage_Resource_Data.tres",
+        "display_name": "Scrap Cordage",
+        "description": "A length of scrap string or rope for crafting.",
+        "base_value": "2",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Fiber\", \"String\", \"Bow\", \"Whip\", \"Cordage\"])",
+        "icon_web": "/assets/wiki/scrap_cordage_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "scrap_fur",
+    "title": "Scrap Fur",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Fur_Resource_Data.tres",
+        "display_name": "Scrap Fur",
+        "description": "Some fur from an animal for crafting.",
+        "base_value": "4",
+        "item_category": "Trophy",
+        "tags": "Array[String]([\"Leather\", \"Hardy\", \"Cloth\", \"Mammal\", \"Warm\", \"Armor\", \"Skin\"])",
+        "icon_web": "/assets/wiki/scrap_fur_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "scrap_iron",
+    "title": "Scrap Iron",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Iron_Resource_Data.tres",
+        "display_name": "Scrap Iron",
+        "description": "Iron scrap metal for crafting.",
+        "base_value": "3",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Iron\", \"Brutal\", \"Hardy\"])",
+        "icon_web": "/assets/wiki/scrap_iron_resource.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_iron",
+        "display_name": "Scrap Iron",
+        "item_category": "Resource",
+        "base_value": "14",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_iron.webp",
+        "source_file": "ContentDB.gd#scrap_iron"
+      }
+    }
+  },
+  {
+    "key": "scrap_skin",
+    "title": "Scrap Skin",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Skin_Resource_Data.tres",
+        "display_name": "Scrap Skin",
+        "description": "Some skin from an animal for crafting.",
+        "base_value": "2",
+        "item_category": "Trophy",
+        "tags": "Array[String]([\"Hardy\", \"Leather\", \"Mammal\", \"Skin\", \"Armor\"])",
+        "icon_web": "/assets/wiki/scrap_skin_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "scrap_steel",
+    "title": "Scrap Steel",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Steel_Resource_Data.tres",
+        "display_name": "Scrap Steel",
+        "description": "Steel scrap metal for crafting.",
+        "base_value": "4",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Steel\", \"Fine\", \"Keen\"])",
+        "icon_web": "/assets/wiki/scrap_steel_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "scrap_wood",
+    "title": "Scrap Wood",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "scrap_wood",
+        "display_name": "Scrap Wood",
+        "item_category": "Resource",
+        "base_value": "10",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_scrap_wood.webp",
+        "source_file": "ContentDB.gd#scrap_wood"
+      }
+    }
+  },
+  {
+    "key": "scribe_chalk",
+    "title": "Scribe Chalk",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chalk",
+        "display_name": "Scribe Chalk",
+        "item_category": "Tool",
+        "base_value": "12",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_chalk.webp",
+        "source_file": "ContentDB.gd#chalk"
+      }
+    }
+  },
+  {
+    "key": "sealed_mre_sage_pate",
+    "title": "Sealed MRE: Sage Pate",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "MRE_Pate_Data.tres",
+        "hp_change": "25",
+        "rot_meter_change": "-26",
+        "display_name": "Sealed MRE: Sage Pate",
+        "description": "Canned Wyoming duck liver, and some accessories like coffee crystals pouch and hard honeydew candy.",
+        "base_value": "60",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/mre_pate.webp"
+      }
+    }
+  },
+  {
+    "key": "seaman_crackers",
+    "title": "Seaman Crackers",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Seaman_Crackers_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "5",
+        "display_name": "Seaman Crackers",
+        "description": "\\\"Salted, Hand baked.\\",
+        "base_value": "15",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/seaman_crackers.webp"
+      }
+    }
+  },
+  {
+    "key": "shock_javelin",
+    "title": "Shock Javelin",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "ShockJav_Data.tres",
+        "fire_rate": "0.8",
+        "ammo_type": "SELF_DESTRUCT",
+        "accuracy_spread_deg": "1.0",
+        "display_name": "Shock Javelin",
+        "description": "A makeshift shocking/stabbing weapon. Deals massive damage to robotics! LMB melee, RMB to throw.",
+        "base_value": "50",
+        "item_category": "Thrown",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/shockjav.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "ShockJav_Data.tres",
+        "fire_rate": "1.0",
+        "accuracy_spread_deg": "1.0",
+        "ammo_type": "",
+        "display_name": "Shock Javelin",
+        "description": "A makeshift shocking/stabbing weapon. Deals massive damage to robotics! LMB melee, RMB to throw.",
+        "base_value": "50",
+        "item_category": "Thrown",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/shockjav.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "shock_jav",
+        "display_name": "Shock Javelin",
+        "item_category": "Weapon",
+        "base_value": "55",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_shock_jav.webp",
+        "source_file": "ContentDB.gd#shock_jav"
+      }
+    }
+  },
+  {
+    "key": "shovel",
+    "title": "Shovel",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Shovel_Data.tres",
+        "fire_rate": "1.1",
+        "display_name": "Shovel",
+        "description": "Great for breaking permafrost to bury a sack.",
+        "base_value": "30",
+        "item_category": "Melee",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "shuriken",
+    "title": "Shuriken",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Shuriken_Data.tres",
+        "ammo_type": "SELF_DESTRUCT",
+        "display_name": "Shuriken",
+        "description": "Backyard mall ninja star.",
+        "base_value": "7",
+        "item_category": "Thrown",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/shuriken.webp"
+      }
+    }
+  },
+  {
+    "key": "skull",
+    "title": "Skull",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Skull_Data.tres",
+        "damage": "15",
+        "fire_rate": "1.0",
+        "heavy_damage": "30",
+        "display_name": "Skull",
+        "description": "A humanoid skull. It smells like there's still some brains inside.",
+        "item_category": "Trophy",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Bone\", \"Natural\", \"Animal\", \"Blunt\", \"Brutal\", \"Horror\", \"Humanoid\"])",
+        "icon_web": "/assets/wiki/skull.webp"
+      }
+    }
+  },
+  {
+    "key": "slice_of_cheesecake",
+    "title": "Slice of Cheesecake",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Lemon_Vanilla_Cheesecake_Slice_Data.tres",
+        "hp_change": "25",
+        "bpm_change": "-5",
+        "rot_meter_change": "-15",
+        "display_name": "Slice of Cheesecake",
+        "description": "Dense lemon-vanilla cheesecake from an old bakery box. Pure solace.",
+        "base_value": "45",
+        "item_category": "Consumable",
+        "icon_web": "/assets/wiki/lemon_vanilla_cheesecake_slice.webp"
+      }
+    }
+  },
+  {
+    "key": "steel_bastard_sword",
+    "title": "Steel Bastard Sword",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "SteelBastard_sword_Data.tres",
+        "damage": "15",
+        "fire_rate": "0.8",
+        "heavy_damage": "35",
+        "display_name": "Steel Bastard Sword",
+        "description": "A well-forged one-and-a-half handed sword. Keen and durable.",
+        "base_value": "110",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Steel\", \"Brutal\", \"Sharp\"])",
+        "icon_web": "/assets/wiki/steelbastard_sword.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "steel_bastard",
+        "display_name": "Steel Bastard Sword",
+        "item_category": "Weapon",
+        "base_value": "165",
+        "damage": "22",
+        "icon_web": "/assets/wiki/lite_steel_bastard.webp",
+        "source_file": "ContentDB.gd#steel_bastard"
+      }
+    }
+  },
+  {
+    "key": "steel_falchion",
+    "title": "Steel Falchion",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "SteelFalchion_sword_Data.tres",
+        "damage": "11",
+        "fire_rate": "0.8",
+        "heavy_damage": "30",
+        "display_name": "Steel Falchion",
+        "description": "A fine steel single-blade sword. Maybe used by a pirate.",
+        "base_value": "65",
+        "item_category": "Melee",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Steel\", \"Sharp\", \"Marine\", \"Fine\"])",
+        "icon_web": "/assets/wiki/steelfalchion_sword.webp"
+      }
+    }
+  },
+  {
+    "key": "steel_fine_axe",
+    "title": "Steel Fine Axe",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "steel_fine_axe",
+        "display_name": "Steel Fine Axe",
+        "item_category": "Weapon",
+        "base_value": "140",
+        "damage": "20",
+        "icon_web": "/assets/wiki/lite_steel_fine_axe.webp",
+        "source_file": "ContentDB.gd#steel_fine_axe"
+      }
+    }
+  },
+  {
+    "key": "sticky_grenade",
+    "title": "Sticky Grenade",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "Sticky Grenade",
+        "item_category": "Thrown",
+        "description": "Cookable 2.5s trench explosive.",
+        "source_file": "PlayerCharacter.gd"
+      }
+    }
+  },
+  {
+    "key": "strong_brandy",
+    "title": "Strong Brandy",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "FireHooch_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "-15",
+        "rot_meter_change": "10",
+        "display_name": "Strong Brandy",
+        "description": "Homemade liquor made from something pungent.",
+        "base_value": "30",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Alcohol\", \"Drink\", \"Wet\", \"Glass\", \"Fruity\", \"Sour\"])",
+        "icon_web": "/assets/wiki/firehooch.webp"
+      }
+    }
+  },
+  {
+    "key": "throwing_axe",
+    "title": "Throwing Axe",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "ThrowingAxe_Data.tres",
+        "damage": "18",
+        "fire_rate": "0.9",
+        "heavy_damage": "33",
+        "display_name": "Throwing Axe",
+        "description": "A forged metal axe, shaped and hafted for throwing.",
+        "base_value": "22",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Melee\", \"Throwing\", \"Wood\", \"Iron\", \"Sharp\", \"Windy\", \"Projectile\", \"Heavy\"])",
+        "icon_web": "/assets/wiki/throwingaxe.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "throwing_axe",
+        "display_name": "Throwing Axe",
+        "item_category": "Weapon",
+        "base_value": "30",
+        "damage": "14",
+        "icon_web": "/assets/wiki/lite_throwing_axe.webp",
+        "source_file": "ContentDB.gd#throwing_axe"
+      }
+    }
+  },
+  {
+    "key": "timebomb_cocktail",
+    "title": "Timebomb Cocktail",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Timebomb_Cocktail_Data.tres",
+        "bpm_change": "-15",
+        "display_name": "Timebomb Cocktail",
+        "description": "Turns you into a god, but gives the hangover of a demon.",
+        "base_value": "130",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/timebomb_cocktail.webp"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Timebomb_Cocktail_Data.tres",
+        "bpm_change": "-15",
+        "display_name": "Timebomb Cocktail",
+        "description": "Turns you into a god, but gives the hangover of a demon.",
+        "base_value": "130",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/timebomb_cocktail.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Timebomb_Cocktail_Data.tres",
+        "bpm_change": "-15",
+        "display_name": "Timebomb Cocktail",
+        "description": "Turns you into a god, but gives the hangover of a demon.",
+        "base_value": "130",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/timebomb_cocktail.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "timebomb",
+        "display_name": "Timebomb Cocktail",
+        "item_category": "Narcotic",
+        "base_value": "110",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_timebomb.webp",
+        "source_file": "ContentDB.gd#timebomb"
+      }
+    }
+  },
+  {
+    "key": "toad_ocarina",
+    "title": "Toad Ocarina",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Toad_Horn.tres",
+        "damage": "0",
+        "heavy_damage": "0",
+        "display_name": "Toad Ocarina",
+        "description": "Call your toad!",
+        "base_value": "434",
+        "item_category": "Mount",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Instrument\", \"Clay\", \"Natural\", \"Nomad\", \"Animal\", \"Windy\", \"Dirty\", \"Colorful\"])",
+        "icon_web": "/assets/wiki/toad_horn.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "toad_horn",
+        "display_name": "Toad Ocarina",
+        "item_category": "Weapon",
+        "base_value": "240",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_toad_horn.webp",
+        "source_file": "ContentDB.gd#toad_horn"
+      }
+    }
+  },
+  {
+    "key": "toothpicks",
+    "title": "Toothpicks",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Toothpick_box_data.tres",
+        "bpm_change": "-1",
+        "display_name": "Toothpicks",
+        "description": "Calm your mouth. Feel tough.",
+        "base_value": "5",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/toothpick_box.webp"
+      }
+    }
+  },
+  {
+    "key": "trash_bag",
+    "title": "Trash Bag",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "TrashBagRoll_Data.tres",
+        "display_name": "Trash Bag",
+        "description": "A single use bag for cleaning up evidence... Use it to grather up evidence and bodies within 15 meters. Throw the bags away for money.",
+        "base_value": "8",
+        "item_category": "Utility",
+        "icon_web": "/assets/wiki/trashbagroll.webp"
+      }
+    }
+  },
+  {
+    "key": "utility_knife",
+    "title": "Utility Knife",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Knife_Data.tres",
+        "fire_rate": "0.7",
+        "display_name": "Utility Knife",
+        "description": "A sharp and easy to use box opener. Clunky but razor sharp.",
+        "base_value": "25",
+        "item_category": "Melee",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "vaster_auto_pistol",
+    "title": "Vaster Auto Pistol",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "VasterPistol_Data.tres",
+        "fire_rate": "0.1",
+        "accuracy_spread_deg": "2.0",
+        "display_name": "Vaster Auto Pistol",
+        "description": "\\\"Interchangable system .38S&W for 11mmV\\\" it reads.",
+        "base_value": "115",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "vaster_carbine_m30",
+    "title": "Vaster Carbine M30",
+    "eras": {
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "carbine",
+        "display_name": "Vaster Carbine M30",
+        "item_category": "Weapon",
+        "base_value": "160",
+        "damage": "18",
+        "icon_web": "/assets/wiki/lite_carbine.webp",
+        "source_file": "ContentDB.gd#carbine"
+      }
+    }
+  },
+  {
+    "key": "vaster_carbine_model_30",
+    "title": "Vaster Carbine Model 30",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Carbine_Data.tres",
+        "fire_rate": "0.45",
+        "ammo_type": ".45ACP",
+        "accuracy_spread_deg": "1.1",
+        "display_name": "Vaster Carbine Model 30",
+        "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
+        "base_value": "100",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Carbine_Data.tres",
+        "fire_rate": "0.65",
+        "accuracy_spread_deg": "1.0",
+        "ammo_type": "11mm",
+        "display_name": "Vaster Carbine Model 30",
+        "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
+        "base_value": "90",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/carbine.webp"
+      }
+    }
+  },
+  {
+    "key": "vaster_chemthrower",
+    "title": "Vaster Chemthrower",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Chemthrower_Data.tres",
+        "fire_rate": "0.2",
+        "ammo_type": "Chemical_Cell",
+        "accuracy_spread_deg": "12.0",
+        "display_name": "Vaster Chemthrower",
+        "description": "Melt them with science!",
+        "base_value": "130",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/chemthrower.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Chemthrower_Data.tres",
+        "fire_rate": "0.2",
+        "accuracy_spread_deg": "12.0",
+        "ammo_type": "Chemical_Cell",
+        "display_name": "Vaster Chemthrower",
+        "description": "Melt them with science!",
+        "base_value": "130",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/chemthrower.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "chemthrower",
+        "display_name": "Vaster Chemthrower",
+        "item_category": "Weapon",
+        "base_value": "220",
+        "damage": "12",
+        "icon_web": "/assets/wiki/lite_chemthrower.webp",
+        "source_file": "ContentDB.gd#chemthrower"
+      }
+    }
+  },
+  {
+    "key": "vaster_police_pistol",
+    "title": "Vaster Police Pistol",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "PolicePistol_Data.tres",
+        "fire_rate": "0.6",
+        "accuracy_spread_deg": "2.5",
+        "ammo_type": "11mm",
+        "display_name": "Vaster Police Pistol",
+        "description": "Freeze! Fires 11mm. Fast.",
+        "base_value": "65",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/policepistol.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "police_pistol",
+        "display_name": "Vaster Police Pistol",
+        "item_category": "Weapon",
+        "base_value": "95",
+        "damage": "13",
+        "icon_web": "/assets/wiki/lite_police_pistol.webp",
+        "source_file": "ContentDB.gd#police_pistol"
+      }
+    }
+  },
+  {
+    "key": "vaster_swat_breaching_hook",
+    "title": "Vaster SWAT Breaching Hook",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Vaster_Grapple_Launcher_Data.tres",
+        "fire_rate": "0.3",
+        "ammo_type": "Battery",
+        "accuracy_spread_deg": "1.0",
+        "display_name": "Vaster SWAT Breaching Hook",
+        "description": "A mass-manufactured zipline launcher that brings the user to the hit location.",
+        "base_value": "90",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Vaster_Grapple_Launcher_Data.tres",
+        "fire_rate": "0.65",
+        "accuracy_spread_deg": "1.0",
+        "ammo_type": "GrappleCharge",
+        "display_name": "Vaster SWAT Breaching Hook",
+        "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
+        "base_value": "90",
+        "item_category": "Gun",
+        "is_weapon": "true",
+        "icon_web": "/assets/wiki/vaster_breaching_hook.webp"
+      }
+    }
+  },
+  {
+    "key": "vaster_sardines",
+    "title": "Vaster Sardines",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "VasterSardineCan_Data.tres",
+        "hp_change": "1",
+        "bpm_change": "-20",
+        "display_name": "Vaster Sardines",
+        "description": "Company approved \\\"special catch.\\\" Oily as all hell.",
+        "base_value": "25",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/vastersardinecan.webp"
+      },
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "VasterSardineCan_Data.tres",
+        "hp_change": "1",
+        "bpm_change": "-20",
+        "display_name": "Vaster Sardines",
+        "description": "Company approved \\\"special catch.\\\" Oily as all hell.",
+        "base_value": "25",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/vastersardinecan.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "sardines",
+        "display_name": "Vaster Sardines",
+        "item_category": "Consumable",
+        "base_value": "26",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_sardines.webp",
+        "source_file": "ContentDB.gd#sardines"
+      }
+    }
+  },
+  {
+    "key": "vaster_spinach",
+    "title": "Vaster Spinach",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "SpinachCan_Data.tres",
+        "hp_change": "5",
+        "bpm_change": "10",
+        "rot_meter_change": "-20",
+        "display_name": "Vaster Spinach",
+        "description": "Company approved \\\"fresh grown.\\\" Rusty as all hell.",
+        "base_value": "25",
+        "item_category": "Narcotic",
+        "icon_web": "/assets/wiki/spinachcan.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "spinach",
+        "display_name": "Vaster Spinach",
+        "item_category": "Consumable",
+        "base_value": "25",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_spinach.webp",
+        "source_file": "ContentDB.gd#spinach"
+      }
+    }
+  },
+  {
+    "key": "vredit",
+    "title": "Vredit",
+    "eras": {
+      "radiopunk": {
+        "era_label": "Epoch IV // Radiopunk: Descent",
+        "source_file": "Vredit_Data.tres",
+        "display_name": "Vredit",
+        "description": "Vaster Credits or \\\"V\\\". Currency of the HIGHRISE.",
+        "base_value": "1",
+        "item_category": "Currency",
+        "icon_web": "/assets/wiki/vredit.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "vredit",
+        "display_name": "Vredit",
+        "item_category": "Currency",
+        "base_value": "1",
+        "damage": "",
+        "icon_web": "/assets/wiki/lite_vredit.webp",
+        "source_file": "ContentDB.gd#vredit"
+      }
+    }
+  },
+  {
+    "key": "warhammer",
+    "title": "Warhammer",
+    "eras": {
+      "armor_artillery": {
+        "era_label": "Epoch II // Armor & Artillery (1940s)",
+        "display_name": "Warhammer",
+        "item_category": "Melee",
+        "damage": "100",
+        "description": "2x brutality blunt trench hammer.",
+        "source_file": "PlayerCharacter.gd"
+      },
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "Warhammer_Data.tres",
+        "fire_rate": "0.78",
+        "ammo_type": "",
+        "display_name": "Warhammer",
+        "description": "A brutally refined melee weapon, and a heafty trench tool.",
+        "base_value": "220",
+        "item_category": "Melee",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "webley_revolver",
+    "title": "Webley Revolver",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "WebleyRevolver_Data.tres",
+        "fire_rate": "0.6",
+        "accuracy_spread_deg": "2.5",
+        "display_name": "Webley Revolver",
+        "description": "\\\"Fire me.\\",
+        "base_value": "70",
+        "item_category": "Gun",
+        "is_weapon": "true"
+      }
+    }
+  },
+  {
+    "key": "wine_flask",
+    "title": "Wine Flask",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "WineFlask_Data.tres",
+        "hp_change": "8",
+        "bpm_change": "-10",
+        "display_name": "Wine Flask",
+        "description": "A dark maroon wine blesses this glass. Never seems to spill.",
+        "base_value": "35",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Drink\", \"Glass\", \"Fruity\", \"Plant\", \"Fiber\", \"Alcohol\", \"Sour\"])",
+        "icon_web": "/assets/wiki/wineflask.webp"
+      }
+    }
+  },
+  {
+    "key": "wood_chunks",
+    "title": "Wood Chunks",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Scrap_Wood_Resource_Data.tres",
+        "display_name": "Wood Chunks",
+        "description": "Wood scrap for crafting.",
+        "base_value": "1",
+        "item_category": "Resource",
+        "tags": "Array[String]([\"Natural\", \"Plant\", \"Wood\"])",
+        "icon_web": "/assets/wiki/scrap_wood_resource.webp"
+      }
+    }
+  },
+  {
+    "key": "wooden_boomerang",
+    "title": "Wooden Boomerang",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Boomerang_Data.tres",
+        "damage": "20",
+        "fire_rate": "1.0",
+        "heavy_damage": "30",
+        "display_name": "Wooden Boomerang",
+        "description": "A wooden throwing stick with a bend, designed for aerodynamics.",
+        "base_value": "25",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Wood\", \"Throwing\", \"Blunt\", \"Nomad\", \"Natural\", \"Projectile\", \"Windy\"])",
+        "icon_web": "/assets/wiki/boomerang.webp"
+      }
+    }
+  },
+  {
+    "key": "wooden_bow",
+    "title": "Wooden Bow",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "Wooden_Bow.tres",
+        "damage": "15",
+        "heavy_damage": "15",
+        "ammo_type": "Arrow",
+        "display_name": "Wooden Bow",
+        "description": "A simple but well made bow made from an unknown wood. Looks quite used.",
+        "base_value": "65",
+        "item_category": "Ranged",
+        "is_weapon": "true",
+        "tags": "Array[String]([\"Wood\", \"String\", \"Fiber\", \"Plant\", \"Windy\", \"Bow\"])",
+        "icon_web": "/assets/wiki/wooden_bow.webp"
+      },
+      "ouroboros_lite": {
+        "era_label": "2.5D Micro Lite",
+        "id": "wooden_bow",
+        "display_name": "Wooden Bow",
+        "item_category": "Weapon",
+        "base_value": "60",
+        "damage": "8",
+        "icon_web": "/assets/wiki/lite_wooden_bow.webp",
+        "source_file": "ContentDB.gd#wooden_bow"
+      }
+    }
+  },
+  {
+    "key": "wooden_tobacco_pipe",
+    "title": "Wooden Tobacco Pipe",
+    "eras": {
+      "sand_sword": {
+        "era_label": "Epoch I // Sand Sword",
+        "source_file": "WoodenPipe_Data.tres",
+        "hp_change": "-1",
+        "bpm_change": "5",
+        "display_name": "Wooden Tobacco Pipe",
+        "description": "A smoke for elders, wizards and paupers alike.",
+        "base_value": "9",
+        "item_category": "Narcotic",
+        "tags": "Array[String]([\"Stimulant\", \"Drug\", \"Spicy\", \"Consumable\"])",
+        "icon_web": "/assets/wiki/woodenpipe.webp"
+      }
+    }
+  },
+  {
+    "key": "franklin_pump_action_shotgun",
+    "title": "\\\"Franklin\\\" Pump Action Shotgun",
+    "eras": {
+      "the_apathy": {
+        "era_label": "Epoch III // The Apathy",
+        "source_file": "PumpShotgun_Data.tres",
+        "fire_rate": "0.65",
+        "ammo_type": "12Gauge",
+        "accuracy_spread_deg": "10.0",
+        "display_name": "\\\"Franklin\\\" Pump Action Shotgun",
+        "description": "Boomstick! Takes 12G Shells. The red ones.",
+        "base_value": "100",
+        "item_category": "Gun",
+        "is_weapon": "true"
       }
     }
   }

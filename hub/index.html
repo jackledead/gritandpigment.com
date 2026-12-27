@@ -3,134 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Art Hub // Grit &amp; Pigment</title>
+  <title>Gallery &amp; Scrapbook Feed // Grit &amp; Pigment</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/site.css" />
-  <style>
-    .hub-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      background: var(--olive-dark);
-      border: 2px solid var(--border-hard);
-      box-shadow: 4px 4px 0 var(--border-hard);
-    }
-    .hub-btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .hub-pill {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      padding: 5px 10px;
-      border: 2px solid var(--border-hard);
-      background: #171a14;
-      color: var(--ink-light);
-      cursor: pointer;
-    }
-    .hub-pill.is-active { background: var(--ochre); color: var(--border-hard); font-weight: 700; }
-  </style>
+  <link rel="stylesheet" href="/assets/css/gallery.css" />
 </head>
 <body data-layout="gp">
   <div id="gp-nav"></div>
-  <main class="page-wrap">
-    <div class="page-head">
-      <h1>Art Hub</h1>
-      <span class="muted-note">SFW open &middot; individual NSFW pieces flagged &amp; blurred</span>
-    </div>
-
-    <div class="hub-controls">
-      <div class="hub-btn-group" id="hub-filter-group">
-        <button class="hub-pill is-active" type="button" data-filter="all">All</button>
-        <button class="hub-pill" type="button" data-filter="sfw">SFW Only</button>
-        <button class="hub-pill" type="button" data-filter="nsfw">NSFW Flagged</button>
+  <main id="view-gp">
+    <div class="page-wrap">
+      <div class="page-head">
+        <h1>Gallery &amp; Scrapbook Feed</h1>
+        <span class="muted-note">Consolidated Art Hub + Blog + Dev Shots &middot; Lightbox &amp; Slideshow &middot; Per-piece NSFW blur gate</span>
       </div>
-      <button class="hub-pill is-active" type="button" id="hub-blur-toggle">Blur NSFW: ON</button>
-    </div>
-
-    <div id="hub-grid" class="shelf-grid">
-      <p class="muted-note">Loading archive...</p>
+      <p id="gp-trail-note" class="gp-slam-sub">Click any card to teach the local Trail recommendation sort.</p>
+      <div id="gp-feed-controls" class="feed-controls"></div>
+      <div id="gp-masonry" data-gallery="1"></div>
     </div>
   </main>
-
   <div id="gp-footer"></div>
   <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
   <script src="/hub/nsfw-gate.js" defer></script>
-  <script>
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-      });
-    }
-
-    let hubItems = [];
-    let hubFilter = "all";
-    let hubBlurOn = true;
-
-    function renderHub() {
-      const grid = document.getElementById("hub-grid");
-      const filtered = hubItems.filter(function (it) {
-        if (hubFilter === "sfw") return !it.flagged;
-        if (hubFilter === "nsfw") return it.flagged;
-        return true;
-      });
-      if (!filtered.length) {
-        grid.innerHTML = '<p class="muted-note">No items match this view yet. Add resized images to <code>assets/</code> and update <code>hub/manifest.json</code>.</p>';
-        return;
-      }
-      grid.innerHTML = filtered.map(function (it, idx) {
-        const blurred = it.flagged && hubBlurOn;
-        return `
-          <article class="art-card${blurred ? " is-nsfw-blurred" : ""}" data-idx="${idx}">
-            <div class="art-card-media">
-              <img src="${esc(it.path)}" alt="${esc(it.name || "")}" loading="lazy" />
-              ${it.flagged ? `<button class="nsfw-veil" type="button" onclick="this.closest('.art-card').classList.toggle('is-nsfw-blurred')"><strong>NSFW</strong><span>${esc(it.nsfw_note || "Click to reveal")}</span></button>` : ""}
-            </div>
-            <div class="art-card-foot">
-              <span>${esc(it.name || "Untitled")}</span>
-              ${it.flagged ? '<span class="nsfw-chip">NSFW</span>' : ""}
-            </div>
-          </article>`;
-      }).join("");
-    }
-
-    document.addEventListener("DOMContentLoaded", async function () {
-      const flags = await window.GP_NSFW.loadFlags();
-      hubBlurOn = flags.blurDefault;
-      const blurBtn = document.getElementById("hub-blur-toggle");
-      blurBtn.textContent = "Blur NSFW: " + (hubBlurOn ? "ON" : "OFF");
-      blurBtn.classList.toggle("is-active", hubBlurOn);
-
-      blurBtn.addEventListener("click", function () {
-        hubBlurOn = !hubBlurOn;
-        blurBtn.textContent = "Blur NSFW: " + (hubBlurOn ? "ON" : "OFF");
-        blurBtn.classList.toggle("is-active", hubBlurOn);
-        renderHub();
-      });
-
-      document.querySelectorAll("#hub-filter-group .hub-pill").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll("#hub-filter-group .hub-pill").forEach(function (b) { b.classList.remove("is-active"); });
-          btn.classList.add("is-active");
-          hubFilter = btn.dataset.filter;
-          renderHub();
-        });
-      });
-
-      try {
-        const res = await fetch("manifest.json", { cache: "no-store" });
-        const manifest = await res.json();
-        const pics = manifest.art_pics || [];
-        hubItems = pics.map(function (entry) {
-          return Object.assign({}, entry, { flagged: window.GP_NSFW.isFlagged(entry, flags) });
-        });
-        renderHub();
-      } catch (err) {
-        document.getElementById("hub-grid").innerHTML =
-          '<p class="muted-note">No <code>hub/manifest.json</code> found yet (or open via local HTTP server).</p>';
-      }
-    });
-  </script>
+  <script src="/assets/js/feed-web.js" defer></script>
 </body>
 </html>

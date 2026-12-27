@@ -1,10 +1,9 @@
 // assets/js/site-shell.js
 const BASE_NAV = [
   { label: "HOME",       href: "/" },
-  { label: "FEED",       href: "/feed/" },
+  { label: "GALLERY",    href: "/hub/" },
   { label: "TIMELINE",   href: "/lore/" },
   { label: "GAMES",      href: "/games/" },
-  { label: "ART HUB",    href: "/hub/" },
   { label: "PLAYGROUND", href: "/playground/" },
   { label: "CONTACT",    href: "/contact/" },
   { label: "SHOP",       href: "https://gritandpigment.threadless.com/", external: true },
@@ -72,7 +71,8 @@ async function renderShell() {
   const pondOn = (() => { try { return localStorage.getItem("gp_pond_bg") !== "off"; } catch (_) { return true; } })();
   if (navHost) {
     const links = navItems.map((it) => {
-      const active = !it.external && (path === it.href || (it.href !== "/" && path.startsWith(it.href)));
+      const isGal = it.href === "/hub/" && (path.startsWith("/hub") || path.startsWith("/feed"));
+      const active = !it.external && (isGal || path === it.href || (it.href !== "/" && path.startsWith(it.href)));
       const ext = it.external ? ' target="_blank" rel="noopener"' : "";
       return `<a class="gp-nav-link${active ? " is-active" : ""}" href="${it.href}"${ext}>${it.label}</a>`;
     }).join("");

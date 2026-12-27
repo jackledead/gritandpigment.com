@@ -1,1373 +1,1703 @@
 {
   "art_pics": [
     {
-      "name": "Chromacaptura Lite 2026 10 20 22 42 02 A4 A3 A2 2896x4096 2",
+      "name": "Green Visage Study",
       "path": "/assets/media/hub/chromacaptura_lite_2026_10_20_22_42_02_a4_a3_a2_2896x4096_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "chromacaptura",
-        "lite",
-        "2026",
-        "10",
-        "20",
-        "22",
-        "42",
-        "02",
-        "a4",
-        "a3",
-        "a2",
-        "2896x4096",
-        "2"
+        "mixed-media",
+        "portrait",
+        "acrylic",
+        "studio-art",
+        "painting"
       ],
       "date": "2026-12-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An expressive green and earth-toned facial study painted on a textured substrate, surrounded by paint splatters and a brush on a white studio surface."
     },
     {
-      "name": "Chromacaptura Lite 2026 10 21 15 28 08 A4 A3 A2 2896x4096",
+      "name": "Yellow and Ochre Portrait",
       "path": "/assets/media/hub/chromacaptura_lite_2026_10_21_15_28_08_a4_a3_a2_2896x4096.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "chromacaptura",
-        "lite",
-        "2026",
-        "10",
-        "21",
-        "15",
-        "28",
-        "08",
-        "a4",
-        "a3",
-        "a2",
-        "2896x4096"
+        "portrait",
+        "soft-pastel",
+        "mixed-media",
+        "studio",
+        "paper"
       ],
       "date": "2026-12-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured portrait rendered with yellow and ochre pigments on paper, framed by painter's tape on a studio table alongside acrylic tubes and brushes."
     },
     {
-      "name": "Img 151441894",
+      "name": "Soft Pastel Grid Study",
       "path": "/assets/media/hub/img_20250226_151441894.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "151441894"
+        "soft-pastel",
+        "mungyo-gallery",
+        "paper-study",
+        "texture",
+        "dry-media"
       ],
       "date": "2025-02-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured dry media study created with Mungyo Gallery soft pastels on a square paper substrate, displaying vertical hatch marks in green, pink, blue, and orange."
     },
     {
-      "name": "Img 233947364",
+      "name": "Yellow Sky Segmented Figure",
       "path": "/assets/media/hub/img_20250226_233947364.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "233947364"
+        "marker",
+        "paper",
+        "abstract",
+        "figure",
+        "yellow",
+        "black"
       ],
       "date": "2025-02-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A stark marker drawing on paper pinned to a wooden board, featuring a segmented black figure against a vibrant yellow background."
     },
     {
-      "name": "Img 004413002",
+      "name": "Yellow Amoebic Flow",
       "path": "/assets/media/hub/img_20250227_004413002.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "004413002"
+        "marker",
+        "posca",
+        "amoeba",
+        "yellow",
+        "abstract",
+        "paper"
       ],
       "date": "2025-02-27",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A collection of amoeba-like yellow organic shapes hand-drawn with marker on dark paper, resting on a wooden studio board."
     },
     {
-      "name": "Img 035107595",
+      "name": "Scribbled Visage",
       "path": "/assets/media/hub/img_20250311_035107595.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "035107595"
+        "marker",
+        "crayon",
+        "portrait",
+        "scribble",
+        "mixed-media"
       ],
       "date": "2025-03-11",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dense network of colored marker and crayon strokes builds a stylized face featuring prominent round glasses and a dark mustache on paper."
     },
     {
-      "name": "Img 212029371",
+      "name": "Leaping Figure",
       "path": "/assets/media/hub/img_20250315_212029371.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "212029371"
+        "marker",
+        "sketchbook",
+        "figure",
+        "drawing",
+        "illustration"
       ],
       "date": "2025-03-15",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dynamic figure study created with markers on spiral sketchbook paper, outlined in red and filled with warm skin tones and a magenta cloth."
     },
     {
-      "name": "Img 155559010",
+      "name": "Pink Gradient Skull",
       "path": "/assets/media/hub/img_20250417_155559010.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "155559010"
+        "skull",
+        "marker",
+        "pastel",
+        "framing",
+        "mixed-media"
       ],
       "date": "2025-04-17",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A framed mixed-media illustration featuring a pink and orange gradient skull outlined with bold black marker strokes and yellow highlights."
     },
     {
-      "name": "Img 161503870",
+      "name": "Framed Abstract Strata",
       "path": "/assets/media/hub/img_20250417_161503870.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "161503870"
+        "mixed-media",
+        "abstract",
+        "pastels",
+        "painting",
+        "framed",
+        "studio-work"
       ],
       "date": "2025-04-17",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An abstract mixed-media piece rendered with vibrant soft pastels and paint markers on Strathmore paper, captured inside a decorative metal frame."
     },
     {
-      "name": "Img 205011638",
+      "name": "Colored Pencil Character Sketch",
       "path": "/assets/media/hub/img_20250424_205011638.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "205011638"
+        "sketch",
+        "colored-pencil",
+        "character",
+        "drawing",
+        "illustration"
       ],
       "date": "2025-04-24",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A hand-drawn character illustration rendered with colored pencils and markers on white paper stock."
     },
     {
-      "name": "Img 173908256",
+      "name": "Pink Flesh Figure Study",
       "path": "/assets/media/hub/img_20250427_173908256.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "173908256"
+        "marker",
+        "figure-drawing",
+        "mixed-media",
+        "sketch",
+        "paper"
       ],
       "date": "2025-04-27",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "Hand-drawn figure study on Strathmore paper rendered with vibrant pink acrylic paint markers, black details, and surrounding orange and blue linework."
     },
     {
-      "name": "Img 111040912",
+      "name": "Orange Peaks and Brush Markers",
       "path": "/assets/media/hub/img_20250429_111040912.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "111040912"
+        "marker",
+        "paper",
+        "abstract",
+        "drawing",
+        "mixed-media"
       ],
       "date": "2025-04-29",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A paper strip taped to a door panel using yellow painter's tape, featuring vibrant orange, blue, and purple marker strokes with a small creature motif."
     },
     {
-      "name": "Img 104600886",
+      "name": "Green Passages Pastel Study",
       "path": "/assets/media/hub/img_20250505_104600886.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "104600886"
+        "soft-pastel",
+        "dry-media",
+        "mixed-media",
+        "texture",
+        "abstract",
+        "studio-work"
       ],
       "date": "2025-05-05",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study on paper, secured with yellow masking tape against a wooden studio surface."
     },
     {
-      "name": "Img 000045955",
+      "name": "Crested Skull Plate",
       "path": "/assets/media/hub/img_20250506_000045955.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "000045955"
+        "skull",
+        "pastel",
+        "marker",
+        "horns",
+        "red-yellow",
+        "mixed-media"
       ],
       "date": "2025-05-06",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A bold horned skull outline rendered in black marker over a vibrant blended field of yellow, orange, and red soft pastels on Strathmore paper, clamped to a brown clipboard with an Enday binder clip."
     },
     {
-      "name": "Img 015444690",
+      "name": "Pastel Horned Figure",
       "path": "/assets/media/hub/img_20250506_015444690.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "015444690"
+        "soft-pastel",
+        "mixed-media",
+        "strathmore",
+        "sketch",
+        "studio-work"
       ],
       "date": "2025-05-06",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel and colored pencil sketch taped down with yellow masking tape on a Strathmore substrate, featuring rough brown, pink, and yellow pigment application."
     },
     {
-      "name": "Img 053416126",
+      "name": "Inked Horned Beast Layout",
       "path": "/assets/media/hub/img_20250508_053416126.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "053416126"
+        "ink-drawing",
+        "marker",
+        "sketchbook",
+        "mixed-media",
+        "line-art"
       ],
       "date": "2025-05-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A bold black ink illustration of a horned creature on paper, accented with vibrant pink, blue, and yellow marker splatters and a handwritten signature tag."
     },
     {
-      "name": "Img 063220185",
+      "name": "Soft Pastel Branch Study",
       "path": "/assets/media/hub/img_20250508_063220185.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "063220185"
+        "pastel",
+        "drawing",
+        "mungyo",
+        "studio",
+        "paper",
+        "dry-media"
       ],
       "date": "2025-05-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel study taped to a board with yellow masking tape, featuring Mungyo soft pastels and self-baked Utah wood charcoal lines on textured paper."
     },
     {
-      "name": "Img 085433622",
+      "name": "Ohuhu Prowler",
       "path": "/assets/media/hub/img_20250508_085433622.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "085433622"
+        "ohuhu",
+        "markers",
+        "sketch",
+        "feline",
+        "clipboard",
+        "studio"
       ],
       "date": "2025-05-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant marker sketch of a leaping orange beast pinned to a clipboard, rendered with Ohuhu art markers displayed in their cardboard box below."
     },
     {
-      "name": "Img 073159885",
+      "name": "Black and Yellow Hatching Study",
       "path": "/assets/media/hub/img_20250509_073159885.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "073159885"
+        "mixed-media",
+        "pastel",
+        "marker",
+        "abstract",
+        "texture",
+        "studio-work"
       ],
       "date": "2025-05-09",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured mixed-media study featuring heavy black marker hatching layered over vibrant yellow soft pastels on Strathmore paper, taped down with yellow and blue masking tape."
     },
     {
-      "name": "Img 210005819",
+      "name": "Pink Ridge and Charcoal",
       "path": "/assets/media/hub/img_20250509_210005819.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "210005819"
+        "soft-pastel",
+        "wood-charcoal",
+        "strathmore",
+        "mixed-media",
+        "dry-media"
       ],
       "date": "2025-05-09",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dry pastel and charcoal sketch on Strathmore paper, featuring layered pink pigments and sharp dark contour lines rendered by Marshall Hiatt."
     },
     {
-      "name": "Img 085615145",
+      "name": "Pastel Skull Triptych Study",
       "path": "/assets/media/hub/img_20250510_085615145.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "085615145"
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "studio-art",
+        "drawing"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A colorful skull rendering executed with Mungyo Gallery and Master's Touch soft pastels on a paper sheet secured to a wooden drafting board with green painter's tape."
     },
     {
-      "name": "Img 085623187",
+      "name": "Textured Pastel Scramble",
       "path": "/assets/media/hub/img_20250510_085623187.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "085623187"
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "dry-media",
+        "surface-texture"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dense application of Mungyo Gallery and vintage wax pastels worked across a rough textured paper substrate, revealing vibrant pinks, oranges, and deep greens."
     },
     {
-      "name": "Img 104209276",
+      "name": "Blue Taped Wax Abstract",
       "path": "/assets/media/hub/img_20250510_104209276.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "104209276"
+        "wax-pastel",
+        "abstract",
+        "mixed-media",
+        "hand-drawn",
+        "studio-work"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel and wax drawing taped down with blue painter's tape on a wooden studio surface, showcasing layered pink, yellow, blue, and green marks."
     },
     {
-      "name": "Img 110005703",
+      "name": "Crayon Eye Study",
       "path": "/assets/media/hub/img_20250510_110005703.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "110005703"
+        "mixed-media",
+        "pastel",
+        "eyes",
+        "portrait",
+        "raw-paper"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured dry media study featuring green eyes rendered with soft pastels and colored pencils on a small card pinned to a wooden board."
     },
     {
-      "name": "Img 114540942",
+      "name": "Clipped Pastel Abstraction",
       "path": "/assets/media/hub/img_20250510_114540942.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "114540942"
+        "soft-pastel",
+        "mixed-media",
+        "clipboard",
+        "abstract",
+        "studio-work"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A colorful soft pastel drawing taped down with blue painters tape, secured on a worn wooden clipboard."
     },
     {
-      "name": "Img 125702447",
+      "name": "Crayon and Pastel Heart Study",
       "path": "/assets/media/hub/img_20250510_125702447.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "125702447"
+        "pastel",
+        "crayon",
+        "heart",
+        "mixed-media",
+        "paper",
+        "drawing"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel and wax crayon drawing of a heart shape on paper, secured to a wooden board by a metal clipboard clip."
     },
     {
-      "name": "Img 160626983",
+      "name": "Pastel Skull Study",
       "path": "/assets/media/hub/img_20250510_160626983.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "160626983"
+        "soft-pastel",
+        "skull",
+        "drawing",
+        "paper",
+        "mixed-media"
       ],
       "date": "2025-05-10",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel drawing of a skull on a small rectangular paper substrate, secured to a wooden workspace with blue painter's tape and initialed in the corner."
     },
     {
-      "name": "Img 020149463",
+      "name": "Charcoal Snarl",
       "path": "/assets/media/hub/img_20250511_020149463.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "020149463"
+        "charcoal",
+        "drawing",
+        "snarl",
+        "creature",
+        "paper",
+        "sketch"
       ],
       "date": "2025-05-11",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A raw charcoal sketch taped to a cardboard backing, depicting a sharp-toothed animal head snarling with heavy, textured strokes."
     },
     {
-      "name": "Img 025557369",
+      "name": "Pastel Circles and Scrawls",
       "path": "/assets/media/hub/img_20250511_025557369.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "025557369"
+        "pastel",
+        "drawing",
+        "mixed-media",
+        "sketch",
+        "abstract"
       ],
       "date": "2025-05-11",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A small paper sketch featuring interlocking circles and marks rendered with soft pastels, taped down on a wooden surface."
     },
     {
-      "name": "Img 105017063",
+      "name": "Textured Pastel Profile",
       "path": "/assets/media/hub/img_20250512_105017063.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "105017063"
+        "soft-pastel",
+        "mixed-media",
+        "portrait",
+        "textured",
+        "strathmore"
       ],
       "date": "2025-05-12",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A profile portrait rendered with Mungyo soft pastels and bold black marker outlines on textured Strathmore paper."
     },
     {
-      "name": "Img 200802622",
+      "name": "Pastel Hare Study",
       "path": "/assets/media/hub/img_20250512_200802622.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "200802622"
+        "soft-pastel",
+        "mungyo",
+        "mixed-media",
+        "animal-study",
+        "paper-art"
       ],
       "date": "2025-05-12",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study of a hare on textured paper, held down by blue painter's tape on a wooden studio surface."
     },
     {
-      "name": "Img 002224353",
+      "name": "Textured Pastel Abstraction",
       "path": "/assets/media/hub/img_20250513_002224353.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "002224353"
+        "pastel",
+        "mixed-media",
+        "paper",
+        "abstract",
+        "studio-art"
       ],
       "date": "2025-05-13",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An expressive soft pastel drawing on textured paper, held down by blue painter's tape on a wooden studio surface."
     },
     {
-      "name": "Img 005114191",
+      "name": "Blue Tape Masked Pastel Study",
       "path": "/assets/media/hub/img_20250513_005114191.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "005114191"
+        "soft-pastel",
+        "mixed-media",
+        "blue-tape",
+        "paper-cut",
+        "studio-scrap",
+        "drawing"
       ],
       "date": "2025-05-13",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An irregularly cut paper scrap secured to a textured wooden backing board with blue painter's tape, layered with yellow and green soft pastel strokes."
     },
     {
-      "name": "Img 120248917",
+      "name": "Lemon and Leaves",
       "path": "/assets/media/hub/img_20250513_120248917.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "120248917"
+        "soft-pastel",
+        "still-life",
+        "mixed-media",
+        "paper-pad",
+        "hand-drawn"
       ],
       "date": "2025-05-13",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant soft pastel and wax crayon drawing of a yellow lemon with green leaves against a blue background, rendered on a small paper pad sheet."
     },
     {
-      "name": "Img 172226197",
+      "name": "Blue Tape Field Study",
       "path": "/assets/media/hub/img_20250514_172226197.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "172226197"
+        "pastel",
+        "mixed-media",
+        "paper",
+        "studio",
+        "dry-media"
       ],
       "date": "2025-05-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel and marker study on paper, secured to a wooden work surface with blue painter's tape."
     },
     {
-      "name": "Img 221911850",
+      "name": "Pink and Gold Pastelface",
       "path": "/assets/media/hub/img_20250515_221911850.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "221911850"
+        "soft-pastel",
+        "mixed-media",
+        "paper",
+        "hand-drawn",
+        "abstract"
       ],
       "date": "2025-05-15",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing on a paper square, bordered by green tape on a wooden studio board, utilizing Mungyo soft pastels and wax sticks."
     },
     {
-      "name": "Img 231317616",
+      "name": "Textured Apple Pastels",
       "path": "/assets/media/hub/img_20250515_231317616.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "231317616"
+        "pastel",
+        "dry-media",
+        "apple",
+        "sketch",
+        "paper",
+        "studio"
       ],
       "date": "2025-05-15",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel and marker drawing on a small piece of white paper taped down with green masking tape to a wooden work surface."
     },
     {
-      "name": "Img 232621629",
+      "name": "Pink Head Study",
       "path": "/assets/media/hub/img_20250515_232621629.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "232621629"
+        "soft-pastel",
+        "mixed-media",
+        "pastel-drawing",
+        "portrait-study",
+        "studio-scrap"
       ],
       "date": "2025-05-15",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel study rendered on a small white card, featuring a pink figurative form set against a blue background, held down by green tape on a textured studio backdrop."
     },
     {
-      "name": "Img 001531896",
+      "name": "Blue and Orange Pastels on Strathmore",
       "path": "/assets/media/hub/img_20250516_001531896.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "001531896"
+        "soft-pastel",
+        "mungyo",
+        "strathmore",
+        "mixed-media",
+        "hand-drawn"
       ],
       "date": "2025-05-16",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel drawing on Strathmore paper, held down by green painter's tape on a wooden studio surface, utilizing vibrant blue, orange, and pink pastel strokes."
     },
     {
-      "name": "Img 103248176",
+      "name": "Crayon Skull Profile",
       "path": "/assets/media/hub/img_20250516_103248176.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "103248176"
+        "soft-pastel",
+        "skull",
+        "drawing",
+        "mixed-media",
+        "studio-art"
       ],
       "date": "2025-05-16",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant soft pastel drawing on paper depicting a stylized skull profile rendered with Mungyo Gallery pastels and signed in the lower right corner."
     },
     {
-      "name": "Img 110053405",
+      "name": "Red Dome Pastel Study",
       "path": "/assets/media/hub/img_20250517_110053405.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "110053405"
+        "pastel",
+        "soft-pastel",
+        "mixed-media",
+        "study",
+        "paper"
       ],
       "date": "2025-05-17",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel study featuring a prominent red and orange dome form against a yellow and green background, taped with green painter's tape on a textured board substrate.",
+      "lore_year": 2025
     },
     {
-      "name": "Img 223808021",
+      "name": "Pastel Cluster Study",
       "path": "/assets/media/hub/img_20250517_223808021.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "223808021"
+        "soft-pastel",
+        "mixed-media",
+        "studio-desk",
+        "paper-study"
       ],
       "date": "2025-05-17",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A colorful soft pastel study taped to a weathered studio wooden board using green masking tape."
     },
     {
-      "name": "Img 014659932",
+      "name": "Green Skull Pastels",
       "path": "/assets/media/hub/img_20250518_014659932.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "014659932"
+        "pastel",
+        "skull",
+        "mixed-media",
+        "dry-media",
+        "studio-art"
       ],
       "date": "2025-05-18",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A small drawing of a skull rendered in soft pastels on a paper substrate, secured to a wooden studio surface with green painter's tape."
     },
     {
-      "name": "Img 113103925",
+      "name": "Green Leaf Pod Pastel",
       "path": "/assets/media/hub/img_20250518_113103925.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "113103925"
+        "soft-pastel",
+        "botanical",
+        "mungyo-gallery",
+        "strathmore",
+        "mixed-media"
       ],
       "date": "2025-05-18",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant botanical study rendered with Mungyo Gallery soft pastels on Strathmore paper, featuring a large green leaf pod with red berries against a textured blue and yellow background."
     },
     {
-      "name": "Img 182132868",
+      "name": "Still Life with Citrus and Pomegranate",
       "path": "/assets/media/hub/img_20250518_182132868.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "182132868"
+        "soft-pastel",
+        "still-life",
+        "mixed-media",
+        "strathmore",
+        "mungyo-gallery"
       ],
       "date": "2025-05-18",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study on Strathmore paper secured with green painter's tape, depicting yellow lemons and a vibrant red pomegranate rendered with Mungyo Gallery pastels."
     },
     {
-      "name": "Img 002115152",
+      "name": "King of the Mud",
       "path": "/assets/media/hub/img_20250519_002115152.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "002115152"
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "paper",
+        "textured",
+        "studio-art"
       ],
       "date": "2025-05-19",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel drawing on white paper taped to a wooden board, rendered with Mungyo Gallery pastels featuring heavy strokes of green, brown, and dark blue-black with a prominent magenta dot."
     },
     {
-      "name": "Img 022555357",
+      "name": "Silver Surface Skull",
       "path": "/assets/media/hub/img_20250519_022555357.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "022555357"
+        "mixed-media",
+        "pastel",
+        "skull",
+        "silver",
+        "experimental"
       ],
       "date": "2025-05-19",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured skull rendered with Mungyo Gallery soft pastels and colored pencils across a reflective silver substrate on a wooden studio board."
     },
     {
-      "name": "Img 205657989",
+      "name": "Pastel Skull Studies",
       "path": "/assets/media/hub/img_20250519_205657989.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "205657989"
+        "pastel",
+        "skull",
+        "mixed-media",
+        "studio",
+        "drawing",
+        "paper"
       ],
       "date": "2025-05-19",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "Soft pastel and colored pencil application on Strathmore paper, featuring a textured skull motif alongside a miniature study on a wooden studio surface."
     },
     {
-      "name": "Img 021652743",
+      "name": "Veinlight Shimmer",
       "path": "/assets/media/hub/img_20250520_021652743.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "021652743"
+        "soft-pastel",
+        "mungyo-gallery",
+        "strathmore",
+        "dry-media",
+        "abstract",
+        "hand-drawn"
       ],
       "date": "2025-05-20",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "Soft pastel artwork on Strathmore paper featuring layered strokes of orange, yellow, pink, and dark blue, signed and titled in red marker along the right margin."
     },
     {
-      "name": "Img 025049550",
+      "name": "Green Pastrami Eye",
       "path": "/assets/media/hub/img_20250520_025049550.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "025049550"
+        "soft-pastel",
+        "mixed-media",
+        "eye",
+        "green-pigment",
+        "paper-art"
       ],
       "date": "2025-05-20",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel drawing of a stylized eye on white paper, secured to a wooden studio board with green tape and signed by Marshall Hiatt."
     },
     {
-      "name": "Img 163224855",
+      "name": "Red Faceted Core",
       "path": "/assets/media/hub/img_20250520_163224855.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "163224855"
+        "mixed-media",
+        "soft-pastel",
+        "painting",
+        "studio-work",
+        "abstract"
       ],
       "date": "2025-05-20",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured mixed-media study featuring a vibrant red faceted shape rendered with soft pastels on a paper substrate, secured to a wooden studio board with green masking tape."
     },
     {
-      "name": "Img 002701833",
+      "name": "Stripes and Thorns",
       "path": "/assets/media/hub/img_20250521_002701833.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "002701833"
+        "soft-pastel",
+        "mungyo",
+        "crayons",
+        "paper",
+        "drawing",
+        "abstract"
       ],
       "date": "2025-05-21",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A horizontal pastel drawing featuring layered rows of orange, blue, and green thorny motifs rendered with Mungyo soft pastels on Strathmore paper."
     },
     {
-      "name": "Img 010830685",
+      "name": "Chromatic Iris Study",
       "path": "/assets/media/hub/img_20250521_010830685.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "010830685"
+        "pastel",
+        "eye",
+        "mixed-media",
+        "dry-media",
+        "color-study"
       ],
       "date": "2025-05-21",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant circular eye study rendered on square paper with Mungyo soft pastels and heavy charcoal lines, taped to a workbench with green painter's tape."
     },
     {
-      "name": "Img 014951090",
+      "name": "Soft Pastel Visage",
       "path": "/assets/media/hub/img_20250522_014951090.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "014951090"
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "paper-art",
+        "portrait",
+        "dry-media"
       ],
       "date": "2025-05-22",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured portrait rendered with Mungyo Gallery soft pastels on a paper sheet secured by green painter's tape on a wooden studio surface."
     },
     {
-      "name": "Img 125653541",
+      "name": "Pastel Oval Study",
       "path": "/assets/media/hub/img_20250522_125653541.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "125653541"
+        "pastel",
+        "dry-media",
+        "study",
+        "paper",
+        "texture"
       ],
       "date": "2025-05-22",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing on paper taped down with green painter's tape, showing layered strokes of pink, yellow, green, and deep brown."
     },
     {
-      "name": "Img 221718562",
+      "name": "Soft Pastel Citrus Study",
       "path": "/assets/media/hub/img_20250526_221718562.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "221718562"
+        "soft-pastel",
+        "mungyo",
+        "citrus",
+        "dry-media",
+        "paper",
+        "strathmore"
       ],
       "date": "2025-05-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant dry pastel study executed on Strathmore paper using Mungyo Gallery soft pastels, capturing a glowing yellow and orange citrus form against contrasting magenta and blue fields."
     },
     {
-      "name": "Img 104006741",
+      "name": "Pastel Skull Study",
       "path": "/assets/media/hub/img_20250527_104006741.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "104006741"
+        "soft-pastel",
+        "skull",
+        "dry-media",
+        "paper",
+        "charcoal",
+        "studio-art"
       ],
       "date": "2025-05-27",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A skull study rendered with soft pastels and self-baked Utah wood charcoal on a paper substrate, clamped to a wooden clipboard."
     },
     {
-      "name": "Img 233827136",
+      "name": "Vibrant Pastel Eye Study",
       "path": "/assets/media/hub/img_20250527_233827136.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "233827136"
+        "pastel",
+        "eye",
+        "drawing",
+        "mixed-media",
+        "studio-art",
+        "color-study"
       ],
       "date": "2025-05-27",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study centered on a vibrant pink and blue eye, rendered on heavy white paper signed by Marshall Hiatt."
     },
     {
-      "name": "Img 003217657",
+      "name": "Blue Ridge Pastels",
       "path": "/assets/media/hub/img_20250528_003217657.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "003217657"
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "paper",
+        "studio-art"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An abstract pastel composition on white paper featuring bold blue, magenta, and yellow strokes rendered with Mungyo Gallery soft pastels.",
+      "lore_year": 2025
     },
     {
-      "name": "Img 035034819",
+      "name": "Watcher",
       "path": "/assets/media/hub/img_20250528_035034819.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "035034819"
+        "soft-pastel",
+        "mixed-media",
+        "watcher",
+        "drawing",
+        "paper"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel drawing on textured paper depicting a surreal blue eye figure and a structure under a streaked magenta sky, utilizing Mungyo soft pastels and self-baked wood charcoal."
     },
     {
-      "name": "Img 150417707",
+      "name": "Soft Pastel Study Sheet",
       "path": "/assets/media/hub/img_20250528_150417707.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "150417707"
+        "soft-pastel",
+        "sketchbook",
+        "still-life",
+        "drawing",
+        "mixed-media"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A sketchbook page featuring various soft pastel and colored pencil studies, captured alongside a blue and yellow brush on a textured studio surface."
     },
     {
-      "name": "Img 154512244",
+      "name": "Chroma Glare Study",
       "path": "/assets/media/hub/img_20250528_154512244.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "154512244"
+        "pastel",
+        "eyes",
+        "mixed-media",
+        "strathmore",
+        "drawing"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A close-up dry pastel and colored pencil study featuring vibrant blue brows and green-brown irises rendered on Strathmore paper."
     },
     {
-      "name": "Img 195004570",
+      "name": "Strathmore Pastel Portrait",
       "path": "/assets/media/hub/img_20250528_195004570.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "195004570"
+        "soft-pastel",
+        "portrait",
+        "mixed-media",
+        "strathmore",
+        "raw-pigment"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A raw soft pastel portrait executed on Strathmore paper, featuring heavy magenta and blue strokes rendered with vintage wax and Mungyo pastels."
     },
     {
-      "name": "Img 225127904",
+      "name": "Yellow Glow Face Study",
       "path": "/assets/media/hub/img_20250528_225127904.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "225127904"
+        "soft-pastel",
+        "face-study",
+        "mixed-media",
+        "mungyo-gallery",
+        "paper-art"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A mixed media face study created on textured paper using Mungyo Gallery soft pastels and heavy black charcoal strokes, featuring vibrant yellow and red highlights against a neutral backing board."
     },
     {
-      "name": "Img 233423733",
+      "name": "Yellow Rose and Pink Sun",
       "path": "/assets/media/hub/img_20250528_233423733.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "233423733"
+        "soft-pastel",
+        "botanical",
+        "mixed-media",
+        "drawing",
+        "paper"
       ],
       "date": "2025-05-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing on white paper depicting a vibrant yellow rose on a thorny green stem alongside a pink sun, created using soft pastels and colored pencils on a wooden board surface."
     },
     {
-      "name": "Img 110750284",
+      "name": "Yellow Citrus Study",
       "path": "/assets/media/hub/img_20250529_110750284.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "110750284"
+        "pastel",
+        "still-life",
+        "citrus",
+        "dry-media",
+        "strathmore"
       ],
       "date": "2025-05-29",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study of a yellow lemon rendered on Strathmore paper, featuring rich brown cast shadows and artist signature in the upper right."
     },
     {
-      "name": "Img 140047294",
+      "name": "Blueberry Bubblegum",
       "path": "/assets/media/hub/img_20250530_140047294.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "140047294"
+        "soft-pastel",
+        "mungyo",
+        "still-life",
+        "dry-media",
+        "strathmore",
+        "marshall-hiatt"
       ],
       "date": "2025-05-30",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A diptych study rendered with Mungyo Gallery soft pastels on Strathmore paper, featuring a textured blue spherical form and a pink-and-purple mass signed by Marshall Hiatt."
     },
     {
-      "name": "Img 155636893",
+      "name": "Reclining Figure in Pastels",
       "path": "/assets/media/hub/img_20250530_155636893.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "155636893"
+        "soft-pastel",
+        "figure-drawing",
+        "strathmore",
+        "portrait",
+        "mixed-media",
+        "studio-art"
       ],
       "date": "2025-05-30",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel study on Strathmore paper, rendered with Mungyo Gallery and Master's Touch pastels showing rich earth tones and charcoal linework."
     },
     {
-      "name": "Img 005653355",
+      "name": "Fiery Skull Pastel Study",
       "path": "/assets/media/hub/img_20250531_005653355.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "005653355"
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "strathmore",
+        "hand-drawn"
       ],
       "date": "2025-05-31",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant skull study rendered on Strathmore paper using soft pastels and rich magenta pigment, signed and dated by Marshall Hiatt."
     },
     {
-      "name": "Img 051706963",
+      "name": "Three Panel Pastels",
       "path": "/assets/media/hub/img_20250531_051706963.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "051706963"
+        "soft-pastels",
+        "mungyo",
+        "sketch",
+        "portraits",
+        "paper"
       ],
       "date": "2025-05-31",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A triptych of soft pastel sketches on Strathmore paper, rendered with Mungyo pastels and General's clay colored pencils."
     },
     {
-      "name": "Img 184557861",
+      "name": "Pink Pit and Cyan Field",
       "path": "/assets/media/hub/img_20250531_184557861.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "184557861"
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "paper",
+        "studio-art"
       ],
       "date": "2025-05-31",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing on white paper featuring a vibrant pink and black central form surrounded by yellow, green, and blue strokes."
     },
     {
-      "name": "Img 212103395",
+      "name": "Pastel Gradient Number Two",
       "path": "/assets/media/hub/img_20250601_212103395.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "212103395"
+        "soft-pastel",
+        "strathmore",
+        "gradient",
+        "hand-drawn",
+        "mixed-media"
       ],
       "date": "2025-06-01",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant soft pastel gradient rendered on Strathmore Gray Scale paper, featuring layered blue, orange, and yellow pigments with a hand-drawn number two in pink and white."
     },
     {
-      "name": "Img 234048732",
+      "name": "Yellow Face Pastel Study",
       "path": "/assets/media/hub/img_20250601_234048732.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "234048732"
+        "pastel",
+        "portrait",
+        "mixed-media",
+        "paper",
+        "expressive"
       ],
       "date": "2025-06-01",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel portrait on white paper featuring bold strokes of yellow, blue, and orange, signed by Marshall Hiatt."
     },
     {
-      "name": "Img 030127771",
+      "name": "Cranberry Cluster Pastels",
       "path": "/assets/media/hub/img_20250602_030127771.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "030127771"
+        "soft-pastel",
+        "botanical",
+        "strathmore",
+        "mungyo",
+        "hand-drawn"
       ],
       "date": "2025-06-02",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "Mungyo and Master's Touch soft pastels layered on Strathmore Gray Scale paper, depicting vivid magenta berries and textured green foliage."
     },
     {
-      "name": "Img 112934131",
+      "name": "Toxic Horizons",
       "path": "/assets/media/hub/img_20250602_112934131.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "112934131"
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "landscape",
+        "paper"
       ],
       "date": "2025-06-02",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "Two stacked landscape studies rendered with Mungyo Gallery soft pastels on textured white paper, signed by Marshall Hiatt."
     },
     {
-      "name": "Img 184718795",
+      "name": "Controlled Burst Pastel Study",
       "path": "/assets/media/hub/img_20250602_184718795.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "184718795"
+        "pastel",
+        "mungyo",
+        "mixed-media",
+        "strathmore",
+        "sketch"
       ],
       "date": "2025-06-02",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing on Strathmore paper utilizing Mungyo soft pastels and colored pencils, taped down with red masking tape."
     },
     {
-      "name": "Img 110933133 Hdr",
+      "name": "Outside Color",
       "path": "/assets/media/hub/img_20250604_110933133_hdr.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "110933133",
-        "hdr"
+        "soft-pastel",
+        "portraits",
+        "mixed-media",
+        "paper",
+        "studio-art",
+        "drawing"
       ],
       "date": "2025-06-04",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dual-portrait drawing rendered with Mungyo Gallery soft pastels on Strathmore paper, showcasing contrasting purple-green and warm ochre tones titled 'Outside Color' by Marshall Hiatt 6/25."
     },
     {
-      "name": "Img 031832092 Hdr 2",
+      "name": "Citrus Pastels on Vellum",
       "path": "/assets/media/hub/img_20250605_031832092_hdr_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "031832092",
-        "hdr",
-        "2"
+        "soft-pastels",
+        "still-life",
+        "mungyo",
+        "paper-texture",
+        "dry-media"
       ],
       "date": "2025-06-05",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant citrus study rendered with Mungyo Gallery soft pastels on textured vellum paper, mounted on a dark painted wood backing."
     },
     {
-      "name": "Img 205938177",
+      "name": "Looking Forward Back",
       "path": "/assets/media/hub/img_20250606_205938177.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "205938177"
+        "soft-pastel",
+        "portrait",
+        "skull",
+        "mixed-media",
+        "paper",
+        "drawing"
       ],
       "date": "2025-06-06",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dual-panel soft pastel drawing on paper rendered with Mungyo Gallery pastels, featuring a blue-toned human face on the left and a green-and-red skull on the right."
     },
     {
-      "name": "Img 005128495",
+      "name": "Dual Soft Pastel Fruit Study",
       "path": "/assets/media/hub/img_20250607_005128495.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "005128495"
+        "soft-pastel",
+        "still-life",
+        "mungyo-gallery",
+        "paper",
+        "drawing",
+        "studio-art"
       ],
       "date": "2025-06-07",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A dual still life study rendered with soft pastels on white paper, featuring a yellow citrus fruit against a dark background and a red pepper on light green."
     },
     {
-      "name": "Img 022904517",
+      "name": "Pink Blossom Pastels",
       "path": "/assets/media/hub/img_20250607_022904517.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "022904517"
+        "soft-pastel",
+        "floral",
+        "mungyo-gallery",
+        "cardboard",
+        "mixed-media"
       ],
       "date": "2025-06-07",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study on Strathmore paper depicting a pink flower against a green and ochre field, rendered with Mungyo Gallery pastels."
     },
     {
-      "name": "Img 020030106",
+      "name": "Memories of Moab",
       "path": "/assets/media/hub/img_20250608_020030106.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "020030106"
+        "soft-pastel",
+        "landscape",
+        "mungyo-gallery",
+        "paper",
+        "marshall-hiatt"
       ],
       "date": "2025-06-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel landscape drawing on white paper, featuring purple and yellow skies over striated desert dunes rendered with Mungyo Gallery pastels."
     },
     {
-      "name": "Img 030642780 Hdr",
+      "name": "Green and Gold Pastel Swatch",
       "path": "/assets/media/hub/img_20250608_030642780_hdr.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "030642780",
-        "hdr"
+        "soft-pastel",
+        "dry-media",
+        "mungyo-gallery",
+        "paper-swatch",
+        "texture"
       ],
       "date": "2025-06-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A raw soft pastel sketch featuring vibrant green, yellow, and brown strokes on a textured white paper substrate, captured under studio lighting."
     },
     {
-      "name": "Img 114304647",
+      "name": "Pastel Meadow",
       "path": "/assets/media/hub/img_20250608_114304647.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "114304647"
+        "soft-pastel",
+        "mungyo-gallery",
+        "strathmore-paper",
+        "mixed-media",
+        "hand-drawn"
       ],
       "date": "2025-06-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured pastel drawing featuring vibrant green grassy forms layered over a warm pink and yellow background, signed on Strathmore paper."
     },
     {
-      "name": "Img 205925773 2",
+      "name": "Soft Pastel Eye Study",
       "path": "/assets/media/hub/img_20250608_205925773_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "205925773",
-        "2"
+        "soft-pastel",
+        "mungyo-gallery",
+        "eye-study",
+        "mixed-media",
+        "studio-art"
       ],
       "date": "2025-06-08",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A close-up study of an eye rendered with Mungyo Gallery soft pastels on textured paper, held down by heavy black framing tape on a wooden studio board."
     },
     {
-      "name": "Img 152909086",
+      "name": "Soft Pastel Tomato Study",
       "path": "/assets/media/hub/img_20250609_152909086.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "152909086"
+        "soft-pastel",
+        "still-life",
+        "drawing",
+        "paper",
+        "mungyo-pastels",
+        "studio"
       ],
       "date": "2025-06-09",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study of a bright red tomato with green stem details, rendered on Strathmore paper framed with black masking tape."
     },
     {
-      "name": "Img 152921092",
+      "name": "Stippled Vermillion and Stem",
       "path": "/assets/media/hub/img_20250609_152921092.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "152921092"
+        "dry-media",
+        "soft-pastel",
+        "mixed-media",
+        "texture",
+        "organic"
       ],
       "date": "2025-06-09",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A heavily textured surface rendered with Mungyo soft pastels and vibrant marker highlights, showing stippled orange and pink tones alongside dynamic green stem strokes."
     },
     {
-      "name": "Img 024227987",
+      "name": "Citrus Study",
       "path": "/assets/media/hub/img_20250611_024227987.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "024227987"
+        "soft-pastel",
+        "still-life",
+        "mungyo",
+        "strathmore",
+        "studio"
       ],
       "date": "2025-06-11",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A still life study featuring a bright turquoise plate with a halved and a whole lemon alongside Mungyo Gallery soft pastels and a pastel drawing on textured Strathmore gray paper."
     },
     {
-      "name": "Img 024252290 2",
+      "name": "Gray Scale Lemon Study",
       "path": "/assets/media/hub/img_20250611_024252290_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "024252290",
-        "2"
+        "soft-pastel",
+        "strathmore",
+        "still-life",
+        "lemon",
+        "dry-media"
       ],
       "date": "2025-06-11",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel study of a whole and sliced lemon rendered on Strathmore Gray Scale paper using Mungyo Gallery pastels."
     },
     {
-      "name": "Img 023459119 Hdr",
+      "name": "Mungyo Pastel Still Life",
       "path": "/assets/media/hub/img_20250612_023459119_hdr.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "023459119",
-        "hdr"
+        "soft-pastel",
+        "mungyo",
+        "still-life",
+        "skull",
+        "studio-desk",
+        "mixed-media"
       ],
       "date": "2025-06-12",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A colorful soft pastel drawing featuring stylized skulls and a vase, laid out alongside a tray of Mungyo soft pastels and a smudged paper towel on a wooden studio board."
     },
     {
-      "name": "Img 174406812",
+      "name": "Chroma Serpent Pastels",
       "path": "/assets/media/hub/img_20250612_174406812.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "174406812"
+        "soft-pastel",
+        "mungyo",
+        "strathmore-gray",
+        "mixed-media",
+        "serpent",
+        "dry-media"
       ],
       "date": "2025-06-12",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant multi-colored pastel drawing on Strathmore Gray Scale paper, secured with black masking tape on a wooden studio surface."
     },
     {
-      "name": "Img 005306062",
+      "name": "Red Sphere Soft Pastel Study",
       "path": "/assets/media/hub/img_20250614_005306062.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "005306062"
+        "soft-pastel",
+        "dry-media",
+        "mungyo",
+        "study",
+        "red-sphere",
+        "mixed-media"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant red soft pastel study executed on Strathmore paper, featuring rich pigment blending and expressive green background strokes."
     },
     {
-      "name": "Img 020345889",
+      "name": "Green Ridge Soft Pastel",
       "path": "/assets/media/hub/img_20250614_020345889.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "020345889"
+        "soft-pastel",
+        "landscape",
+        "mungyo-gallery",
+        "mountain",
+        "studio-desk"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel landscape depicting green mountains under a dark sky with orange highlights, taped to a studio desk alongside Mungyo Gallery pastels and a blue-handled brush."
     },
     {
-      "name": "Img 062751829",
+      "name": "Citrus Slice Study",
       "path": "/assets/media/hub/img_20250614_062751829.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "062751829"
+        "pastel",
+        "lime",
+        "fruit",
+        "drawing",
+        "clipboard",
+        "studio"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A soft pastel drawing of a lime slice pinned to a wooden clipboard, accompanied by an open plastic case of Mungyo Gallery and Master's Touch soft pastels."
     },
     {
-      "name": "Img 082922917",
+      "name": "Pink Pastel Skull",
       "path": "/assets/media/hub/img_20250614_082922917.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "082922917"
+        "soft-pastel",
+        "mungyo-gallery",
+        "skull",
+        "mixed-media",
+        "dry-media"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A skull study rendered with Mungyo Gallery soft pastels on Strathmore paper, accompanied by a clear plastic tray containing pastel sticks."
     },
     {
-      "name": "Img 082938226",
+      "name": "Pink Skull Study",
       "path": "/assets/media/hub/img_20250614_082938226.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "082938226"
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "paper",
+        "drawing",
+        "studio-art"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel study of a skull rendered on paper with dark outlines, deep magenta eye sockets, and a vibrant pink background field signed by the artist."
     },
     {
-      "name": "Img 101001917",
+      "name": "Framed Marker & Ink Visage",
       "path": "/assets/media/hub/img_20250614_101001917.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "101001917"
+        "mixed-media",
+        "marker-art",
+        "framed-art",
+        "portrait",
+        "studio-art"
       ],
       "date": "2025-06-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A framed mixed-media piece featuring bold marker lines, pink and yellow ink washes, and scattered organic shapes rendered with Posca and vibrant wet media."
     },
     {
-      "name": "Img 031406707",
+      "name": "Charcoal and Magenta Forest Landscape",
       "path": "/assets/media/hub/img_20250615_031406707.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "031406707"
+        "charcoal",
+        "landscape",
+        "pastel",
+        "drawing",
+        "mixed-media"
       ],
       "date": "2025-06-15",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured monochrome landscape drawing on paper featuring deep black wood charcoal strokes and accents of Medium Artist Magenta acrylic paint, signed by Marshall Hiatt."
     },
     {
-      "name": "Img 123801427",
+      "name": "Charcoal Knight Study",
       "path": "/assets/media/hub/img_20250616_123801427.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "123801427"
+        "charcoal",
+        "drawing",
+        "armor",
+        "sketch",
+        "studio"
       ],
       "date": "2025-06-16",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A charcoal drawing of an armored figure rendered on white paper framed with black tape on a cardboard backing, accompanied by soft pastels in a plastic tray."
     },
     {
-      "name": "Img 030639143",
+      "name": "Peach Explosion",
       "path": "/assets/media/hub/img_20250617_030639143.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "030639143"
+        "soft-pastel",
+        "strathmore-gray",
+        "dry-media",
+        "textured",
+        "marshall-hiatt"
       ],
       "date": "2025-06-17",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel drawing on gray Strathmore paper, featuring vibrant yellow, orange, and deep red pigments radiating from a dark center."
     },
     {
-      "name": "Img 125234906",
+      "name": "Orange Pitcher Pastel",
       "path": "/assets/media/hub/img_20250618_125234906.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "125234906"
+        "pastel",
+        "drawing",
+        "still-life",
+        "dry-media",
+        "sketch"
       ],
       "date": "2025-06-18",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A simple orange wax pastel sketch of a handled pitcher on textured white paper, taped down with black masking tape on a wooden board."
     },
     {
-      "name": "Img 224009395",
+      "name": "Black Paper Pastel Study",
       "path": "/assets/media/hub/img_20250619_224009395.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "224009395"
+        "soft-pastel",
+        "mixed-media",
+        "black-paper",
+        "studio-art"
       ],
       "date": "2025-06-19",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant soft pastel drawing rendered on black textured paper, featuring bold strokes of red, green, blue, and brown with striking eye details."
     },
     {
-      "name": "Img 222816055",
+      "name": "Clipped Pastel Study",
       "path": "/assets/media/hub/img_20250620_222816055.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "222816055"
+        "soft-pastel",
+        "mungyo-gallery",
+        "clipboard",
+        "studio-still-life",
+        "dry-media"
       ],
       "date": "2025-06-20",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant soft pastel study clamped to a wooden board, accompanied by an open plastic tray of Mungyo Gallery pastels."
     },
     {
-      "name": "Img 014613966 Hdr",
+      "name": "Fiery Ember Sweep",
       "path": "/assets/media/hub/img_20250622_014613966_hdr.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "014613966",
-        "hdr"
+        "pastel",
+        "dry-media",
+        "mungyo",
+        "abstract",
+        "mixed-media"
       ],
       "date": "2025-06-22",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant study created with Mungyo soft pastels and wax pastels on a paper substrate, framed by dark painted borders on a wooden surface."
     },
     {
-      "name": "Img 000811932",
+      "name": "Swirled Strata Paint Study",
       "path": "/assets/media/hub/img_20250628_000811932.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "000811932"
+        "acrylic",
+        "brushwork",
+        "abstract",
+        "strata",
+        "studio-study"
       ],
       "date": "2025-06-28",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "An abstract studio study featuring thick, curving strokes of blue, ochre, and magenta acrylic paint layered across a textured sheet."
     },
     {
-      "name": "Img 152920526 1",
+      "name": "Bite",
       "path": "/assets/media/hub/img_20250914_152920526_1.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "152920526",
-        "1"
+        "pastel",
+        "dry-media",
+        "creature",
+        "illustration",
+        "red",
+        "paper"
       ],
       "date": "2025-09-14",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A textured soft pastel and colored pencil drawing on paper showing an aggressive creature head with an open, fanged maw against a vibrant red background, signed by Marshall Hiatt."
     },
     {
-      "name": "Img 133233401 Hdr 2",
+      "name": "Textured Plant Form Study",
       "path": "/assets/media/hub/img_20261029_133233401_hdr_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "133233401",
-        "hdr",
-        "2"
+        "painting",
+        "mixed-media",
+        "botanical",
+        "texture",
+        "studio-art"
       ],
       "date": "2026-10-29",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A small hand-painted study featuring thick impasto brushwork and earthy pigments on a textured substrate, signed with initials in the corner."
     },
     {
-      "name": "Img 133251807 Hdr 2",
+      "name": "Cabin Explosion",
       "path": "/assets/media/hub/img_20261029_133251807_hdr_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "133251807",
-        "hdr",
-        "2"
+        "mixed-media",
+        "painting",
+        "cabin",
+        "explosion",
+        "dry-media",
+        "landscape"
       ],
       "date": "2026-10-29",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A mixed media painting on Strathmore paper depicting a small cabin with an explosive plume of green, pink, and yellow pigment rising overhead, created using soft pastels and marker inks."
     },
     {
-      "name": "Img 182115517",
+      "name": "Crimson Peak Sketch",
       "path": "/assets/media/hub/img_20261029_182115517.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "182115517"
+        "sketchbook",
+        "acrylic",
+        "mountain",
+        "red-sky",
+        "paper-pad"
       ],
       "date": "2026-10-29",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A small tear-away sketchbook page featuring a rendered mountain range under a flat red sky, painted with heavy body acrylics on a stained studio surface."
     },
     {
-      "name": "Img 142329872 2",
+      "name": "Pink and Crimson Spikes",
       "path": "/assets/media/hub/img_20261030_142329872_2.webp",
       "nsfw": false,
       "tags": [
-        "hub",
-        "img",
-        "142329872",
-        "2"
+        "watercolor",
+        "mixed-media",
+        "paper",
+        "hand-painted",
+        "studio-work"
       ],
       "date": "2026-10-30",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A hand-painted abstract piece on textured paper featuring radiating crimson spikes against a pale pink wash, signed with 'MH' in the lower left corner."
     },
     {
-      "name": "Selfie 4 B Transparent",
+      "name": "Transparent Selfie Self-Portrait",
       "path": "/assets/media/hub/selfie_4_b_transparent.webp",
       "nsfw": false,
       "tags": [
-        "hub",
         "selfie",
-        "4",
-        "b",
-        "transparent"
+        "portrait",
+        "mixed-media",
+        "marker",
+        "transparent",
+        "digital-capture"
       ],
       "date": "2026-12-26",
-      "auto_sorted": true
+      "auto_sorted": true,
+      "note": "A vibrant digital portrait featuring layered paint marker linework, vivid chromatic red-and-yellow spectacles, and stylized hair strands against a transparent background."
     }
   ]
 }

@@ -1,0 +1,5004 @@
+{
+  "/assets/games/apathy_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/games/apathy_1.webp",
+      "folder": "games",
+      "filename": "apathy_1.webp",
+      "modified": "2026-12-25",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "The Apathy Sector 01 Flat",
+      "bucket": "the-apathy",
+      "kind": "game",
+      "tags": [
+        "the-apathy",
+        "first-person",
+        "inventory",
+        "retro-fps",
+        "godot",
+        "vaster-corp"
+      ],
+      "lore_year": 2003,
+      "lore_era": "Epoch III",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A first-person view inside The Apathy featuring a retro-textured room with a bookshelf, a framed portrait on the wall, a strange red creature on the floor, and UI controls displayed across the interface."
+    }
+  },
+  "/assets/games/apathy_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/games/apathy_2.webp",
+      "folder": "games",
+      "filename": "apathy_2.webp",
+      "modified": "2026-12-25",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "High Above the Chasm",
+      "bucket": "the-apathy",
+      "kind": "game",
+      "tags": [
+        "the-apathy",
+        "gameplay",
+        "hud",
+        "inventory",
+        "chasm",
+        "retro"
+      ],
+      "lore_year": 2004,
+      "lore_era": "Epoch III",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A first-person view looking down across low-poly green tree-tops over a hazy chasm, showing active inventory slots, health readout, and tutorial prompt text regarding mid-air backflips."
+    }
+  },
+  "/assets/games/apathy_3.webp": {
+    "source_meta": {
+      "rel_path": "/assets/games/apathy_3.webp",
+      "folder": "games",
+      "filename": "apathy_3.webp",
+      "modified": "2026-12-25",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Silt Odyssey Menthol",
+      "bucket": "the-apathy",
+      "kind": "game",
+      "tags": [
+        "fps",
+        "retro-3d",
+        "inventory",
+        "silt-odyssey",
+        "hand-model"
+      ],
+      "lore_year": 2004,
+      "lore_era": "Epoch III",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A first-person perspective in a low-poly desert environment holding an Atlantis Menthol Cigarettes pack, with a player stats portrait in the upper left corner and hotbar items below."
+    }
+  },
+  "/assets/games/apathy_4.webp": {
+    "source_meta": {
+      "rel_path": "/assets/games/apathy_4.webp",
+      "folder": "games",
+      "filename": "apathy_4.webp",
+      "modified": "2026-12-25",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Sector 01 Monolith",
+      "bucket": "the-apathy",
+      "kind": "game",
+      "tags": [
+        "the-apathy",
+        "vaster-corp",
+        "high-rise",
+        "hud",
+        "inventory",
+        "frozen-hate"
+      ],
+      "lore_year": 2004,
+      "lore_era": "Epoch III",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A towering brutalist high-rise looms under a freezing blue sky with the player inventory displaying a Health Kit, debug syringe, and revolver visible in the bottom HUD."
+    }
+  },
+  "/assets/media/blog/img_20261030_113054701.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/img_20261030_113054701.webp",
+      "folder": "blog",
+      "filename": "img_20261030_113054701.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Magenta Margarita Bottle",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "studio-media",
+        "wet-media",
+        "magenta-ink",
+        "repurposed-bottle"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A repurposed spicy margarita bottle holding experimental Medium Artist Magenta ink and sediment resting on a studio windowsill."
+    }
+  },
+  "/assets/media/blog/img_20261030_114849753_hdr.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/img_20261030_114849753_hdr.webp",
+      "folder": "blog",
+      "filename": "img_20261030_114849753_hdr.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Spicy Margarita Ink Batch",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "studio-ink",
+        "wet-media",
+        "pigment",
+        "repurposed-bottle",
+        "west-valley"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A repurposed Spicy Margarita bottle filled with experimental red ink, held up to a sunlit window next to a hand in the West Valley City studio."
+    }
+  },
+  "/assets/media/blog/img_20261101_000026479.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/img_20261101_000026479.webp",
+      "folder": "blog",
+      "filename": "img_20261101_000026479.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pigment Swatch Test Sheet",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "swatch",
+        "wet-media",
+        "studio-notes",
+        "inks",
+        "color-test"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "Hand-labeled wet media swatches and ink stroke tests on paper, showing experimental formulations like Utah Sienna and custom marker pigments."
+    }
+  },
+  "/assets/media/blog/img_20261101_013858107.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/img_20261101_013858107.webp",
+      "folder": "blog",
+      "filename": "img_20261101_013858107.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Palette Paper Ring",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "studio-materials",
+        "wet-media",
+        "pigment",
+        "palette",
+        "acrylic"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A paper plate holds a ring of small paint cups filled with various wet media pigments surrounding a central mixing tray."
+    }
+  },
+  "/assets/media/blog/man_in_yellow_print1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/man_in_yellow_print1.webp",
+      "folder": "blog",
+      "filename": "man_in_yellow_print1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Man in Yellow Pastel Study",
+      "bucket": "blog",
+      "kind": "art",
+      "tags": [
+        "pastel-study",
+        "portraits",
+        "soft-pastel",
+        "mixed-media",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel portrait featuring warm ochres, deep magenta backgrounds, and heavy dark strokes executed on Strathmore paper."
+    }
+  },
+  "/assets/media/blog/tex_1794928934647_128px_height_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/tex_1794928934647_128px_height_custom.webp",
+      "folder": "blog",
+      "filename": "tex_1794928934647_128px_height_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Studio Log Capture",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "studio",
+        "workshop",
+        "monitor",
+        "process"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A monochrome capture from the West Valley City studio workspace showing Marshall Hiatt pointing toward a board."
+    }
+  },
+  "/assets/media/blog/tex_1795240138872_128px_normal.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/tex_1795240138872_128px_normal.webp",
+      "folder": "blog",
+      "filename": "tex_1795240138872_128px_normal.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Normal Map Texture Bake",
+      "bucket": "blog",
+      "kind": "art",
+      "tags": [
+        "normal-map",
+        "texture",
+        "blender",
+        "shader",
+        "3d-asset"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A low-resolution 128px normal map texture render featuring tangent-space color encoding, baked via Blender 5.0."
+    }
+  },
+  "/assets/media/blog/trimsheet_render_showcase_2a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/trimsheet_render_showcase_2a.webp",
+      "folder": "blog",
+      "filename": "trimsheet_render_showcase_2a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Trimsheet Render Showcase",
+      "bucket": "blog",
+      "kind": "art",
+      "tags": [
+        "trimsheet",
+        "3d-render",
+        "blender",
+        "texture",
+        "sci-fi"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A 3D render showcasing modular metallic trims and textured industrial panels built in Blender 5.0."
+    }
+  },
+  "/assets/media/blog/webcam_pic_2026_12_05_10_34_10.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/blog/webcam_pic_2026_12_05_10_34_10.webp",
+      "folder": "blog",
+      "filename": "webcam_pic_2026_12_05_10_34_10.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Webcam Studio Log",
+      "bucket": "blog",
+      "kind": "blog",
+      "tags": [
+        "studio",
+        "webcam",
+        "marshall-hiatt",
+        "grander-jackle",
+        "workspace"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A webcam capture of Marshall Hiatt in the West Valley City studio workspace, wearing reflective shades and a beanie against a backdrop of paintings and colorful curtains."
+    }
+  },
+  "/assets/media/hub/chromacaptura_lite_2026_10_20_22_42_02_a4_a3_a2_2896x4096_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/chromacaptura_lite_2026_10_20_22_42_02_a4_a3_a2_2896x4096_2.webp",
+      "folder": "hub",
+      "filename": "chromacaptura_lite_2026_10_20_22_42_02_a4_a3_a2_2896x4096_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Green Visage Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "portrait",
+        "acrylic",
+        "studio-art",
+        "painting"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An expressive green and earth-toned facial study painted on a textured substrate, surrounded by paint splatters and a brush on a white studio surface."
+    }
+  },
+  "/assets/media/hub/chromacaptura_lite_2026_10_21_15_28_08_a4_a3_a2_2896x4096.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/chromacaptura_lite_2026_10_21_15_28_08_a4_a3_a2_2896x4096.webp",
+      "folder": "hub",
+      "filename": "chromacaptura_lite_2026_10_21_15_28_08_a4_a3_a2_2896x4096.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Yellow and Ochre Portrait",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "portrait",
+        "soft-pastel",
+        "mixed-media",
+        "studio",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured portrait rendered with yellow and ochre pigments on paper, framed by painter's tape on a studio table alongside acrylic tubes and brushes."
+    }
+  },
+  "/assets/media/hub/img_20250226_151441894.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250226_151441894.webp",
+      "folder": "hub",
+      "filename": "img_20250226_151441894.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Grid Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "paper-study",
+        "texture",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured dry media study created with Mungyo Gallery soft pastels on a square paper substrate, displaying vertical hatch marks in green, pink, blue, and orange."
+    }
+  },
+  "/assets/media/hub/img_20250226_233947364.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250226_233947364.webp",
+      "folder": "hub",
+      "filename": "img_20250226_233947364.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Sky Segmented Figure",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "paper",
+        "abstract",
+        "figure",
+        "yellow",
+        "black"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A stark marker drawing on paper pinned to a wooden board, featuring a segmented black figure against a vibrant yellow background."
+    }
+  },
+  "/assets/media/hub/img_20250227_004413002.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250227_004413002.webp",
+      "folder": "hub",
+      "filename": "img_20250227_004413002.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Amoebic Flow",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "posca",
+        "amoeba",
+        "yellow",
+        "abstract",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A collection of amoeba-like yellow organic shapes hand-drawn with marker on dark paper, resting on a wooden studio board."
+    }
+  },
+  "/assets/media/hub/img_20250311_035107595.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250311_035107595.webp",
+      "folder": "hub",
+      "filename": "img_20250311_035107595.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Scribbled Visage",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "crayon",
+        "portrait",
+        "scribble",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A dense network of colored marker and crayon strokes builds a stylized face featuring prominent round glasses and a dark mustache on paper."
+    }
+  },
+  "/assets/media/hub/img_20250315_212029371.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250315_212029371.webp",
+      "folder": "hub",
+      "filename": "img_20250315_212029371.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Leaping Figure",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "sketchbook",
+        "figure",
+        "drawing",
+        "illustration"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A dynamic figure study created with markers on spiral sketchbook paper, outlined in red and filled with warm skin tones and a magenta cloth."
+    }
+  },
+  "/assets/media/hub/img_20250417_155559010.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250417_155559010.webp",
+      "folder": "hub",
+      "filename": "img_20250417_155559010.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Gradient Skull",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "skull",
+        "marker",
+        "pastel",
+        "framing",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A framed mixed-media illustration featuring a pink and orange gradient skull outlined with bold black marker strokes and yellow highlights."
+    }
+  },
+  "/assets/media/hub/img_20250417_161503870.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250417_161503870.webp",
+      "folder": "hub",
+      "filename": "img_20250417_161503870.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Framed Abstract Strata",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "abstract",
+        "pastels",
+        "painting",
+        "framed",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An abstract mixed-media piece rendered with vibrant soft pastels and paint markers on Strathmore paper, captured inside a decorative metal frame."
+    }
+  },
+  "/assets/media/hub/img_20250424_205011638.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250424_205011638.webp",
+      "folder": "hub",
+      "filename": "img_20250424_205011638.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Colored Pencil Character Sketch",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "sketch",
+        "colored-pencil",
+        "character",
+        "drawing",
+        "illustration"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A hand-drawn character illustration rendered with colored pencils and markers on white paper stock."
+    }
+  },
+  "/assets/media/hub/img_20250427_173908256.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250427_173908256.webp",
+      "folder": "hub",
+      "filename": "img_20250427_173908256.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Flesh Figure Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "figure-drawing",
+        "mixed-media",
+        "sketch",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "Hand-drawn figure study on Strathmore paper rendered with vibrant pink acrylic paint markers, black details, and surrounding orange and blue linework."
+    }
+  },
+  "/assets/media/hub/img_20250429_111040912.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250429_111040912.webp",
+      "folder": "hub",
+      "filename": "img_20250429_111040912.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Orange Peaks and Brush Markers",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "marker",
+        "paper",
+        "abstract",
+        "drawing",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A paper strip taped to a door panel using yellow painter's tape, featuring vibrant orange, blue, and purple marker strokes with a small creature motif."
+    }
+  },
+  "/assets/media/hub/img_20250505_104600886.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250505_104600886.webp",
+      "folder": "hub",
+      "filename": "img_20250505_104600886.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green Passages Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "dry-media",
+        "mixed-media",
+        "texture",
+        "abstract",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study on paper, secured with yellow masking tape against a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250506_000045955.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250506_000045955.webp",
+      "folder": "hub",
+      "filename": "img_20250506_000045955.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Crested Skull Plate",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "skull",
+        "pastel",
+        "marker",
+        "horns",
+        "red-yellow",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A bold horned skull outline rendered in black marker over a vibrant blended field of yellow, orange, and red soft pastels on Strathmore paper, clamped to a brown clipboard with an Enday binder clip."
+    }
+  },
+  "/assets/media/hub/img_20250506_015444690.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250506_015444690.webp",
+      "folder": "hub",
+      "filename": "img_20250506_015444690.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Horned Figure",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "strathmore",
+        "sketch",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel and colored pencil sketch taped down with yellow masking tape on a Strathmore substrate, featuring rough brown, pink, and yellow pigment application."
+    }
+  },
+  "/assets/media/hub/img_20250508_053416126.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250508_053416126.webp",
+      "folder": "hub",
+      "filename": "img_20250508_053416126.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Inked Horned Beast Layout",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "ink-drawing",
+        "marker",
+        "sketchbook",
+        "mixed-media",
+        "line-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A bold black ink illustration of a horned creature on paper, accented with vibrant pink, blue, and yellow marker splatters and a handwritten signature tag."
+    }
+  },
+  "/assets/media/hub/img_20250508_063220185.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250508_063220185.webp",
+      "folder": "hub",
+      "filename": "img_20250508_063220185.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Branch Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "drawing",
+        "mungyo",
+        "studio",
+        "paper",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel study taped to a board with yellow masking tape, featuring Mungyo soft pastels and self-baked Utah wood charcoal lines on textured paper."
+    }
+  },
+  "/assets/media/hub/img_20250508_085433622.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250508_085433622.webp",
+      "folder": "hub",
+      "filename": "img_20250508_085433622.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Ohuhu Prowler",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "ohuhu",
+        "markers",
+        "sketch",
+        "feline",
+        "clipboard",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant marker sketch of a leaping orange beast pinned to a clipboard, rendered with Ohuhu art markers displayed in their cardboard box below."
+    }
+  },
+  "/assets/media/hub/img_20250509_073159885.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250509_073159885.webp",
+      "folder": "hub",
+      "filename": "img_20250509_073159885.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Black and Yellow Hatching Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "pastel",
+        "marker",
+        "abstract",
+        "texture",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured mixed-media study featuring heavy black marker hatching layered over vibrant yellow soft pastels on Strathmore paper, taped down with yellow and blue masking tape."
+    }
+  },
+  "/assets/media/hub/img_20250509_210005819.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250509_210005819.webp",
+      "folder": "hub",
+      "filename": "img_20250509_210005819.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Ridge and Charcoal",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "wood-charcoal",
+        "strathmore",
+        "mixed-media",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A dry pastel and charcoal sketch on Strathmore paper, featuring layered pink pigments and sharp dark contour lines rendered by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250510_085615145.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_085615145.webp",
+      "folder": "hub",
+      "filename": "img_20250510_085615145.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Skull Triptych Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "studio-art",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful skull rendering executed with Mungyo Gallery and Master's Touch soft pastels on a paper sheet secured to a wooden drafting board with green painter's tape."
+    }
+  },
+  "/assets/media/hub/img_20250510_085623187.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_085623187.webp",
+      "folder": "hub",
+      "filename": "img_20250510_085623187.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Textured Pastel Scramble",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "dry-media",
+        "surface-texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A dense application of Mungyo Gallery and vintage wax pastels worked across a rough textured paper substrate, revealing vibrant pinks, oranges, and deep greens."
+    }
+  },
+  "/assets/media/hub/img_20250510_104209276.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_104209276.webp",
+      "folder": "hub",
+      "filename": "img_20250510_104209276.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blue Taped Wax Abstract",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "wax-pastel",
+        "abstract",
+        "mixed-media",
+        "hand-drawn",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured pastel and wax drawing taped down with blue painter's tape on a wooden studio surface, showcasing layered pink, yellow, blue, and green marks."
+    }
+  },
+  "/assets/media/hub/img_20250510_110005703.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_110005703.webp",
+      "folder": "hub",
+      "filename": "img_20250510_110005703.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Crayon Eye Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "pastel",
+        "eyes",
+        "portrait",
+        "raw-paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured dry media study featuring green eyes rendered with soft pastels and colored pencils on a small card pinned to a wooden board."
+    }
+  },
+  "/assets/media/hub/img_20250510_114540942.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_114540942.webp",
+      "folder": "hub",
+      "filename": "img_20250510_114540942.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Clipped Pastel Abstraction",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "clipboard",
+        "abstract",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A colorful soft pastel drawing taped down with blue painters tape, secured on a worn wooden clipboard."
+    }
+  },
+  "/assets/media/hub/img_20250510_125702447.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_125702447.webp",
+      "folder": "hub",
+      "filename": "img_20250510_125702447.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Crayon and Pastel Heart Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "crayon",
+        "heart",
+        "mixed-media",
+        "paper",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel and wax crayon drawing of a heart shape on paper, secured to a wooden board by a metal clipboard clip."
+    }
+  },
+  "/assets/media/hub/img_20250510_160626983.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250510_160626983.webp",
+      "folder": "hub",
+      "filename": "img_20250510_160626983.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Skull Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "drawing",
+        "paper",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel drawing of a skull on a small rectangular paper substrate, secured to a wooden workspace with blue painter's tape and initialed in the corner."
+    }
+  },
+  "/assets/media/hub/img_20250511_020149463.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250511_020149463.webp",
+      "folder": "hub",
+      "filename": "img_20250511_020149463.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Charcoal Snarl",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "charcoal",
+        "drawing",
+        "snarl",
+        "creature",
+        "paper",
+        "sketch"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A raw charcoal sketch taped to a cardboard backing, depicting a sharp-toothed animal head snarling with heavy, textured strokes."
+    }
+  },
+  "/assets/media/hub/img_20250511_025557369.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250511_025557369.webp",
+      "folder": "hub",
+      "filename": "img_20250511_025557369.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Circles and Scrawls",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "drawing",
+        "mixed-media",
+        "sketch",
+        "abstract"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A small paper sketch featuring interlocking circles and marks rendered with soft pastels, taped down on a wooden surface."
+    }
+  },
+  "/assets/media/hub/img_20250512_105017063.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250512_105017063.webp",
+      "folder": "hub",
+      "filename": "img_20250512_105017063.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Textured Pastel Profile",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "portrait",
+        "textured",
+        "strathmore"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A profile portrait rendered with Mungyo soft pastels and bold black marker outlines on textured Strathmore paper."
+    }
+  },
+  "/assets/media/hub/img_20250512_200802622.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250512_200802622.webp",
+      "folder": "hub",
+      "filename": "img_20250512_200802622.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Hare Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "mixed-media",
+        "animal-study",
+        "paper-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study of a hare on textured paper, held down by blue painter's tape on a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250513_002224353.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250513_002224353.webp",
+      "folder": "hub",
+      "filename": "img_20250513_002224353.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Textured Pastel Abstraction",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "mixed-media",
+        "paper",
+        "abstract",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "An expressive soft pastel drawing on textured paper, held down by blue painter's tape on a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250513_005114191.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250513_005114191.webp",
+      "folder": "hub",
+      "filename": "img_20250513_005114191.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blue Tape Masked Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "blue-tape",
+        "paper-cut",
+        "studio-scrap",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "An irregularly cut paper scrap secured to a textured wooden backing board with blue painter's tape, layered with yellow and green soft pastel strokes."
+    }
+  },
+  "/assets/media/hub/img_20250513_120248917.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250513_120248917.webp",
+      "folder": "hub",
+      "filename": "img_20250513_120248917.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Lemon and Leaves",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "still-life",
+        "mixed-media",
+        "paper-pad",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant soft pastel and wax crayon drawing of a yellow lemon with green leaves against a blue background, rendered on a small paper pad sheet."
+    }
+  },
+  "/assets/media/hub/img_20250514_172226197.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250514_172226197.webp",
+      "folder": "hub",
+      "filename": "img_20250514_172226197.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blue Tape Field Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "mixed-media",
+        "paper",
+        "studio",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured pastel and marker study on paper, secured to a wooden work surface with blue painter's tape."
+    }
+  },
+  "/assets/media/hub/img_20250515_221911850.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250515_221911850.webp",
+      "folder": "hub",
+      "filename": "img_20250515_221911850.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink and Gold Pastelface",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "paper",
+        "hand-drawn",
+        "abstract"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured pastel drawing on a paper square, bordered by green tape on a wooden studio board, utilizing Mungyo soft pastels and wax sticks."
+    }
+  },
+  "/assets/media/hub/img_20250515_231317616.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250515_231317616.webp",
+      "folder": "hub",
+      "filename": "img_20250515_231317616.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Textured Apple Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "dry-media",
+        "apple",
+        "sketch",
+        "paper",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel and marker drawing on a small piece of white paper taped down with green masking tape to a wooden work surface."
+    }
+  },
+  "/assets/media/hub/img_20250515_232621629.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250515_232621629.webp",
+      "folder": "hub",
+      "filename": "img_20250515_232621629.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Head Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "pastel-drawing",
+        "portrait-study",
+        "studio-scrap"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel study rendered on a small white card, featuring a pink figurative form set against a blue background, held down by green tape on a textured studio backdrop."
+    }
+  },
+  "/assets/media/hub/img_20250516_001531896.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250516_001531896.webp",
+      "folder": "hub",
+      "filename": "img_20250516_001531896.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blue and Orange Pastels on Strathmore",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "strathmore",
+        "mixed-media",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel drawing on Strathmore paper, held down by green painter's tape on a wooden studio surface, utilizing vibrant blue, orange, and pink pastel strokes."
+    }
+  },
+  "/assets/media/hub/img_20250516_103248176.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250516_103248176.webp",
+      "folder": "hub",
+      "filename": "img_20250516_103248176.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Crayon Skull Profile",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "drawing",
+        "mixed-media",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant soft pastel drawing on paper depicting a stylized skull profile rendered with Mungyo Gallery pastels and signed in the lower right corner."
+    }
+  },
+  "/assets/media/hub/img_20250517_110053405.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250517_110053405.webp",
+      "folder": "hub",
+      "filename": "img_20250517_110053405.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Red Dome Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "soft-pastel",
+        "mixed-media",
+        "study",
+        "paper"
+      ],
+      "lore_year": 2025,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel study featuring a prominent red and orange dome form against a yellow and green background, taped with green painter's tape on a textured board substrate."
+    }
+  },
+  "/assets/media/hub/img_20250517_223808021.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250517_223808021.webp",
+      "folder": "hub",
+      "filename": "img_20250517_223808021.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Cluster Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "studio-desk",
+        "paper-study"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A colorful soft pastel study taped to a weathered studio wooden board using green masking tape."
+    }
+  },
+  "/assets/media/hub/img_20250518_014659932.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250518_014659932.webp",
+      "folder": "hub",
+      "filename": "img_20250518_014659932.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green Skull Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "skull",
+        "mixed-media",
+        "dry-media",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A small drawing of a skull rendered in soft pastels on a paper substrate, secured to a wooden studio surface with green painter's tape."
+    }
+  },
+  "/assets/media/hub/img_20250518_113103925.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250518_113103925.webp",
+      "folder": "hub",
+      "filename": "img_20250518_113103925.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green Leaf Pod Pastel",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "botanical",
+        "mungyo-gallery",
+        "strathmore",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant botanical study rendered with Mungyo Gallery soft pastels on Strathmore paper, featuring a large green leaf pod with red berries against a textured blue and yellow background."
+    }
+  },
+  "/assets/media/hub/img_20250518_182132868.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250518_182132868.webp",
+      "folder": "hub",
+      "filename": "img_20250518_182132868.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Still Life with Citrus and Pomegranate",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "still-life",
+        "mixed-media",
+        "strathmore",
+        "mungyo-gallery"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study on Strathmore paper secured with green painter's tape, depicting yellow lemons and a vibrant red pomegranate rendered with Mungyo Gallery pastels."
+    }
+  },
+  "/assets/media/hub/img_20250519_002115152.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250519_002115152.webp",
+      "folder": "hub",
+      "filename": "img_20250519_002115152.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "King of the Mud",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "paper",
+        "textured",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel drawing on white paper taped to a wooden board, rendered with Mungyo Gallery pastels featuring heavy strokes of green, brown, and dark blue-black with a prominent magenta dot."
+    }
+  },
+  "/assets/media/hub/img_20250519_022555357.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250519_022555357.webp",
+      "folder": "hub",
+      "filename": "img_20250519_022555357.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Silver Surface Skull",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "pastel",
+        "skull",
+        "silver",
+        "experimental"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured skull rendered with Mungyo Gallery soft pastels and colored pencils across a reflective silver substrate on a wooden studio board."
+    }
+  },
+  "/assets/media/hub/img_20250519_205657989.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250519_205657989.webp",
+      "folder": "hub",
+      "filename": "img_20250519_205657989.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Skull Studies",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "skull",
+        "mixed-media",
+        "studio",
+        "drawing",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "Soft pastel and colored pencil application on Strathmore paper, featuring a textured skull motif alongside a miniature study on a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250520_021652743.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250520_021652743.webp",
+      "folder": "hub",
+      "filename": "img_20250520_021652743.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Veinlight Shimmer",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "strathmore",
+        "dry-media",
+        "abstract",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "Soft pastel artwork on Strathmore paper featuring layered strokes of orange, yellow, pink, and dark blue, signed and titled in red marker along the right margin."
+    }
+  },
+  "/assets/media/hub/img_20250520_025049550.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250520_025049550.webp",
+      "folder": "hub",
+      "filename": "img_20250520_025049550.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green Pastrami Eye",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "eye",
+        "green-pigment",
+        "paper-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A soft pastel drawing of a stylized eye on white paper, secured to a wooden studio board with green tape and signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250520_163224855.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250520_163224855.webp",
+      "folder": "hub",
+      "filename": "img_20250520_163224855.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Red Faceted Core",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "soft-pastel",
+        "painting",
+        "studio-work",
+        "abstract"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured mixed-media study featuring a vibrant red faceted shape rendered with soft pastels on a paper substrate, secured to a wooden studio board with green masking tape."
+    }
+  },
+  "/assets/media/hub/img_20250521_002701833.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250521_002701833.webp",
+      "folder": "hub",
+      "filename": "img_20250521_002701833.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Stripes and Thorns",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "crayons",
+        "paper",
+        "drawing",
+        "abstract"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A horizontal pastel drawing featuring layered rows of orange, blue, and green thorny motifs rendered with Mungyo soft pastels on Strathmore paper."
+    }
+  },
+  "/assets/media/hub/img_20250521_010830685.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250521_010830685.webp",
+      "folder": "hub",
+      "filename": "img_20250521_010830685.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Chromatic Iris Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "eye",
+        "mixed-media",
+        "dry-media",
+        "color-study"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant circular eye study rendered on square paper with Mungyo soft pastels and heavy charcoal lines, taped to a workbench with green painter's tape."
+    }
+  },
+  "/assets/media/hub/img_20250522_014951090.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250522_014951090.webp",
+      "folder": "hub",
+      "filename": "img_20250522_014951090.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Visage",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "paper-art",
+        "portrait",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured portrait rendered with Mungyo Gallery soft pastels on a paper sheet secured by green painter's tape on a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250522_125653541.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250522_125653541.webp",
+      "folder": "hub",
+      "filename": "img_20250522_125653541.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Oval Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "dry-media",
+        "study",
+        "paper",
+        "texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured pastel drawing on paper taped down with green painter's tape, showing layered strokes of pink, yellow, green, and deep brown."
+    }
+  },
+  "/assets/media/hub/img_20250526_221718562.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250526_221718562.webp",
+      "folder": "hub",
+      "filename": "img_20250526_221718562.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Citrus Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "citrus",
+        "dry-media",
+        "paper",
+        "strathmore"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant dry pastel study executed on Strathmore paper using Mungyo Gallery soft pastels, capturing a glowing yellow and orange citrus form against contrasting magenta and blue fields."
+    }
+  },
+  "/assets/media/hub/img_20250527_104006741.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250527_104006741.webp",
+      "folder": "hub",
+      "filename": "img_20250527_104006741.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Skull Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "dry-media",
+        "paper",
+        "charcoal",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A skull study rendered with soft pastels and self-baked Utah wood charcoal on a paper substrate, clamped to a wooden clipboard."
+    }
+  },
+  "/assets/media/hub/img_20250527_233827136.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250527_233827136.webp",
+      "folder": "hub",
+      "filename": "img_20250527_233827136.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Vibrant Pastel Eye Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "eye",
+        "drawing",
+        "mixed-media",
+        "studio-art",
+        "color-study"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study centered on a vibrant pink and blue eye, rendered on heavy white paper signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250528_003217657.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_003217657.webp",
+      "folder": "hub",
+      "filename": "img_20250528_003217657.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blue Ridge Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "paper",
+        "studio-art"
+      ],
+      "lore_year": 2025,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An abstract pastel composition on white paper featuring bold blue, magenta, and yellow strokes rendered with Mungyo Gallery soft pastels."
+    }
+  },
+  "/assets/media/hub/img_20250528_035034819.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_035034819.webp",
+      "folder": "hub",
+      "filename": "img_20250528_035034819.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Watcher",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "watcher",
+        "drawing",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A soft pastel drawing on textured paper depicting a surreal blue eye figure and a structure under a streaked magenta sky, utilizing Mungyo soft pastels and self-baked wood charcoal."
+    }
+  },
+  "/assets/media/hub/img_20250528_150417707.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_150417707.webp",
+      "folder": "hub",
+      "filename": "img_20250528_150417707.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Study Sheet",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "sketchbook",
+        "still-life",
+        "drawing",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A sketchbook page featuring various soft pastel and colored pencil studies, captured alongside a blue and yellow brush on a textured studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250528_154512244.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_154512244.webp",
+      "folder": "hub",
+      "filename": "img_20250528_154512244.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Chroma Glare Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "eyes",
+        "mixed-media",
+        "strathmore",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A close-up dry pastel and colored pencil study featuring vibrant blue brows and green-brown irises rendered on Strathmore paper."
+    }
+  },
+  "/assets/media/hub/img_20250528_195004570.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_195004570.webp",
+      "folder": "hub",
+      "filename": "img_20250528_195004570.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Strathmore Pastel Portrait",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "portrait",
+        "mixed-media",
+        "strathmore",
+        "raw-pigment"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A raw soft pastel portrait executed on Strathmore paper, featuring heavy magenta and blue strokes rendered with vintage wax and Mungyo pastels."
+    }
+  },
+  "/assets/media/hub/img_20250528_225127904.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_225127904.webp",
+      "folder": "hub",
+      "filename": "img_20250528_225127904.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Glow Face Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "face-study",
+        "mixed-media",
+        "mungyo-gallery",
+        "paper-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A mixed media face study created on textured paper using Mungyo Gallery soft pastels and heavy black charcoal strokes, featuring vibrant yellow and red highlights against a neutral backing board."
+    }
+  },
+  "/assets/media/hub/img_20250528_233423733.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250528_233423733.webp",
+      "folder": "hub",
+      "filename": "img_20250528_233423733.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Rose and Pink Sun",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "botanical",
+        "mixed-media",
+        "drawing",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured pastel drawing on white paper depicting a vibrant yellow rose on a thorny green stem alongside a pink sun, created using soft pastels and colored pencils on a wooden board surface."
+    }
+  },
+  "/assets/media/hub/img_20250529_110750284.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250529_110750284.webp",
+      "folder": "hub",
+      "filename": "img_20250529_110750284.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Citrus Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "still-life",
+        "citrus",
+        "dry-media",
+        "strathmore"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel study of a yellow lemon rendered on Strathmore paper, featuring rich brown cast shadows and artist signature in the upper right."
+    }
+  },
+  "/assets/media/hub/img_20250530_140047294.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250530_140047294.webp",
+      "folder": "hub",
+      "filename": "img_20250530_140047294.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Blueberry Bubblegum",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "still-life",
+        "dry-media",
+        "strathmore",
+        "marshall-hiatt"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A diptych study rendered with Mungyo Gallery soft pastels on Strathmore paper, featuring a textured blue spherical form and a pink-and-purple mass signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250530_155636893.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250530_155636893.webp",
+      "folder": "hub",
+      "filename": "img_20250530_155636893.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Reclining Figure in Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "figure-drawing",
+        "strathmore",
+        "portrait",
+        "mixed-media",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A soft pastel study on Strathmore paper, rendered with Mungyo Gallery and Master's Touch pastels showing rich earth tones and charcoal linework."
+    }
+  },
+  "/assets/media/hub/img_20250531_005653355.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250531_005653355.webp",
+      "folder": "hub",
+      "filename": "img_20250531_005653355.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Fiery Skull Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "strathmore",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant skull study rendered on Strathmore paper using soft pastels and rich magenta pigment, signed and dated by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250531_051706963.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250531_051706963.webp",
+      "folder": "hub",
+      "filename": "img_20250531_051706963.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Three Panel Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastels",
+        "mungyo",
+        "sketch",
+        "portraits",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A triptych of soft pastel sketches on Strathmore paper, rendered with Mungyo pastels and General's clay colored pencils."
+    }
+  },
+  "/assets/media/hub/img_20250531_184557861.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250531_184557861.webp",
+      "folder": "hub",
+      "filename": "img_20250531_184557861.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Pit and Cyan Field",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "abstract",
+        "paper",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured pastel drawing on white paper featuring a vibrant pink and black central form surrounded by yellow, green, and blue strokes."
+    }
+  },
+  "/assets/media/hub/img_20250601_212103395.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250601_212103395.webp",
+      "folder": "hub",
+      "filename": "img_20250601_212103395.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Gradient Number Two",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "strathmore",
+        "gradient",
+        "hand-drawn",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant soft pastel gradient rendered on Strathmore Gray Scale paper, featuring layered blue, orange, and yellow pigments with a hand-drawn number two in pink and white."
+    }
+  },
+  "/assets/media/hub/img_20250601_234048732.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250601_234048732.webp",
+      "folder": "hub",
+      "filename": "img_20250601_234048732.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Yellow Face Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "portrait",
+        "mixed-media",
+        "paper",
+        "expressive"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel portrait on white paper featuring bold strokes of yellow, blue, and orange, signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250602_030127771.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250602_030127771.webp",
+      "folder": "hub",
+      "filename": "img_20250602_030127771.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Cranberry Cluster Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "botanical",
+        "strathmore",
+        "mungyo",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "Mungyo and Master's Touch soft pastels layered on Strathmore Gray Scale paper, depicting vivid magenta berries and textured green foliage."
+    }
+  },
+  "/assets/media/hub/img_20250602_112934131.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250602_112934131.webp",
+      "folder": "hub",
+      "filename": "img_20250602_112934131.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Toxic Horizons",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "mixed-media",
+        "landscape",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "Two stacked landscape studies rendered with Mungyo Gallery soft pastels on textured white paper, signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250602_184718795.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250602_184718795.webp",
+      "folder": "hub",
+      "filename": "img_20250602_184718795.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Controlled Burst Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "mungyo",
+        "mixed-media",
+        "strathmore",
+        "sketch"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured pastel drawing on Strathmore paper utilizing Mungyo soft pastels and colored pencils, taped down with red masking tape."
+    }
+  },
+  "/assets/media/hub/img_20250604_110933133_hdr.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250604_110933133_hdr.webp",
+      "folder": "hub",
+      "filename": "img_20250604_110933133_hdr.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Outside Color",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "portraits",
+        "mixed-media",
+        "paper",
+        "studio-art",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A dual-portrait drawing rendered with Mungyo Gallery soft pastels on Strathmore paper, showcasing contrasting purple-green and warm ochre tones titled 'Outside Color' by Marshall Hiatt 6/25."
+    }
+  },
+  "/assets/media/hub/img_20250605_031832092_hdr_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250605_031832092_hdr_2.webp",
+      "folder": "hub",
+      "filename": "img_20250605_031832092_hdr_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Citrus Pastels on Vellum",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastels",
+        "still-life",
+        "mungyo",
+        "paper-texture",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant citrus study rendered with Mungyo Gallery soft pastels on textured vellum paper, mounted on a dark painted wood backing."
+    }
+  },
+  "/assets/media/hub/img_20250606_205938177.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250606_205938177.webp",
+      "folder": "hub",
+      "filename": "img_20250606_205938177.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Looking Forward Back",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "portrait",
+        "skull",
+        "mixed-media",
+        "paper",
+        "drawing"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A dual-panel soft pastel drawing on paper rendered with Mungyo Gallery pastels, featuring a blue-toned human face on the left and a green-and-red skull on the right."
+    }
+  },
+  "/assets/media/hub/img_20250607_005128495.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250607_005128495.webp",
+      "folder": "hub",
+      "filename": "img_20250607_005128495.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Dual Soft Pastel Fruit Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "still-life",
+        "mungyo-gallery",
+        "paper",
+        "drawing",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A dual still life study rendered with soft pastels on white paper, featuring a yellow citrus fruit against a dark background and a red pepper on light green."
+    }
+  },
+  "/assets/media/hub/img_20250607_022904517.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250607_022904517.webp",
+      "folder": "hub",
+      "filename": "img_20250607_022904517.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Blossom Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "floral",
+        "mungyo-gallery",
+        "cardboard",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured soft pastel study on Strathmore paper depicting a pink flower against a green and ochre field, rendered with Mungyo Gallery pastels."
+    }
+  },
+  "/assets/media/hub/img_20250608_020030106.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250608_020030106.webp",
+      "folder": "hub",
+      "filename": "img_20250608_020030106.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Memories of Moab",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "landscape",
+        "mungyo-gallery",
+        "paper",
+        "marshall-hiatt"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A soft pastel landscape drawing on white paper, featuring purple and yellow skies over striated desert dunes rendered with Mungyo Gallery pastels."
+    }
+  },
+  "/assets/media/hub/img_20250608_030642780_hdr.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250608_030642780_hdr.webp",
+      "folder": "hub",
+      "filename": "img_20250608_030642780_hdr.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green and Gold Pastel Swatch",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "dry-media",
+        "mungyo-gallery",
+        "paper-swatch",
+        "texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A raw soft pastel sketch featuring vibrant green, yellow, and brown strokes on a textured white paper substrate, captured under studio lighting."
+    }
+  },
+  "/assets/media/hub/img_20250608_114304647.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250608_114304647.webp",
+      "folder": "hub",
+      "filename": "img_20250608_114304647.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pastel Meadow",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "strathmore-paper",
+        "mixed-media",
+        "hand-drawn"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured pastel drawing featuring vibrant green grassy forms layered over a warm pink and yellow background, signed on Strathmore paper."
+    }
+  },
+  "/assets/media/hub/img_20250608_205925773_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250608_205925773_2.webp",
+      "folder": "hub",
+      "filename": "img_20250608_205925773_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Eye Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "eye-study",
+        "mixed-media",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A close-up study of an eye rendered with Mungyo Gallery soft pastels on textured paper, held down by heavy black framing tape on a wooden studio board."
+    }
+  },
+  "/assets/media/hub/img_20250609_152909086.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250609_152909086.webp",
+      "folder": "hub",
+      "filename": "img_20250609_152909086.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Soft Pastel Tomato Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "still-life",
+        "drawing",
+        "paper",
+        "mungyo-pastels",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study of a bright red tomato with green stem details, rendered on Strathmore paper framed with black masking tape."
+    }
+  },
+  "/assets/media/hub/img_20250609_152921092.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250609_152921092.webp",
+      "folder": "hub",
+      "filename": "img_20250609_152921092.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Stippled Vermillion and Stem",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "dry-media",
+        "soft-pastel",
+        "mixed-media",
+        "texture",
+        "organic"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A heavily textured surface rendered with Mungyo soft pastels and vibrant marker highlights, showing stippled orange and pink tones alongside dynamic green stem strokes."
+    }
+  },
+  "/assets/media/hub/img_20250611_024227987.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250611_024227987.webp",
+      "folder": "hub",
+      "filename": "img_20250611_024227987.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Citrus Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "still-life",
+        "mungyo",
+        "strathmore",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A still life study featuring a bright turquoise plate with a halved and a whole lemon alongside Mungyo Gallery soft pastels and a pastel drawing on textured Strathmore gray paper."
+    }
+  },
+  "/assets/media/hub/img_20250611_024252290_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250611_024252290_2.webp",
+      "folder": "hub",
+      "filename": "img_20250611_024252290_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Gray Scale Lemon Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "strathmore",
+        "still-life",
+        "lemon",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel study of a whole and sliced lemon rendered on Strathmore Gray Scale paper using Mungyo Gallery pastels."
+    }
+  },
+  "/assets/media/hub/img_20250612_023459119_hdr.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250612_023459119_hdr.webp",
+      "folder": "hub",
+      "filename": "img_20250612_023459119_hdr.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Mungyo Pastel Still Life",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "still-life",
+        "skull",
+        "studio-desk",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful soft pastel drawing featuring stylized skulls and a vase, laid out alongside a tray of Mungyo soft pastels and a smudged paper towel on a wooden studio board."
+    }
+  },
+  "/assets/media/hub/img_20250612_174406812.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250612_174406812.webp",
+      "folder": "hub",
+      "filename": "img_20250612_174406812.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Chroma Serpent Pastels",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo",
+        "strathmore-gray",
+        "mixed-media",
+        "serpent",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant multi-colored pastel drawing on Strathmore Gray Scale paper, secured with black masking tape on a wooden studio surface."
+    }
+  },
+  "/assets/media/hub/img_20250614_005306062.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_005306062.webp",
+      "folder": "hub",
+      "filename": "img_20250614_005306062.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Red Sphere Soft Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "dry-media",
+        "mungyo",
+        "study",
+        "red-sphere",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant red soft pastel study executed on Strathmore paper, featuring rich pigment blending and expressive green background strokes."
+    }
+  },
+  "/assets/media/hub/img_20250614_020345889.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_020345889.webp",
+      "folder": "hub",
+      "filename": "img_20250614_020345889.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Green Ridge Soft Pastel",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "landscape",
+        "mungyo-gallery",
+        "mountain",
+        "studio-desk"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel landscape depicting green mountains under a dark sky with orange highlights, taped to a studio desk alongside Mungyo Gallery pastels and a blue-handled brush."
+    }
+  },
+  "/assets/media/hub/img_20250614_062751829.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_062751829.webp",
+      "folder": "hub",
+      "filename": "img_20250614_062751829.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Citrus Slice Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "lime",
+        "fruit",
+        "drawing",
+        "clipboard",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A soft pastel drawing of a lime slice pinned to a wooden clipboard, accompanied by an open plastic case of Mungyo Gallery and Master's Touch soft pastels."
+    }
+  },
+  "/assets/media/hub/img_20250614_082922917.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_082922917.webp",
+      "folder": "hub",
+      "filename": "img_20250614_082922917.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Pastel Skull",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "skull",
+        "mixed-media",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A skull study rendered with Mungyo Gallery soft pastels on Strathmore paper, accompanied by a clear plastic tray containing pastel sticks."
+    }
+  },
+  "/assets/media/hub/img_20250614_082938226.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_082938226.webp",
+      "folder": "hub",
+      "filename": "img_20250614_082938226.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Pink Skull Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "skull",
+        "mixed-media",
+        "paper",
+        "drawing",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel study of a skull rendered on paper with dark outlines, deep magenta eye sockets, and a vibrant pink background field signed by the artist."
+    }
+  },
+  "/assets/media/hub/img_20250614_101001917.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250614_101001917.webp",
+      "folder": "hub",
+      "filename": "img_20250614_101001917.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Framed Marker & Ink Visage",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "marker-art",
+        "framed-art",
+        "portrait",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A framed mixed-media piece featuring bold marker lines, pink and yellow ink washes, and scattered organic shapes rendered with Posca and vibrant wet media."
+    }
+  },
+  "/assets/media/hub/img_20250615_031406707.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250615_031406707.webp",
+      "folder": "hub",
+      "filename": "img_20250615_031406707.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Charcoal and Magenta Forest Landscape",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "charcoal",
+        "landscape",
+        "pastel",
+        "drawing",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured monochrome landscape drawing on paper featuring deep black wood charcoal strokes and accents of Medium Artist Magenta acrylic paint, signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20250616_123801427.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250616_123801427.webp",
+      "folder": "hub",
+      "filename": "img_20250616_123801427.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Charcoal Knight Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "charcoal",
+        "drawing",
+        "armor",
+        "sketch",
+        "studio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A charcoal drawing of an armored figure rendered on white paper framed with black tape on a cardboard backing, accompanied by soft pastels in a plastic tray."
+    }
+  },
+  "/assets/media/hub/img_20250617_030639143.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250617_030639143.webp",
+      "folder": "hub",
+      "filename": "img_20250617_030639143.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Peach Explosion",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "strathmore-gray",
+        "dry-media",
+        "textured",
+        "marshall-hiatt"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel drawing on gray Strathmore paper, featuring vibrant yellow, orange, and deep red pigments radiating from a dark center."
+    }
+  },
+  "/assets/media/hub/img_20250618_125234906.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250618_125234906.webp",
+      "folder": "hub",
+      "filename": "img_20250618_125234906.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Orange Pitcher Pastel",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "drawing",
+        "still-life",
+        "dry-media",
+        "sketch"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A simple orange wax pastel sketch of a handled pitcher on textured white paper, taped down with black masking tape on a wooden board."
+    }
+  },
+  "/assets/media/hub/img_20250619_224009395.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250619_224009395.webp",
+      "folder": "hub",
+      "filename": "img_20250619_224009395.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Black Paper Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mixed-media",
+        "black-paper",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant soft pastel drawing rendered on black textured paper, featuring bold strokes of red, green, blue, and brown with striking eye details."
+    }
+  },
+  "/assets/media/hub/img_20250620_222816055.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250620_222816055.webp",
+      "folder": "hub",
+      "filename": "img_20250620_222816055.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Clipped Pastel Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "soft-pastel",
+        "mungyo-gallery",
+        "clipboard",
+        "studio-still-life",
+        "dry-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant soft pastel study clamped to a wooden board, accompanied by an open plastic tray of Mungyo Gallery pastels."
+    }
+  },
+  "/assets/media/hub/img_20250622_014613966_hdr.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250622_014613966_hdr.webp",
+      "folder": "hub",
+      "filename": "img_20250622_014613966_hdr.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Fiery Ember Sweep",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "dry-media",
+        "mungyo",
+        "abstract",
+        "mixed-media"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A vibrant study created with Mungyo soft pastels and wax pastels on a paper substrate, framed by dark painted borders on a wooden surface."
+    }
+  },
+  "/assets/media/hub/img_20250628_000811932.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250628_000811932.webp",
+      "folder": "hub",
+      "filename": "img_20250628_000811932.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Swirled Strata Paint Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "acrylic",
+        "brushwork",
+        "abstract",
+        "strata",
+        "studio-study"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "An abstract studio study featuring thick, curving strokes of blue, ochre, and magenta acrylic paint layered across a textured sheet."
+    }
+  },
+  "/assets/media/hub/img_20250914_152920526_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20250914_152920526_1.webp",
+      "folder": "hub",
+      "filename": "img_20250914_152920526_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Bite",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "pastel",
+        "dry-media",
+        "creature",
+        "illustration",
+        "red",
+        "paper"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A textured soft pastel and colored pencil drawing on paper showing an aggressive creature head with an open, fanged maw against a vibrant red background, signed by Marshall Hiatt."
+    }
+  },
+  "/assets/media/hub/img_20261029_133233401_hdr_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20261029_133233401_hdr_2.webp",
+      "folder": "hub",
+      "filename": "img_20261029_133233401_hdr_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Textured Plant Form Study",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "painting",
+        "mixed-media",
+        "botanical",
+        "texture",
+        "studio-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A small hand-painted study featuring thick impasto brushwork and earthy pigments on a textured substrate, signed with initials in the corner."
+    }
+  },
+  "/assets/media/hub/img_20261029_133251807_hdr_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20261029_133251807_hdr_2.webp",
+      "folder": "hub",
+      "filename": "img_20261029_133251807_hdr_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Cabin Explosion",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "mixed-media",
+        "painting",
+        "cabin",
+        "explosion",
+        "dry-media",
+        "landscape"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A mixed media painting on Strathmore paper depicting a small cabin with an explosive plume of green, pink, and yellow pigment rising overhead, created using soft pastels and marker inks."
+    }
+  },
+  "/assets/media/hub/img_20261029_182115517.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20261029_182115517.webp",
+      "folder": "hub",
+      "filename": "img_20261029_182115517.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Crimson Peak Sketch",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "sketchbook",
+        "acrylic",
+        "mountain",
+        "red-sky",
+        "paper-pad"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A small tear-away sketchbook page featuring a rendered mountain range under a flat red sky, painted with heavy body acrylics on a stained studio surface."
+    }
+  },
+  "/assets/media/hub/img_20261030_142329872_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/img_20261030_142329872_2.webp",
+      "folder": "hub",
+      "filename": "img_20261030_142329872_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pink and Crimson Spikes",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "watercolor",
+        "mixed-media",
+        "paper",
+        "hand-painted",
+        "studio-work"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A hand-painted abstract piece on textured paper featuring radiating crimson spikes against a pale pink wash, signed with 'MH' in the lower left corner."
+    }
+  },
+  "/assets/media/hub/selfie_4_b_transparent.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/hub/selfie_4_b_transparent.webp",
+      "folder": "hub",
+      "filename": "selfie_4_b_transparent.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Transparent Selfie Self-Portrait",
+      "bucket": "hub",
+      "kind": "art",
+      "tags": [
+        "selfie",
+        "portrait",
+        "mixed-media",
+        "marker",
+        "transparent",
+        "digital-capture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant digital portrait featuring layered paint marker linework, vivid chromatic red-and-yellow spectacles, and stylized hair strands against a transparent background."
+    }
+  },
+  "/assets/media/lipid-texturer/dragon_of_wind.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/dragon_of_wind.webp",
+      "folder": "lipid-texturer",
+      "filename": "dragon_of_wind.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Dragon of Wind Lipid Texture",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "lipid-texturer",
+        "digital-painting",
+        "rebelle",
+        "seamless-texture",
+        "dragon",
+        "wind"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A seamless digital painting asset featuring looping serpentine forms and sweeping wind-like strokes rendered in earthy greens, browns, and ochres."
+    }
+  },
+  "/assets/media/lipid-texturer/frozen_silver_band_skybox1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/frozen_silver_band_skybox1a.webp",
+      "folder": "lipid-texturer",
+      "filename": "frozen_silver_band_skybox1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Frozen Silver Band Skybox",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "lipid-texturer",
+        "skybox",
+        "frozen",
+        "silver",
+        "digital-art",
+        "texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A digital skybox texture featuring frozen silver bands and pale white terrain under a blue upper gradient."
+    }
+  },
+  "/assets/media/lipid-texturer/long_orange_peel.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/long_orange_peel.webp",
+      "folder": "lipid-texturer",
+      "filename": "long_orange_peel.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Long Orange Peel",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "lipid-texturer",
+        "digital-painting",
+        "abstract",
+        "texture",
+        "orange",
+        "glitch"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured digital painting featuring a prominent diagonal orange band overlaid with chaotic hatched patterns, layered brushstrokes, and abstract color fields."
+    }
+  },
+  "/assets/media/lipid-texturer/long_orange_peel_height.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/long_orange_peel_height.webp",
+      "folder": "lipid-texturer",
+      "filename": "long_orange_peel_height.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Long Orange Peel Height Map",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "height-map",
+        "texture",
+        "grayscale",
+        "blender-asset",
+        "relief",
+        "lipid-texturer"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A grayscale height map depicting swirling organic textures, created for low-poly displaced reliefs in Blender 5.0."
+    }
+  },
+  "/assets/media/lipid-texturer/long_orange_peel_normal.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/long_orange_peel_normal.webp",
+      "folder": "lipid-texturer",
+      "filename": "long_orange_peel_normal.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Long Orange Peel Normal",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "normal-map",
+        "tangent-space",
+        "blender",
+        "texture",
+        "peel"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A detailed tangent normal map rendered in Blender showing directional stippling and surface relief patterns derived from an organic peel texture."
+    }
+  },
+  "/assets/media/lipid-texturer/sundesertsnake.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/sundesertsnake.webp",
+      "folder": "lipid-texturer",
+      "filename": "sundesertsnake.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Sun Desert Snake Texture",
+      "bucket": "lipid-texturer",
+      "kind": "tool",
+      "tags": [
+        "lipid-texturer",
+        "texture",
+        "tileable",
+        "pixel-art",
+        "tool"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A repeating tileable texture created in Lipid Texturer featuring a desert snake pattern under a bright sun UI."
+    }
+  },
+  "/assets/media/lipid-texturer/sundesertsnake_single.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/sundesertsnake_single.webp",
+      "folder": "lipid-texturer",
+      "filename": "sundesertsnake_single.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Sun Desert Snake",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "digital-painting",
+        "desert",
+        "snake",
+        "texture",
+        "abstract"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A digital painting featuring sweeping layered color waves of red, green, and yellow beneath a bright sun."
+    }
+  },
+  "/assets/media/lipid-texturer/the_first_ridge.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/the_first_ridge.webp",
+      "folder": "lipid-texturer",
+      "filename": "the_first_ridge.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "The First Ridge",
+      "bucket": "lipid-texturer",
+      "kind": "art",
+      "tags": [
+        "digital-painting",
+        "abstract",
+        "rebelle",
+        "texture",
+        "layered"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "An abstract digital painting featuring layered red, gold, and dark strokes with a textured white-and-blue ridgeline element."
+    }
+  },
+  "/assets/media/lipid-texturer/whirlydirly.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/lipid-texturer/whirlydirly.webp",
+      "folder": "lipid-texturer",
+      "filename": "whirlydirly.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Whirlydirly Lipid Texture",
+      "bucket": "lipid-texturer",
+      "kind": "tool",
+      "tags": [
+        "lipid-texturer",
+        "seamless",
+        "texture",
+        "brush",
+        "digital-painting"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A seamless repeating texture generated with the Lipid Texturer tool, displaying undulating waves of white and deep red brush strokes across a digital interface."
+    }
+  },
+  "/assets/media/mandalsand/957887540_1619700103488298_948126394795239726_n.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/957887540_1619700103488298_948126394795239726_n.webp",
+      "folder": "mandalsand",
+      "filename": "957887540_1619700103488298_948126394795239726_n.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Design",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "tool",
+        "ui",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A screenshot of the MandalSand sand-painting tool interface displaying a symmetrical colored sand mandala pattern over a tiled floor background, with tool settings visible in the side panel."
+    }
+  },
+  "/assets/media/mandalsand/958774976_1691713445987625_1401267287159349531_n.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/958774976_1691713445987625_1401267287159349531_n.webp",
+      "folder": "mandalsand",
+      "filename": "958774976_1691713445987625_1401267287159349531_n.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "choir-synthesizer",
+        "tool",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful digital sand-painting showing symmetrical particle patterns and the 'MandalSand' title overlay."
+    }
+  },
+  "/assets/media/mandalsand/localization_scernshot_5a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/localization_scernshot_5a.webp",
+      "folder": "mandalsand",
+      "filename": "localization_scernshot_5a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Mandalsand Localization UI",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "localization",
+        "ui",
+        "sand-painting",
+        "symmetry",
+        "tool"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A localization settings menu overlaying a colorful sand-painting workspace filled with yellow, blue, purple, and black particles."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_134625_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_134625_custom.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_134625_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Field",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "digital-art",
+        "radial",
+        "choir-synth"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A symmetrical circular particulate composition created using MandalSand, featuring dense clusters of orange, yellow, and black grain textures."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_134823_custom_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_134823_custom_custom.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_134823_custom_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Flow",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "particle",
+        "texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular mandala painting generated with Mandalsand featuring layered sand particle textures, symmetrical patterns, and intricate brush stroke symmetry."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_140120_custom_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_140120_custom_custom.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_140120_custom_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Flow",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "pixel-art",
+        "granular",
+        "generative"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular symmetrical sand-painting created in MandalSand, featuring intricate granular swirls of yellow, magenta, and teal against a dark brown background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_143023_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_143023_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_143023_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Ring",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "digital-art",
+        "circular",
+        "granular"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular mandala artwork featuring complex radial symmetry rendered in granular yellow, cyan, red, and black sand textures."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_152351_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_152351_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_152351_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Ring",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "procedural",
+        "tool",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular digital sand-painting created with MandalSand, featuring concentric rings of green, magenta, white, and yellow particulate textures."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_155939_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_155939_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_155939_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "choir-synthesizer",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A symmetrical sand-painting created with MandalSand, featuring complex radial color arrangements and overlaid red curved lines."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_160000_custom_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_160000_custom_custom.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_160000_custom_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "choir-synthesizer",
+        "tool"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful sand-painting symmetry pattern created in MandalSand featuring intricate granular layers and overlaid text."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261216_173054_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261216_173054_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261216_173054_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Print",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "digital-art",
+        "pattern"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A detailed symmetrical sand-painting pattern generated using MandalSand, featuring concentric rings of textured yellow, white, turquoise, and brown pixel grains."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_013805_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_013805_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_013805_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "tool",
+        "pixel"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A symmetrical circular sand-painting creation featuring textured grains in green, orange, purple, and black against a tiled background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_015605_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_015605_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_015605_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Spiral",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "pixel-art",
+        "granular"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular granular mandala created using the MandalSand sand-painting symmetry tool, featuring concentric rings of green, pink, red, black, and white particles."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_020014_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_020014_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_020014_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "sand",
+        "symmetry",
+        "mandalsand",
+        "digital-painting",
+        "tool",
+        "pixel"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful digital sand-painting mandala generated with radial symmetry using MandalSand."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_025251_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_025251_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_025251_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Circle",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "particle",
+        "colorful"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular digital sand-painting created using MandalSand, featuring intricate symmetrical patterns in vibrant cyan, magenta, yellow, and black grain textures."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_140919_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_140919_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_140919_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Circle",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "granular",
+        "pattern"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular digital sand-painting created using MandalSand, featuring symmetrical grain patterns in vibrant red, white, yellow, and cyan."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_163808_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_163808_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_163808_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Flow",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "digital-art",
+        "granular",
+        "texture"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A symmetrical digital sand painting featuring layered granular textures, contrasting yellow and pink shapes, and a central white bone-like structure against a wavy grey background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_165535_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_165535_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_165535_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Circle",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "textured"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A colorful circular sand-painting featuring complex radial symmetry and vibrant granular textures."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_183336_custom_custom.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_183336_custom_custom.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_183336_custom_custom.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Disc",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "digital-art",
+        "colorful",
+        "mandala"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular digital sand-painting displaying intricate radial symmetry with vibrant grains of yellow, pink, red, black, and green against a muted background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261220_224800_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261220_224800_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261220_224800_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandal-sand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "granular",
+        "mandalsand"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular mandala sand painting created with MandalSand, featuring intricate granular symmetry, vibrant pink, teal, gold, and purple particles against a tiled background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261221_093950_custom_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261221_093950_custom_custom_1.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261221_093950_custom_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Ring",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "digital-art",
+        "rebelle"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular sand-painting symmetry composition rendered in Rebelle, featuring dense granular textures and vibrant multi-colored patterns."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261222_170257.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261222_170257.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261222_170257.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Ring",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "choir-synthesizer",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular sand-painting symmetry pattern created in MandalSand, featuring intricate concentric rings of pixelated grains in black, cyan, magenta, blue, and white over a tiled background."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261222_170715.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261222_170715.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261222_170715.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Circle",
+      "bucket": "mandalsand",
+      "kind": "art",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "choir-synthesizer",
+        "digital-art",
+        "pattern"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A circular sand-painting symmetry pattern created using MandalSand, featuring vibrant overlapping grains of blue, magenta, gold, teal, and black."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_20261222_171326.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_20261222_171326.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_20261222_171326.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalands",
+        "sand",
+        "symmetry",
+        "choir",
+        "synthesizer",
+        "tool"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A symmetrical sand-painting mandala generated with MandalSand, featuring bright cyan, magenta, and dark textural grains against a wavy neutral backdrop."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_screenshot3a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_screenshot3a.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_screenshot3a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry Display",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand",
+        "synth",
+        "tool",
+        "interface"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A detailed screenshot of MandalSand showing a circular sand-painting mandala with golden, purple, white, and black grain textures alongside the UI panel."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_screenshot_2.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_screenshot_2.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_screenshot_2.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "MandalSand Symmetry",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "symmetry",
+        "sand-painting",
+        "tool",
+        "itch",
+        "digital-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A symmetrical sand-painting layout rendered with UI controls on the left, displaying a dense radial arrangement of colorful textured grains."
+    }
+  },
+  "/assets/media/mandalsand/mandalsand_screenshot_4_text_a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/mandalsand/mandalsand_screenshot_4_text_a.webp",
+      "folder": "mandalsand",
+      "filename": "mandalsand_screenshot_4_text_a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Grain Control Mandala",
+      "bucket": "mandalsand",
+      "kind": "tool",
+      "tags": [
+        "mandalsand",
+        "sand-painting",
+        "symmetry",
+        "grain-control",
+        "procedural",
+        "tool"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A digital sand-painting screenshot from MandalSand featuring symmetrical grain patterns in yellow, pink, blue, and black grains with visible text reading Grain Control."
+    }
+  },
+  "/assets/media/meat-pixels/meeatpixels1_photosim_mode.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/meat-pixels/meeatpixels1_photosim_mode.webp",
+      "folder": "meat-pixels",
+      "filename": "meeatpixels1_photosim_mode.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Meat Pixels Photosim Mode",
+      "bucket": "meat-pixels",
+      "kind": "tool",
+      "tags": [
+        "sandbox",
+        "powder-toy",
+        "pixel-art",
+        "simulation",
+        "browser-game",
+        "meat"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A browser sandbox powder simulation featuring a bottom element selection toolbar with options like meat, zombie, and colony. The pixelated viewport displays expansive pink and white particulate formations beneath a faint studio text background."
+    }
+  },
+  "/assets/media/meat-pixels/meeatpixels2_firebiology.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/meat-pixels/meeatpixels2_firebiology.webp",
+      "folder": "meat-pixels",
+      "filename": "meeatpixels2_firebiology.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Meat Pixels Fire Biology Simulation",
+      "bucket": "meat-pixels",
+      "kind": "game",
+      "tags": [
+        "sandbox",
+        "powder-toy",
+        "simulation",
+        "pixel-art",
+        "browser",
+        "fire"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A browser powder sandbox simulation displaying pixel elements like fire, green growth, and biology brushes with interactive controls."
+    }
+  },
+  "/assets/media/meat-pond/screenshot_duh_fishies_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/meat-pond/screenshot_duh_fishies_1a.webp",
+      "folder": "meat-pond",
+      "filename": "screenshot_duh_fishies_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Duh Fishies Pond",
+      "bucket": "meat-pond",
+      "kind": "game",
+      "tags": [
+        "pixel-art",
+        "simulation",
+        "audio-reactive",
+        "fish",
+        "browser",
+        "sandbox"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A pixelated aquatic simulation featuring colorful circular lifeforms and underwater flora from the Meat Pond browser simulator."
+    }
+  },
+  "/assets/media/meat-pond/screenshot_duh_fishies_2a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/meat-pond/screenshot_duh_fishies_2a.webp",
+      "folder": "meat-pond",
+      "filename": "screenshot_duh_fishies_2a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Duh Fishies",
+      "bucket": "meat-pond",
+      "kind": "game",
+      "tags": [
+        "pixel-art",
+        "simulation",
+        "underwater",
+        "fish",
+        "audio-reactive"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "Colorful pixelated circular forms and particles float in a dark green underwater environment above a textured seabed."
+    }
+  },
+  "/assets/media/odium/odium4_screenshot_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/odium/odium4_screenshot_1a.webp",
+      "folder": "odium",
+      "filename": "odium4_screenshot_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Odium 4 Debug World Seed",
+      "bucket": "odium",
+      "kind": "game",
+      "tags": [
+        "odium",
+        "debug",
+        "world-gen",
+        "sandbox",
+        "terrain",
+        "godot"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A Godot debug view showing voxel terrain hills against a teal sky with a 'Regenerate World Seeds' UI button."
+    }
+  },
+  "/assets/media/odium/planets_spraypaint_inspo_soloarsystem_odium_img_20240914_235839650.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/odium/planets_spraypaint_inspo_soloarsystem_odium_img_20240914_235839650.webp",
+      "folder": "odium",
+      "filename": "planets_spraypaint_inspo_soloarsystem_odium_img_20240914_235839650.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Odium Spraypaint Planets",
+      "bucket": "odium",
+      "kind": "art",
+      "tags": [
+        "spraypaint",
+        "planets",
+        "space",
+        "art",
+        "textures",
+        "cosmos"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A textured spraypaint artwork depicting celestial bodies, stars, and planetary surfaces against a cosmic background."
+    }
+  },
+  "/assets/media/ouroboros-lite/screenshot_lite_firstman_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/ouroboros-lite/screenshot_lite_firstman_1a.webp",
+      "folder": "ouroboros-lite",
+      "filename": "screenshot_lite_firstman_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Firstman Descent UI",
+      "bucket": "ouroboros-lite",
+      "kind": "game",
+      "tags": [
+        "ui",
+        "character-creation",
+        "pixel-art",
+        "retro",
+        "survival"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch IV",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A character creation and menu interface for Ouroboros Lite displaying character stats, lineage information, and starting inventory items against a pixelated desert backdrop."
+    }
+  },
+  "/assets/media/ouroboros-lite/screenshot_lite_nomad_desert_2a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/ouroboros-lite/screenshot_lite_nomad_desert_2a.webp",
+      "folder": "ouroboros-lite",
+      "filename": "screenshot_lite_nomad_desert_2a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Nomad Desert Encounter",
+      "bucket": "ouroboros-lite",
+      "kind": "game",
+      "tags": [
+        "ouroboros-lite",
+        "pixel-art",
+        "retro-game",
+        "desert",
+        "combat",
+        "inventory"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "Pixelated gameplay screenshot showing a character with a Nomad Horn Bow facing hostile creatures in a barren desert environment."
+    }
+  },
+  "/assets/media/ouroboros-lite/screenshot_lite_vs_3a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/ouroboros-lite/screenshot_lite_vs_3a.webp",
+      "folder": "ouroboros-lite",
+      "filename": "screenshot_lite_vs_3a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Ouroboros Lite Interface Screenshot",
+      "bucket": "ouroboros-lite",
+      "kind": "game",
+      "tags": [
+        "screenshot",
+        "interface",
+        "godot",
+        "pixel-art",
+        "rpg",
+        "inventory"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A pixel art game interface showing debug text logs for hostiles in Sand Sword and an inventory menu listing items like Wooden Bow, Arrow, Knife, Raw Red Meat, and Scribe Chalk."
+    }
+  },
+  "/assets/media/pickxel-mecha/editmpspromo01a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/editmpspromo01a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "editmpspromo01a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pickxel Mecha Garage & Diagnostics",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "mecha",
+        "browser-arcade",
+        "wasteland",
+        "diagnostics",
+        "upgrade",
+        "pixel-art",
+        "inventory"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A top-down gameplay view of Pickxel Mecha showing an active garage and diagnostics menu overlay with component registries, weapon slots, and stats across a wasteland grid."
+    }
+  },
+  "/assets/media/pickxel-mecha/editmpspromo02a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/editmpspromo02a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "editmpspromo02a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pickxel Mecha Inventory and Wasteland",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "pickxel-mecha",
+        "browser-arcade",
+        "mecha-rpg",
+        "inventory",
+        "wasteland",
+        "pixel-art"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An interface showing the Pickxel Mecha inventory and equipment screen alongside a top-down view of a pixelated wasteland map."
+    }
+  },
+  "/assets/media/pickxel-mecha/editmpspromo04a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/editmpspromo04a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "editmpspromo04a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pickxel Mecha Overworld Map",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "pickxel-mecha",
+        "overworld",
+        "map",
+        "browser-game",
+        "wasteland",
+        "tactical"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An overworld map screen from Pickxel Mecha displaying various biome circles, trader locations, and a warning for extreme heat in lava fields."
+    }
+  },
+  "/assets/media/pickxel-mecha/screenshotmps02a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/screenshotmps02a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "screenshotmps02a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Compressed Protein Bricks",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "browser-arcade",
+        "mecha",
+        "wasteland",
+        "loot",
+        "pixel-art",
+        "top-down"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A top-down browser arcade screenshot showing a mecha exploring a dark wasteland environment with a red notification box reading Fuel Depot: Found Compressed Protein Bricks."
+    }
+  },
+  "/assets/media/pickxel-mecha/screenshotmps03a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/screenshotmps03a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "screenshotmps03a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pickxel Mecha Inventory",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "mecha",
+        "inventory",
+        "ui",
+        "wasteland",
+        "browser-arcade",
+        "loot",
+        "gear"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "An inventory and equipment interface screenshot from Pickxel Mecha, displaying equipped slots with Leather Shorts, Cooling Greaves, Leather Coat, and a Scavenged Mask alongside a list of collected wasteland items."
+    }
+  },
+  "/assets/media/pickxel-mecha/screenshotmps04a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/pickxel-mecha/screenshotmps04a.webp",
+      "folder": "pickxel-mecha",
+      "filename": "screenshotmps04a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Pickxel Mecha Garage Diagnostics",
+      "bucket": "pickxel-mecha",
+      "kind": "game",
+      "tags": [
+        "pickxel-mecha",
+        "mecha",
+        "garage",
+        "diagnostics",
+        "ui",
+        "browser-arcade"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A green terminal UI displays the Pickxel Mecha garage and diagnostics screen, detailing weapon systems like Heavy Nuclear Gatling and component registry slots."
+    }
+  },
+  "/assets/media/sand-sword/axe_nord_2a_sandy_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/axe_nord_2a_sandy_1a.webp",
+      "folder": "sand-sword",
+      "filename": "axe_nord_2a_sandy_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Fine Steel Axe in the Silt Wastes",
+      "bucket": "sand-sword",
+      "kind": "game",
+      "tags": [
+        "sand-sword",
+        "epoch-i",
+        "gameplay",
+        "first-person",
+        "bronze-age",
+        "combat",
+        "inventory"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A first-person view in the Sand Sword wastes showing a character holding a Fine Steel Axe while riding past a formation of armed units in a desert valley."
+    }
+  },
+  "/assets/media/sand-sword/crimson_saurian_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/crimson_saurian_1a.webp",
+      "folder": "sand-sword",
+      "filename": "crimson_saurian_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Ancestral Reconstruction: Crimson Saurian Othman",
+      "bucket": "sand-sword",
+      "kind": "game",
+      "tags": [
+        "sand-sword",
+        "crimson-saurian",
+        "character-creation",
+        "ancestral-reconstruction",
+        "epoch-i",
+        "rpg",
+        "ui"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "An Ancestral Reconstruction screen displaying the Crimson Saurian character profile named Othman with stats, starting loadout icons, and genetic options against a sandy background."
+    }
+  },
+  "/assets/media/sand-sword/loadingscreen1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/loadingscreen1a.webp",
+      "folder": "sand-sword",
+      "filename": "loadingscreen1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Sand Sword Loading Screen",
+      "bucket": "sand-sword",
+      "kind": "art",
+      "tags": [
+        "sand-sword",
+        "loading-screen",
+        "weapons",
+        "bronze",
+        "ui"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A loading screen displaying the title SAND SWORD in yellow text above crossed bronze weapons against a dark background, with parry instructions at the bottom."
+    }
+  },
+  "/assets/media/sand-sword/mainmenu1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/mainmenu1a.webp",
+      "folder": "sand-sword",
+      "filename": "mainmenu1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Sand Sword Main Menu",
+      "bucket": "sand-sword",
+      "kind": "game",
+      "tags": [
+        "sand-sword",
+        "main-menu",
+        "grit-and-pigment",
+        "marshall-hiatt",
+        "rpg"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "The main menu screen for Sand Sword, displaying game credits and options for slot selection against a textured sandy background."
+    }
+  },
+  "/assets/media/sand-sword/nord_prayer_1a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/nord_prayer_1a.webp",
+      "folder": "sand-sword",
+      "filename": "nord_prayer_1a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "A Prayer to Deke",
+      "bucket": "sand-sword",
+      "kind": "game",
+      "tags": [
+        "sand-sword",
+        "ui",
+        "prayer",
+        "rpg",
+        "procedural",
+        "antiquity"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A UI modal titled 'A Prayer to Deke' displays procedural deity interaction options, featuring a blood offering slider and a hand holding a bronze weapon on a sandy terrain."
+    }
+  },
+  "/assets/media/sand-sword/sand_sword_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/sand-sword/sand_sword_1.webp",
+      "folder": "sand-sword",
+      "filename": "sand_sword_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Atlantis Menthol in the Silt",
+      "bucket": "sand-sword",
+      "kind": "game",
+      "tags": [
+        "sand-sword",
+        "epoch-i",
+        "fps",
+        "silt",
+        "inventory",
+        "gameplay"
+      ],
+      "lore_year": null,
+      "lore_era": "Epoch I",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A first-person view in Sand Sword showing blocky hand models holding an Atlantis Menthol pack as a weapon, with a procedural desert landscape and an inventory hotbar visible at the bottom."
+    }
+  },
+  "/assets/media/synthartia/screnshotssynthartia1adec142026.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/synthartia/screnshotssynthartia1adec142026.webp",
+      "folder": "synthartia",
+      "filename": "screnshotssynthartia1adec142026.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "SynthArtia Interface Debug",
+      "bucket": "synthartia",
+      "kind": "tool",
+      "tags": [
+        "synthartia",
+        "3d-spatial",
+        "synesthetic",
+        "audio-instrument",
+        "ui-debug",
+        "spatial-painting"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A UI debug view of SynthArtia showing 3D viewport stroke tools, music sequencer panels, and audio-reactive layer controls on a dark interface."
+    }
+  },
+  "/assets/media/synthartia/screnshotssynthartia2adec142026.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/synthartia/screnshotssynthartia2adec142026.webp",
+      "folder": "synthartia",
+      "filename": "screnshotssynthartia2adec142026.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "SynthArtia 3D Spatial Interface",
+      "bucket": "synthartia",
+      "kind": "tool",
+      "tags": [
+        "synthartia",
+        "3d-spatial",
+        "audio-instrument",
+        "synesthetic",
+        "tool",
+        "interface"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A screenshot of the SynthArtia 3D spatial synesthetic painting and audio instrument interface, featuring drawing tools, a 3D viewport, and layer controls."
+    }
+  },
+  "/assets/media/synthartia/screnshotssynthartia3adec142026.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/synthartia/screnshotssynthartia3adec142026.webp",
+      "folder": "synthartia",
+      "filename": "screnshotssynthartia3adec142026.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "SynthArtia English Localization and UI",
+      "bucket": "synthartia",
+      "kind": "tool",
+      "tags": [
+        "synthartia",
+        "ui",
+        "localization",
+        "audio-tool",
+        "3d-spatial",
+        "interface"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A screenshot of the SynthArtia 3D spatial synesthetic painting and audio instrument interface, displaying an English and Arabic localization menu over tracks and layers."
+    }
+  },
+  "/assets/media/synthartia/splash_logo_custom_1.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/synthartia/splash_logo_custom_1.webp",
+      "folder": "synthartia",
+      "filename": "splash_logo_custom_1.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "Synthartia Splash Logo",
+      "bucket": "synthartia",
+      "kind": "tool",
+      "tags": [
+        "synthartia",
+        "3d",
+        "spatial",
+        "synesthetic",
+        "painting",
+        "audio"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A vibrant 3D spatial synesthetic painting showcasing repeated black typography over a colorful faceted polygonal mesh background."
+    }
+  },
+  "/assets/media/synthartia/synthartia4a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/synthartia/synthartia4a.webp",
+      "folder": "synthartia",
+      "filename": "synthartia4a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-25"
+    },
+    "ai": {
+      "title": "SynthArtia Spatial Paint Mesh",
+      "bucket": "synthartia",
+      "kind": "tool",
+      "tags": [
+        "synthartia",
+        "3d",
+        "spatial",
+        "audio-reactive",
+        "blender",
+        "tool",
+        "synesthetic"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A 3D spatial synesthetic painting interface displaying tiled text reliefs across a geometric mesh surface with layer and music controls."
+    }
+  },
+  "/assets/media/void-hunter/odium4_voidhunter_2330_ad_screenshot_2a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/void-hunter/odium4_voidhunter_2330_ad_screenshot_2a.webp",
+      "folder": "void-hunter",
+      "filename": "odium4_voidhunter_2330_ad_screenshot_2a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Odium4 Void Hunter Debug View",
+      "bucket": "void-hunter",
+      "kind": "game",
+      "tags": [
+        "void-hunter",
+        "debug",
+        "terrain",
+        "pixel-art",
+        "retro",
+        "landscape",
+        "engine"
+      ],
+      "lore_year": 2330,
+      "lore_era": "Epoch IV",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A debug window screenshot showing a low-poly terrain landscape under a teal sky from the Void Hunter project."
+    }
+  },
+  "/assets/media/void-hunter/screenshot_cuzin_vh_3a.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/void-hunter/screenshot_cuzin_vh_3a.webp",
+      "folder": "void-hunter",
+      "filename": "screenshot_cuzin_vh_3a.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Void Hunter Chronicle Log: Cuzil Varn",
+      "bucket": "void-hunter",
+      "kind": "game",
+      "tags": [
+        "void-hunter",
+        "character-sheet",
+        "rpg",
+        "stats",
+        "ui",
+        "gameplay"
+      ],
+      "lore_year": null,
+      "lore_era": "",
+      "nsfw_guess": false,
+      "featured_pick": true,
+      "caption": "A gameplay screenshot of Odium showing the Character Sheet for Cuzil Varn with biological system stats and a minimap of a lush grassland biome."
+    }
+  },
+  "/assets/media/void-hunter/screenshot_cuzin_vh_3b.webp": {
+    "source_meta": {
+      "rel_path": "/assets/media/void-hunter/screenshot_cuzin_vh_3b.webp",
+      "folder": "void-hunter",
+      "filename": "screenshot_cuzin_vh_3b.webp",
+      "modified": "2026-12-26",
+      "created": "2026-12-26"
+    },
+    "ai": {
+      "title": "Void Hunter Debug Frozen Waste",
+      "bucket": "void-hunter",
+      "kind": "game",
+      "tags": [
+        "void-hunter",
+        "debug",
+        "frozen-waste",
+        "pixel-art",
+        "survival"
+      ],
+      "lore_year": 2040,
+      "lore_era": "Epoch IV",
+      "nsfw_guess": false,
+      "featured_pick": false,
+      "caption": "A debug interface view of Void Hunter showing a first-person perspective in the Frozen Waste biome with a hotbar and minimap."
+    }
+  }
+}
