@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""tools/inject_scraped_items.py — Converts data/wiki_items.json into items_db.json with icon fallbacks."""
-import argparse, json, re
+"""tools/inject_scraped_items.py — Builds items_db.json + roster_db.json from wiki_items.json & character-icons/."""
+import argparse, json, re, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKI_JSON = ROOT / "data" / "wiki_items.json"
-DEFAULT_OUT = ROOT / "games" / "radiopunk-tactics" / "data" / "items_db.json"
+OUT_DIR = ROOT / "games" / "radiopunk-tactics" / "data"
+ICON_DIR = ROOT / "games" / "radiopunk-tactics" / "assets" / "character-icons"
 
 ICON_FALLBACKS = [
     (("franklin", "boomstick", "shotgun"), "/assets/wiki/pumpshotgun.webp"),
@@ -28,6 +29,14 @@ ICON_FALLBACKS = [
     (("fists",), "/assets/wiki/lead_pipe.webp"),
 ]
 
+FACTION_KEYWORDS = {
+    "firstman": ["firstman", "fritez", "redhead", "togi", "makky", "sun_elf"],
+    "scavs":    ["rat", "pipe_jockey", "gas_masker", "masked", "trader_warnut", "nomad"],
+    "vaster":   ["blubber", "sunken", "mystery", "skirt_zombie", "trollgre", "nord"],
+    "mutants":  ["mutant", "frost_licker", "stix_walker", "jolt_bat", "minotaur", "bear", "wouse", "orc"],
+    "saurians": ["lizard", "saurian", "pig", "outsider", "walrus", "seeker", "dark_elf", "skeleton", "undead"],
+}
+
 def first_num(val, default=0.0) -> float:
     m = re.search(r"-?\d+(?:\.\d+)?", str(val or ""))
     return float(m.group(0)) if m else default
@@ -48,33 +57,22 @@ def classify_item(key: str, cat: str, row: dict) -> dict:
     low = (key + " " + cat).lower()
     dmg = int(first_num(row.get("damage"), 0))
     if any(w in low for w in ("syringe", "serum", "cocktail")):
-        return {"role": "syringe", "ap_cost": 1, "range": 1, "damage": max(0, dmg), "splash": 0, "knockback": 0,
-                "status": "vice_surge", "vice_spike": 2, "vice_crash": 1}
+        return {"role": "vice", "ap_cost": 1, "range": 0, "damage": 0, "splash": 0, "knockback": 0, "status": "surge"}
     if any(w in low for w in ("luft", "mint", "petrichor", "ruby", "cig", "tobacco", "beer", "hooch", "martini", "brandy", "wine", "ale")):
-        return {"role": "vice", "ap_cost": 1, "range": 0, "damage": 0, "splash": 0, "knockback": 0,
-                "status": "bpm_boost", "vice_spike": 2, "vice_crash": 1}
+        return {"role": "vice", "ap_cost": 1, "range": 0, "damage": 0, "splash": 0, "knockback": 0, "status": "bpm_boost"}
     if any(w in low for w in ("health", "painkiller", "jackleaid", "cabbage", "apple", "spinach", "sardines", "skewer", "waterskin", "meat", "daal", "cheesecake")):
-        return {"role": "heal", "ap_cost": 1, "range": 1, "damage": 0, "splash": 0, "knockback": 0,
-                "status": "purge_rot", "vice_spike": 0, "vice_crash": 0}
+        return {"role": "heal", "ap_cost": 1, "range": 1, "damage": 0, "splash": 0, "knockback": 0, "status": "heal"}
     if any(w in low for w in ("grenade", "bomb", "rocket", "chemthrower", "fire_bottle")):
-        return {"role": "splash", "ap_cost": 2, "range": 6, "damage": max(14, dmg or 18), "splash": 1, "knockback": 1,
-                "status": "burn" if "fire" in low else "acid", "vice_spike": 0, "vice_crash": 0}
-    if any(w in low for w in ("grapple", "leash", "hook")):
-        return {"role": "grapple", "ap_cost": 1, "range": 6, "damage": max(4, dmg), "splash": 0, "knockback": -2,
-                "status": "pull", "vice_spike": 0, "vice_crash": 0}
+        return {"role": "splash", "ap_cost": 1, "range": 8, "damage": max(14, dmg or 16), "splash": 1, "knockback": 1, "status": "yellow"}
     if any(w in low for w in ("dmr", "eel", "bolt", "carbine", "rifle", "bow")):
-        return {"role": "sniper", "ap_cost": 2, "range": 9, "damage": max(12, dmg or 14), "splash": 0, "knockback": 0,
-                "status": "", "vice_spike": 0, "vice_crash": 0}
+        return {"role": "sniper", "ap_cost": 1, "range": 14, "damage": max(13, dmg or 15), "splash": 0, "knockback": 0, "status": ""}
     if any(w in low for w in ("shotgun", "boomstick", "auto_5", "smg", "pistol", "revolver", "mg_15")) or cat.lower() == "gun":
-        return {"role": "gun", "ap_cost": 2, "range": 5 if "shotgun" in low or "boomstick" in low else 6,
-                "damage": max(9, dmg or 11), "splash": 0, "knockback": 1 if "shotgun" in low or "boomstick" in low else 0,
-                "status": "", "vice_spike": 0, "vice_crash": 0}
+        return {"role": "gun", "ap_cost": 1, "range": 10, "damage": max(10, dmg or 12), "splash": 0, "knockback": 1 if "shotgun" in low or "boomstick" in low else 0, "status": ""}
     if any(w in low for w in ("lead_pipe", "knife", "machete", "sword", "flamberge", "warhammer", "hammer", "axe", "kopesh", "spear", "jav", "boomerang", "skull", "shuriken")) or cat.lower() == "melee":
-        return {"role": "melee", "ap_cost": 1, "range": 4 if any(x in low for x in ("throw", "boomerang", "skull", "jav", "shuriken")) else 1,
-                "damage": max(8, dmg or 10), "splash": 0, "knockback": 1, "status": "shock" if "shock" in low else "", "vice_spike": 0, "vice_crash": 0}
-    return {"role": "misc", "ap_cost": 1, "range": 1, "damage": dmg, "splash": 0, "knockback": 0, "status": "", "vice_spike": 0, "vice_crash": 0}
+        return {"role": "melee", "ap_cost": 1, "range": 1, "damage": max(10, dmg or 12), "splash": 0, "knockback": 1, "status": ""}
+    return {"role": "misc", "ap_cost": 1, "range": 1, "damage": dmg, "splash": 0, "knockback": 0, "status": ""}
 
-def build_db() -> list[dict]:
+def build_items() -> list[dict]:
     wiki = json.loads(WIKI_JSON.read_text(encoding="utf-8"))
     out = []
     for entry in wiki:
@@ -85,37 +83,50 @@ def build_db() -> list[dict]:
         cat = pref.get("item_category", "Item")
         tact = classify_item(entry["key"], cat, pref)
         out.append({
-            "id": entry["key"],
-            "display_name": clean_txt(entry["title"]),
-            "eras": list(eras.keys()),
-            "category": cat,
-            "icon": pick_icon(entry["key"], eras),
+            "id": entry["key"], "display_name": clean_txt(entry["title"]),
+            "eras": list(eras.keys()), "category": cat, "icon": pick_icon(entry["key"], eras),
             "value": int(first_num(pref.get("base_value"), 10)),
-            "description": clean_txt(pref.get("description", "")),
-            **tact,
+            "description": clean_txt(pref.get("description", "")), **tact,
         })
     return out
 
+def build_roster() -> dict:
+    factions = {k: [] for k in FACTION_KEYWORDS}
+    if not ICON_DIR.exists():
+        return factions
+    for fp in sorted(ICON_DIR.iterdir()):
+        if not fp.is_file() or fp.suffix.lower() not in (".png", ".webp", ".jpg"):
+            continue
+        stem = fp.stem.lower()
+        if "archtypepicmaster" in stem:
+            continue
+        url = "/games/radiopunk-tactics/assets/character-icons/" + urllib.parse.quote(fp.name)
+        name = re.sub(r"[_\d]+[a-z]?$", "", fp.stem).replace("_", " ").strip().title() or fp.stem
+        placed = False
+        for fac, kws in FACTION_KEYWORDS.items():
+            if any(k in stem for k in kws):
+                factions[fac].append({"name": name, "img": url, "file": fp.name})
+                placed = True
+                break
+        if not placed:
+            factions["scavs"].append({"name": name, "img": url, "file": fp.name})
+    return factions
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out-godot", default="")
     args = ap.parse_args()
-    db = build_db()
-    if args.dry_run:
-        by_role = {}
-        for x in db:
-            by_role[x["role"]] = by_role.get(x["role"], 0) + 1
-        print(f"[dry-run] {len(db)} items:", by_role)
-        return
-    DEFAULT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    DEFAULT_OUT.write_text(json.dumps(db, indent=2), encoding="utf-8")
-    print(f"[wrote] {DEFAULT_OUT.relative_to(ROOT)} ({len(db)} items, all icons filled)")
+    items = build_items()
+    roster = build_roster()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "items_db.json").write_text(json.dumps(items, indent=2), encoding="utf-8")
+    (OUT_DIR / "roster_db.json").write_text(json.dumps(roster, indent=2), encoding="utf-8")
+    print(f"[wrote] items_db.json ({len(items)}) + roster_db.json ({sum(len(v) for v in roster.values())} sprites)")
     if args.out_godot:
-        gp = Path(args.out_godot) / "data" / "items_db.json"
-        gp.parent.mkdir(parents=True, exist_ok=True)
-        gp.write_text(json.dumps(db, indent=2), encoding="utf-8")
-        print(f"[wrote] {gp}")
+        gp = Path(args.out_godot) / "data"
+        gp.mkdir(parents=True, exist_ok=True)
+        (gp / "items_db.json").write_text(json.dumps(items, indent=2), encoding="utf-8")
+        (gp / "roster_db.json").write_text(json.dumps(roster, indent=2), encoding="utf-8")
 
 if __name__ == "__main__":
     main()
