@@ -2,123 +2,693 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RADIOPUNK TACTICS // CONE SKIRMISH</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Radiopunk Tactics — Cone Skirmish</title>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #141512; color: #f2ede2; font-family: "Silkscreen", monospace; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 12px; background: #080807; border-bottom: 3px solid #c5b66e; font-size: 11px; }
-    select, input, button { font-family: inherit; font-size: 11px; padding: 4px 8px; border: 2px solid #080807; background: #f2ede2; color: #080807; font-weight: 700; cursor: pointer; }
-    button.act { background: #d9ff3b; }
-    button.act.on, button:hover { background: #21cbc2; }
-    button.warn { background: #d82d22; color: #fff; }
-    .main { flex: 1; display: grid; grid-template-columns: 1fr 305px; min-height: 0; }
-    .left-col { display: flex; flex-direction: column; min-height: 0; background: #0a0c0c; }
-    .feed-strip { background: #0e100d; border-bottom: 2px solid #333; padding: 5px 10px; min-height: 36px; display: flex; flex-direction: column; gap: 2px; font-size: 10px; }
-    .kf-line { border-left: 4px solid #d9ff3b; padding-left: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; overflow: hidden; }
-    canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; border: 3px solid #080807; box-shadow: 0 0 0 2px #21cbc2; cursor: crosshair; }
-    .bot-strip { background: #080807; border-top: 2px solid #21cbc2; padding: 6px 10px; font-size: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
-    .side { background: #1b1d19; border-left: 3px solid #080807; display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow-y: auto; font-size: 11px; }
-    .box { background: #0e100d; border: 2px solid #c5b66e; padding: 8px; }
-    .pips { display: flex; gap: 4px; margin-bottom: 6px; font-size: 10px; }
-    .pip { flex: 1; text-align: center; padding: 3px; border: 1px solid #000; background: #222; color: #777; }
-    .pip.on { background: #d9ff3b; color: #080807; }
-    .unit-row { display: flex; align-items: center; gap: 7px; padding: 5px; border: 2px solid #333; margin-top: 5px; cursor: pointer; background: #151713; }
-    .unit-row.sel { border-color: #d9ff3b; background: #242818; }
-    .unit-row.down { border-color: #d82d22; opacity: 0.78; }
-    .unit-row img { width: 32px; height: 32px; object-fit: cover; image-rendering: pixelated; background: #000; border: 1px solid #000; }
-    .menu-ov { position: fixed; inset: 0; z-index: 50; background: rgba(10, 11, 10, 0.94); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .menu-card { width: min(860px, 100%); max-height: 92vh; overflow-y: auto; background: #181915; border: 4px solid #c5b66e; box-shadow: 10px 10px 0 #000; padding: 18px; display: grid; gap: 14px; }
-    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .srv-list { max-height: 180px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; }
-    .srv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: #0b0c0a; border: 2px solid #333; }
-    @media (max-width: 820px) { .main { grid-template-columns: 1fr; grid-template-rows: 1fr 240px; } .menu-grid { grid-template-columns: 1fr; } }
+    :root {
+      --charcoal: #1e1f1c;
+      --panel: #141512;
+      --ink: #080807;
+      --ochre: #c5b66e;
+      --paper: #f2ede2;
+      --cyan: #21cbc2;
+      --vermilion: #d82d22;
+      --acid: #d9ff3b;
+      --green: #52ff96;
+    }
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--charcoal);
+      color: var(--paper);
+      font-family: "Silkscreen", "Courier New", monospace;
+      font-size: 11px;
+    }
+    body { display: flex; flex-direction: column; }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 5px 9px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button { box-shadow: 2px 2px 0 var(--ink); }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    button:hover { background: var(--cyan); color: var(--ink); }
+    button.act { background: var(--acid); }
+    button.act.on { background: var(--cyan); }
+    button.warn { background: var(--vermilion); color: #fff; }
+    button.warn:hover { background: #ff4a3d; color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="text"], input[type="password"], input:not([type="checkbox"]) { cursor: text; }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--ink);
+      border-bottom: 3px solid var(--ochre);
+      flex-shrink: 0;
+    }
+    .brand { color: var(--acid); font-size: 12px; letter-spacing: 0.5px; margin-right: 4px; }
+    .turn-badge {
+      margin-left: auto;
+      padding: 3px 8px;
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      background: #0d1616;
+      font-size: 10px;
+    }
+    .cam-btns { display: flex; gap: 4px; }
+    .cam-btns button { padding: 3px 6px; font-size: 10px; background: #262723; color: var(--paper); border-color: #444; }
+    #btn-side-toggle { display: none; background: var(--ochre); }
+
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      min-height: 0;
+      position: relative;
+    }
+    .left-col { display: flex; flex-direction: column; min-height: 0; background: #121310; position: relative; }
+
+    .feed-strip {
+      background: #0d0e0b;
+      border-bottom: 2px solid #2c2d27;
+      padding: 4px 10px;
+      min-height: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .kf-line { border-left: 4px solid var(--acid); padding-left: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #161714; }
+    #cv {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .post-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 10px 14px;
+      z-index: 12;
+      max-width: calc(100% - 20px);
+    }
+    .post-bar.show { display: flex; flex-wrap: wrap; justify-content: center; }
+
+    .bot-strip {
+      background: var(--ink);
+      border-top: 2px solid var(--cyan);
+      padding: 5px 10px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      flex-shrink: 0;
+    }
+    #bot-msg { color: var(--paper); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #think-pill {
+      display: none;
+      background: var(--ochre);
+      color: var(--ink);
+      padding: 2px 7px;
+      border: 2px solid var(--ink);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    #think-pill.show { display: inline-block; }
+
+    .side {
+      background: #191a16;
+      border-left: 3px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .box {
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 8px;
+    }
+    .box-head {
+      color: var(--ochre);
+      border-bottom: 2px solid #2b2c26;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Prominent active unit portrait card */
+    .act-card {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .act-portrait {
+      width: 64px;
+      height: 64px;
+      background: #111;
+      border: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .act-portrait img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .act-name { font-size: 12px; font-weight: 700; line-height: 1.1; }
+    .act-fac { font-size: 9px; padding: 1px 4px; display: inline-block; border: 1px solid var(--ink); margin-top: 2px; background: var(--ochre); }
+    .hp-track { height: 10px; background: #222; border: 2px solid var(--ink); margin: 5px 0 3px; position: relative; }
+    .hp-fill { height: 100%; background: var(--vermilion); transition: width 0.15s ease; }
+    .act-meta { font-size: 9px; line-height: 1.4; }
+    .act-status { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; grid-column: 1 / -1; }
+    .st-tag { font-size: 9px; padding: 1px 5px; border: 1px solid var(--ink); background: var(--cyan); color: var(--ink); font-weight: 700; }
+    .st-tag.bad { background: var(--vermilion); color: #fff; }
+    .st-tag.good { background: var(--green); }
+    .act-gear { grid-column: 1 / -1; font-size: 9px; line-height: 1.45; border-top: 2px solid var(--ink); padding-top: 5px; display: grid; gap: 2px; }
+    .gear-line { display: flex; align-items: center; gap: 5px; }
+    .gear-line img { width: 18px; height: 18px; image-rendering: pixelated; background: #141512; border: 1px solid var(--ink); flex-shrink: 0; }
+
+    .pips { display: flex; gap: 4px; margin-bottom: 6px; font-size: 9px; }
+    .pip { flex: 1; text-align: center; padding: 4px 2px; border: 2px solid var(--ink); background: #23241f; color: #777; }
+    .pip.on { background: var(--acid); color: var(--ink); }
+
+    .act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .act-grid button { font-size: 10px; padding: 6px 5px; text-align: left; }
+
+    .unit-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px;
+      border: 2px solid #2e3029;
+      margin-top: 4px;
+      cursor: pointer;
+      background: #1a1b17;
+    }
+    .unit-row:hover { border-color: var(--cyan); }
+    .unit-row.sel { border-color: var(--acid); background: #2c3119; box-shadow: inset 4px 0 0 var(--acid); }
+    .unit-row.down { border-color: var(--vermilion); opacity: 0.8; }
+    .unit-row.dead { opacity: 0.35; text-decoration: line-through; }
+    .unit-row img { width: 32px; height: 32px; object-fit: cover; image-rendering: pixelated; background: #000; border: 2px solid var(--ink); flex-shrink: 0; }
+
+    /* Overlay shell (TF2-inspired tabbed retro console) */
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 15, 12, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .ov.hidden { display: none; }
+    .ov-card {
+      width: min(940px, 100%);
+      max-height: 94dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--charcoal);
+      border: 4px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--ink), 0 0 0 3px var(--ochre);
+    }
+    .ov-head {
+      background: var(--ink);
+      padding: 12px 14px;
+      border-bottom: 3px solid var(--ochre);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ov-head h1 { font-size: 16px; color: var(--acid); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #121310;
+      padding: 6px 10px 0;
+      border-bottom: 3px solid var(--ink);
+    }
+    .tab-btn {
+      box-shadow: none;
+      border-bottom: none;
+      background: #2b2c26;
+      color: var(--paper);
+      padding: 7px 12px;
+      font-size: 10px;
+    }
+    .tab-btn.active { background: var(--paper); color: var(--ink); transform: translateY(2px); }
+    .ov-body { padding: 14px; overflow-y: auto; flex: 1; background: #222220; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid { display: grid; gap: 8px; }
+    .form-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .form-row select, .form-row input { min-width: 170px; flex: 1; max-width: 260px; }
+
+    /* TF2-like Server Browser table */
+    .srv-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .srv-table-wrap { border: 3px solid var(--ink); background: #0f100d; max-height: 250px; overflow: auto; }
+    table.srv-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+    .srv-tbl th {
+      position: sticky; top: 0;
+      background: var(--ochre);
+      color: var(--ink);
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .srv-tbl td { padding: 6px 8px; border-bottom: 1px solid #262721; }
+    .srv-tbl tr:hover td { background: #1e2420; }
+    .srv-join-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-top: 8px; padding: 8px; background: var(--panel); border: 2px solid var(--ink);
+    }
+
+    /* World Crawl Overworld Modal */
+    .world-wrap {
+      width: min(1120px, 100%);
+      height: min(94dvh, 760px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--charcoal);
+      border: 4px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--ink), 0 0 0 3px var(--ochre);
+      overflow: hidden;
+    }
+    .wc-top {
+      background: var(--ink);
+      border-bottom: 3px solid var(--ochre);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 10px;
+    }
+    .wc-stat { padding: 2px 6px; border: 1px solid #444; background: #1a1b17; }
+    .wc-main { display: grid; grid-template-columns: 1fr 270px; min-height: 0; }
+    #wc-cv { display: block; width: 100%; height: 100%; background: #141512; cursor: pointer; touch-action: none; }
+    .wc-side { background: #161714; border-left: 3px solid var(--ink); padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .wc-foot { background: var(--ink); border-top: 2px solid var(--cyan); padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Shop modal */
+    .shop-list { max-height: 280px; overflow-y: auto; display: grid; gap: 5px; }
+    .shop-row {
+      display: flex; align-items: center; gap: 8px; padding: 6px;
+      background: #141512; border: 2px solid #333; font-size: 10px;
+    }
+    .shop-row img { width: 28px; height: 28px; image-rendering: pixelated; background: #000; border: 1px solid var(--ink); flex-shrink: 0; }
+
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+      #btn-side-toggle { display: inline-block; }
+      .side {
+        position: absolute;
+        top: 0; right: 0; bottom: 0;
+        width: min(310px, 92vw);
+        z-index: 25;
+        transform: translateX(100%);
+        transition: transform 0.16s ease;
+        box-shadow: -8px 0 0 rgba(0, 0, 0, 0.55);
+      }
+      .side.open { transform: translateX(0); }
+      .two-col { grid-template-columns: 1fr; }
+      .wc-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
+      .wc-side { border-left: none; border-top: 3px solid var(--ink); }
+    }
   </style>
 </head>
 <body>
   <header class="top">
-    <strong style="color:#d9ff3b;">RADIOPUNK TACTICS</strong>
-    <button id="btn-menu" type="button">Main Menu / Servers</button>
-    <span id="turn-banner" style="margin-left:auto;color:#21cbc2;">TURN 1</span>
+    <strong class="brand">RADIOPUNK TACTICS</strong>
+    <button id="btn-menu" type="button">Menu</button>
+    <button id="btn-world-toggle" type="button" style="display:none;background:var(--ochre);">World Map</button>
+    <div class="cam-btns">
+      <button id="btn-cam-center" type="button" title="Center on active unit [C]">Center</button>
+      <button id="btn-zoom-in" type="button" title="Zoom In">+</button>
+      <button id="btn-zoom-out" type="button" title="Zoom Out">-</button>
+    </div>
+    <button id="btn-side-toggle" type="button">Unit</button>
+    <span id="turn-banner" class="turn-badge">TURN 1</span>
   </header>
 
   <div class="main">
     <div class="left-col">
-      <div id="kill-feed" class="feed-strip"><div class="kf-line">Welcome to the Cone. Pick a mode or Tutorial!</div></div>
-      <div class="stage"><canvas id="cv" width="768" height="576"></canvas></div>
+      <div id="kill-feed" class="feed-strip"><div class="kf-line">Cone Skirmish ready. Open Menu to deploy or run World Crawl.</div></div>
+      <div class="stage">
+        <canvas id="cv"></canvas>
+        <div id="post-battle-bar" class="post-bar">
+          <strong id="pb-text">Victory!</strong>
+          <button id="pb-btn" class="act" type="button">Continue</button>
+        </div>
+      </div>
       <div class="bot-strip">
-        <span id="bot-msg" style="color:#f2ede2;flex:1;">Hover tiles to inspect cover, elevation, and VATS hit %.</span>
-        <button id="btn-skip-tut" type="button" style="display:none;background:#21cbc2;">Exit Tutorial</button>
+        <span id="think-pill">THINK 3s</span>
+        <span id="bot-msg">WASD or drag to pan, wheel to zoom, click hexes to move and shoot.</span>
+        <button id="btn-skip-tut" type="button" style="display:none;background:var(--cyan);">Exit Tutorial</button>
       </div>
     </div>
-    <aside class="side">
-      <div class="box">
-        <div style="color:#c5b66e;margin-bottom:5px;">UNIT ACTION ECONOMY</div>
-        <div class="pips">
-          <div id="pip-mov" class="pip on">MOV/NADE</div>
-          <div id="pip-atk" class="pip on">SHOOT/HIT</div>
-          <div id="pip-itm" class="pip on">ITEM/REV</div>
+
+    <aside id="side-panel" class="side">
+      <div id="act-card" class="act-card">
+        <div class="act-portrait"><img id="act-img" src="" alt="" /></div>
+        <div>
+          <div id="act-name" class="act-name">No unit</div>
+          <div id="act-fac" class="act-fac">Ready</div>
+          <div class="hp-track"><div id="act-hp-fill" class="hp-fill" style="width:100%;"></div></div>
+          <div class="act-meta">
+            <span id="act-hp-txt">HP 0/0</span> &middot; <span id="act-elev">Z0</span>
+          </div>
         </div>
-        <div id="inv-strip" style="font-size:10px;line-height:1.5;margin-bottom:7px;color:#f2ede2;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-          <button class="act on" data-act="primary" type="button">[1] Shoot / Melee</button>
-          <button class="act" id="btn-nade" data-act="nade" type="button">[2] Color Grenade</button>
-          <button class="act" data-act="item" type="button">[3] Use Item / Revive</button>
-          <button id="btn-tab" type="button">[TAB] Next Unit</button>
-          <button id="btn-end" class="warn" style="grid-column:1 / -1;" type="button">[SPACE] End Turn</button>
+        <div id="act-status" class="act-status"></div>
+        <div id="act-gear" class="act-gear"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-head"><span>ACTIONS</span><span id="act-ap-label">3 LEFT</span></div>
+        <div class="pips">
+          <div id="pip-mov" class="pip on">MOV / NADE</div>
+          <div id="pip-atk" class="pip on">SHOOT / HIT</div>
+          <div id="pip-itm" class="pip on">ITEM / REV</div>
+        </div>
+        <div class="act-grid">
+          <button class="act on" data-act="primary" type="button">[1] Shoot / Hit</button>
+          <button class="act" id="btn-nade" data-act="nade" type="button">[2] Grenade</button>
+          <button class="act" data-act="item" type="button">[3] Item / Rev</button>
+          <button id="btn-tab" type="button">[TAB] Next</button>
+          <button id="btn-end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[SPACE] End Turn</button>
         </div>
       </div>
-      <div class="box" style="flex:1;overflow-y:auto;">
-        <div style="color:#c5b66e;">FACTION SQUADS</div>
+
+      <div class="box" style="flex:1;overflow-y:auto;min-height:120px;">
+        <div class="box-head"><span>SQUADS</span><span id="alive-count"></span></div>
         <div id="roster"></div>
       </div>
     </aside>
   </div>
 
-  <div id="menu-ov" class="menu-ov">
-    <div class="menu-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:3px solid #c5b66e;padding-bottom:10px;">
-        <h1 style="font-size:1.4rem;color:#d9ff3b;">RADIOPUNK TACTICS // CONE SKIRMISH</h1>
-        <span style="font-size:10px;color:#21cbc2;">FFT &times; FALLOUT &times; XCOM</span>
-      </div>
-      <div class="menu-grid">
-        <div class="box">
-          <div style="color:#c5b66e;margin-bottom:8px;">LOCAL / SOLO PLAY</div>
-          <div style="display:grid;gap:6px;">
-            <label>Map: <select id="sel-map"><option value="0">Shaft 04 Pit</option><option value="1">Frozen Overpass</option><option value="2">Vaster Cargo Deck</option></select></label>
-            <label>Your Faction: <select id="sel-fac"></select></label>
-            <label>Factions in Match (N): <select id="sel-nf"><option value="2">2 Factions (6 Units)</option><option value="3">3 Factions (9 Units)</option><option value="4">4 Factions (12 Units)</option></select></label>
-            <button id="m-solo" class="act" type="button">&blacktriangleright; Play Solo vs AI</button>
-            <button id="m-hotseat" type="button">&blacktriangleright; Play 2-4P Hotseat (Same PC)</button>
-            <button id="m-tut" style="background:#21cbc2;" type="button">&blacktriangleright; Interactive Tutorial Mission</button>
-          </div>
+  <!-- MAIN MENU / TF2-STYLE SERVER BROWSER -->
+  <div id="menu-ov" class="ov">
+    <div class="ov-card">
+      <div class="ov-head">
+        <h1>RADIOPUNK TACTICS</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:10px;color:var(--ochre);">HEX SKIRMISH &amp; WORLD CRAWL</span>
+          <button id="m-resume" type="button" style="display:none;background:var(--cyan);">Resume Battle</button>
         </div>
-        <div class="box">
-          <div style="color:#c5b66e;margin-bottom:8px;">PI RELAY SERVER BROWSER (ANONYMOUS)</div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
-            <input id="ws-url" value="ws://localhost:8916" style="flex:1;min-width:130px;" />
-            <button id="btn-refresh" class="act" type="button">Scan Servers</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="play" type="button">Quick Play</button>
+        <button class="tab-btn" data-tab="world" type="button">World Crawl</button>
+        <button class="tab-btn" data-tab="servers" type="button">Server Browser</button>
+        <button class="tab-btn" data-tab="host" type="button">Host Room</button>
+        <button class="tab-btn" data-tab="help" type="button">Controls</button>
+      </div>
+      <div class="ov-body">
+        <section id="tab-play" class="tab-pane active">
+          <div class="two-col">
+            <div class="box form-grid">
+              <div class="box-head"><span>MATCH SETUP</span></div>
+              <div class="form-row"><label>Biome:</label>
+                <select id="sel-biome">
+                  <option value="shaft">Shaft 04 Pit (Rock &amp; Acid)</option>
+                  <option value="frozen">Frozen Overpass (Snow &amp; Ice)</option>
+                  <option value="silt">Silt Crossing (Sand &amp; Ruins)</option>
+                  <option value="cargo">Vaster Cargo Deck (Concrete)</option>
+                  <option value="marsh">Lowland Marsh (Swamp &amp; Woods)</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Map Size:</label>
+                <select id="sel-size">
+                  <option value="0">Skirmish (20 × 15 Hexes)</option>
+                  <option value="1" selected>Block (32 × 22 Hexes)</option>
+                  <option value="2">Sprawl (44 × 30 Hexes)</option>
+                </select>
+              </div>
+              <div class="form-row"><label>Your Faction:</label><select id="sel-fac"></select></div>
+              <div class="form-row"><label>Factions (N):</label>
+                <select id="sel-nf">
+                  <option value="2">2 Factions (6 Units)</option>
+                  <option value="3">3 Factions (9 Units)</option>
+                  <option value="4">4 Factions (12 Units)</option>
+                </select>
+              </div>
+            </div>
+            <div class="box form-grid" style="align-content:start;">
+              <div class="box-head"><span>PICK A MODE</span></div>
+              <button id="m-solo" class="act" type="button">Play Solo vs AI</button>
+              <button id="m-hotseat" type="button">Pass &amp; Play Hotseat (Same PC)</button>
+              <button id="m-screen" style="background:var(--ochre);" type="button">Screensaver Mode (AI vs AI, 1d6s Turns)</button>
+              <button id="m-tut" style="background:var(--cyan);" type="button">Interactive Tutorial</button>
+              <p style="font-size:10px;line-height:1.5;color:#ccc;margin-top:4px;">
+                In Screensaver mode each AI rolls a 1d6-second think timer. Rolling 1-2 makes impulsive reckless moves; rolling 5-6 plays smart with cover, high ground, and grenade clusters.
+              </p>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;">
-            <input id="host-name" placeholder="Room Name" value="WestValleyCone" />
-            <input id="host-pw" placeholder="Password (blank=open)" />
-            <select id="host-max"><option value="2">Max 2 Players</option><option value="3">Max 3 Players</option><option value="4">Max 4 Players</option></select>
-            <label style="display:flex;align-items:center;gap:4px;"><input id="host-pub" type="checkbox" checked /> Public</label>
+        </section>
+
+        <section id="tab-world" class="tab-pane">
+          <div class="two-col">
+            <div class="box form-grid">
+              <div class="box-head"><span>SOLO WORLD CRAWL</span></div>
+              <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
+                Lead a squad across a hex wasteland between Highrises, Outposts, Docks, and ruined stretches in between. Manage Fuel, Food, and Vredits. Ambushes drop straight into tactical battles matching the hex you stood on — survivors keep HP, kills, and loot.
+              </p>
+              <div class="form-row"><label>Starting Faction:</label><select id="wc-fac"></select></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="wc-new" class="act" type="button">Start New Crawl</button>
+                <button id="wc-cont" type="button" style="background:var(--cyan);" disabled>Continue Saved Crawl</button>
+              </div>
+              <div id="wc-save-info" style="font-size:10px;color:#aaa;">No local crawl save yet.</div>
+            </div>
+            <div class="box">
+              <div class="box-head"><span>MAP NODES</span></div>
+              <ul style="list-style:none;display:grid;gap:6px;font-size:10px;color:#ddd;line-height:1.45;">
+                <li><strong style="color:var(--acid);">Highrise</strong> — Safe hub. Shop, Recruit up to 6, Rest, take contracts.</li>
+                <li><strong style="color:var(--cyan);">Outpost / Dock</strong> — Resupply Fuel &amp; Food, light trade, local raids.</li>
+                <li><strong style="color:#ff9b3b);">Ruin / Crater</strong> — High ambush risk, better loot &amp; Vredits payout.</li>
+                <li><strong style="color:#c5b66e;">In-Between Wilds</strong> — Sand, swamp, snow, or cracked rock hexes.</li>
+              </ul>
+            </div>
           </div>
-          <button id="btn-host" class="act" style="width:100%;" type="button">Host New Online/LAN Room</button>
-          <div style="display:flex;gap:5px;margin-top:6px;">
-            <input id="join-code" placeholder="CODE" style="width:65px;text-transform:uppercase;" />
-            <input id="join-pw" placeholder="Password if locked" style="flex:1;" />
-            <button id="btn-join" type="button">Join Code</button>
+        </section>
+
+        <section id="tab-servers" class="tab-pane">
+          <div class="srv-toolbar">
+            <select id="srv-filter-open">
+              <option value="all">All Rooms</option>
+              <option value="open">Open Slots Only</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:4px;font-size:10px;">
+              <input id="srv-hide-pw" type="checkbox" /> Hide Locked
+            </label>
+            <button id="btn-refresh" class="act" type="button">Refresh List</button>
+            <span id="net-stat" style="color:var(--cyan);font-size:10px;margin-left:auto;">Click Refresh List to scan relay</span>
           </div>
-          <div id="net-stat" style="margin-top:5px;color:#21cbc2;font-size:10px;">Click Scan Servers to view public rooms.</div>
-          <div id="srv-list" class="srv-list"></div>
+          <div class="srv-table-wrap">
+            <table class="srv-tbl">
+              <thead>
+                <tr>
+                  <th style="width:32px;">Lock</th>
+                  <th>Room Name</th>
+                  <th style="width:74px;">Code</th>
+                  <th style="width:82px;">Players</th>
+                  <th style="width:84px;">Status</th>
+                  <th style="width:78px;"></th>
+                </tr>
+              </thead>
+              <tbody id="srv-list">
+                <tr><td colspan="6" style="color:#888;text-align:center;padding:18px;">No scan run yet. Hit Refresh List.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="srv-join-bar">
+            <strong style="font-size:10px;color:var(--ochre);">Direct Join:</strong>
+            <input id="join-code" placeholder="CODE" style="width:74px;text-transform:uppercase;" />
+            <input id="join-pw" type="password" placeholder="Password (if locked)" style="width:155px;" />
+            <button id="btn-join" type="button">Connect</button>
+            <button id="btn-relay-toggle" type="button" style="margin-left:auto;background:#262723;color:var(--paper);border-color:#444;">Relay Addr</button>
+          </div>
+          <div id="relay-box" style="display:none;margin-top:6px;padding:8px;background:#10110e;border:2px solid #333;">
+            <label style="font-size:10px;color:#ccc;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              Relay WebSocket:
+              <input id="ws-url" style="flex:1;min-width:210px;" />
+            </label>
+          </div>
+        </section>
+
+        <section id="tab-host" class="tab-pane">
+          <div class="box form-grid" style="max-width:520px;">
+            <div class="box-head"><span>HOST ANONYMOUS LOBBY</span></div>
+            <div class="form-row"><label>Room Name:</label><input id="host-name" value="WestValleyCone" /></div>
+            <div class="form-row"><label>Password (blank = open):</label><input id="host-pw" type="password" placeholder="Optional lock" /></div>
+            <div class="form-row"><label>Max Players:</label>
+              <select id="host-max">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Starting Biome:</label>
+              <select id="host-biome">
+                <option value="shaft">Shaft 04 Pit</option>
+                <option value="frozen">Frozen Overpass</option>
+                <option value="silt">Silt Crossing</option>
+                <option value="cargo">Vaster Cargo Deck</option>
+                <option value="marsh">Lowland Marsh</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Map Size:</label>
+              <select id="host-size">
+                <option value="0">Skirmish (20 × 15)</option>
+                <option value="1" selected>Block (32 × 22)</option>
+                <option value="2">Sprawl (44 × 30)</option>
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:10px;">
+              <input id="host-pub" type="checkbox" checked /> List in Public Server Browser
+            </label>
+            <button id="btn-host" class="act" type="button">Launch Room</button>
+          </div>
+        </section>
+
+        <section id="tab-help" class="tab-pane">
+          <div class="two-col">
+            <div class="box" style="font-size:10px;line-height:1.6;">
+              <div class="box-head"><span>CONTROLS</span></div>
+              <p><strong>Left Click:</strong> Select ally, move to teal hex, shoot red foe, smash crate/barrel, revive adjacent downed pal.</p>
+              <p><strong>Drag / WASD / Arrows:</strong> Pan across big hex maps.</p>
+              <p><strong>Mouse Wheel or + / -:</strong> Zoom in and out.</p>
+              <p><strong>1 / 2 / 3:</strong> Shoot or Melee, Color Grenade, Item or Revive.</p>
+              <p><strong>TAB:</strong> Cycle active squad unit. <strong>C:</strong> Center camera on active unit.</p>
+              <p><strong>SPACE:</strong> End turn.</p>
+            </div>
+            <div class="box" style="font-size:10px;line-height:1.6;">
+              <div class="box-head"><span>HEX RULES</span></div>
+              <p><strong>Stacked Height (Z0-Z4):</strong> Climb 1 step per hex, or 2 steps on ramps. Higher ground adds +2 range and +15% Aim odds.</p>
+              <p><strong>Cliff Knockback:</strong> Shotguns, grenades, and melee shoves knock foes back 1 hex. Pushing someone off a ledge deals fall damage.</p>
+              <p><strong>Stray Shots:</strong> Long shots past optimal range lose Aim %. Misses deviate sideways and can wreck cover, blow up barrels, or hit bystanders.</p>
+              <p><strong>Cover &amp; Barrels:</strong> Shoot crates to shatter them. Fuel barrels chain-react adjacent hexes and spread fire across dry ground.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORLD CRAWL HEX OVERWORLD -->
+  <div id="world-ov" class="ov hidden">
+    <div class="world-wrap">
+      <div class="wc-top">
+        <strong style="color:var(--acid);">WORLD CRAWL</strong>
+        <span id="wc-day" class="wc-stat">Day 1 08:00</span>
+        <span id="wc-fuel" class="wc-stat">Fuel 12</span>
+        <span id="wc-food" class="wc-stat">Food 12</span>
+        <span id="wc-creds" class="wc-stat" style="color:var(--acid);">60 V</span>
+        <span id="wc-biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
+        <button id="wc-btn-menu" type="button" style="margin-left:auto;">Menu</button>
+      </div>
+      <div class="wc-main">
+        <canvas id="wc-cv"></canvas>
+        <aside class="wc-side">
+          <div class="box">
+            <div class="box-head"><span id="wc-node-name">Highrise Hub</span><span id="wc-node-tag">SAFE</span></div>
+            <p id="wc-node-info" style="font-size:10px;line-height:1.45;color:#d6d0c1;margin-bottom:8px;">Click any glowing neighbor hex to travel.</p>
+            <div style="display:grid;gap:5px;">
+              <button id="wc-btn-enter" class="act" type="button">Enter Skirmish</button>
+              <button id="wc-btn-shop" type="button">Trade Gear</button>
+              <button id="wc-btn-recruit" type="button">Recruit Fighter (35 V)</button>
+              <button id="wc-btn-buy-sup" type="button">Buy +4 Fuel &amp; +4 Food (18 V)</button>
+              <button id="wc-btn-rest" type="button">Rest Party (2 Food, Heal +10)</button>
+            </div>
+          </div>
+          <div class="box" style="flex:1;overflow-y:auto;">
+            <div class="box-head"><span>PARTY</span><span id="wc-party-count">3/6</span></div>
+            <div id="wc-party"></div>
+          </div>
+        </aside>
+      </div>
+      <div class="wc-foot">
+        <span id="wc-msg" style="font-size:10px;color:var(--paper);flex:1;">Click an adjacent hex on the map to move your party.</span>
+        <button id="wc-btn-save" type="button" style="background:var(--ochre);">Save Crawl</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div id="shop-ov" class="ov hidden" style="z-index:60;">
+    <div class="ov-card" style="width:min(760px,100%);">
+      <div class="ov-head">
+        <h1 id="shop-title">Highrise Trader</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="shop-creds" style="color:var(--acid);font-size:12px;">60 V</span>
+          <button id="shop-close" type="button">Close</button>
+        </div>
+      </div>
+      <div class="ov-body">
+        <div class="form-row" style="margin-bottom:10px;">
+          <label style="font-size:10px;">Equip Purchases On:</label>
+          <select id="shop-party-sel"></select>
+        </div>
+        <div class="two-col">
+          <div class="box">
+            <div class="box-head"><span>BUY GEAR</span></div>
+            <div id="shop-buy" class="shop-list"></div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span>YOUR PARTY LOADOUT</span></div>
+            <div id="shop-sell" class="shop-list"></div>
+          </div>
         </div>
       </div>
     </div>
   </div>
+
   <script src="tactics.js"></script>
 </body>
 </html>

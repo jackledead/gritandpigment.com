@@ -1,7 +1,51 @@
 [
   {
+    "id": "11mm_vaster_load",
+    "display_name": "11mm Vaster Load",
+    "aliases": [],
+    "eras": [
+      "radiopunk",
+      "ouroboros_lite"
+    ],
+    "category": "Ammo",
+    "icon": "/assets/wiki/11mm.webp",
+    "value": 2,
+    "description": "Medium penetration ammo.",
+    "role": "misc",
+    "ap_cost": 1,
+    "range": 1,
+    "opt_range": 1,
+    "damage": 0,
+    "splash": 0,
+    "knockback": 0,
+    "status": ""
+  },
+  {
+    "id": "12_gauge_buckshot",
+    "display_name": "12 Gauge Buckshot",
+    "aliases": [],
+    "eras": [
+      "radiopunk",
+      "the_apathy",
+      "ouroboros_lite"
+    ],
+    "category": "Ammo",
+    "icon": "/assets/wiki/12gauge.webp",
+    "value": 4,
+    "description": "Shotgun Ammo.",
+    "role": "misc",
+    "ap_cost": 1,
+    "range": 1,
+    "opt_range": 1,
+    "damage": 0,
+    "splash": 0,
+    "knockback": 0,
+    "status": ""
+  },
+  {
     "id": "38_smith_wesson",
     "display_name": ".38 Smith & Wesson",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -12,6 +56,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -20,6 +65,7 @@
   {
     "id": "45_acp_ammo",
     "display_name": ".45 ACP Ammo",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -30,91 +76,16 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
-  },
-  {
-    "id": "11mm_vaster_load",
-    "display_name": "11mm Vaster Load",
-    "eras": [
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Ammo",
-    "icon": "/assets/wiki/11mm.webp",
-    "value": 2,
-    "description": "Medium penetration ammo.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "12_gauge_buckshot",
-    "display_name": "12 Gauge Buckshot",
-    "eras": [
-      "the_apathy",
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Ammo",
-    "icon": "/assets/wiki/12gauge.webp",
-    "value": 4,
-    "description": "Shotgun Ammo.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "crimson_serum",
-    "display_name": "1944 Armored Pact Crimson Serum",
-    "eras": [
-      "the_apathy",
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/red_syringe.webp",
-    "value": 85,
-    "description": "Vitality Serum.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "surge"
-  },
-  {
-    "id": "1944_crimson_serum",
-    "display_name": "1944 Crimson Serum",
-    "eras": [
-      "armor_artillery"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/red_syringe.webp",
-    "value": 10,
-    "description": "Bullrush size/lifesteal serum used by Grandpappy & Duke.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "surge"
   },
   {
     "id": "ale",
     "display_name": "Ale",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -125,6 +96,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -133,6 +105,7 @@
   {
     "id": "arrow",
     "display_name": "Arrow",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -144,36 +117,19 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "mint_luft_cigs",
-    "display_name": "Atlantis Menthol Cigarettes",
-    "eras": [
-      "the_apathy",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/mintlufts.webp",
-    "value": 5,
-    "description": "Get rich on Atlantis 100s.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "bpm_boost"
-  },
-  {
     "id": "battery",
     "display_name": "Battery",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Ammo",
@@ -183,6 +139,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -191,19 +148,21 @@
   {
     "id": "black_serum",
     "display_name": "Black Serum",
+    "aliases": [],
     "eras": [
-      "sand_sword",
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/black_syringe.webp",
     "value": 40,
-    "description": "Poison Serum.",
+    "description": "The prize of most Sunken populae. Heavily addictive. Makes the world fade away.",
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -212,6 +171,7 @@
   {
     "id": "blaster_rifle",
     "display_name": "Blaster Rifle",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -221,7 +181,8 @@
     "description": "Supercharged and lasery.",
     "role": "sniper",
     "ap_cost": 1,
-    "range": 14,
+    "range": 18,
+    "opt_range": 11,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -230,6 +191,7 @@
   {
     "id": "blue_crystal_shards",
     "display_name": "Blue Crystal Shards",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -240,6 +202,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -248,18 +211,20 @@
   {
     "id": "blue_serum",
     "display_name": "Blue Phosphor Radar Serum",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/blue_syringe.webp",
     "value": 45,
-    "description": "See thru walls.",
+    "description": "15% Focus Bullet Time.",
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -268,6 +233,7 @@
   {
     "id": "bone_shards",
     "display_name": "Bone Shards",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -278,6 +244,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -286,17 +253,22 @@
   {
     "id": "boomerang",
     "display_name": "Boomerang",
+    "aliases": [
+      "Wooden Boomerang"
+    ],
     "eras": [
+      "sand_sword",
       "ouroboros_lite"
     ],
-    "category": "Weapon",
-    "icon": "/assets/wiki/lite_boomerang.webp",
-    "value": 45,
-    "description": "",
+    "category": "Ranged",
+    "icon": "/assets/wiki/boomerang.webp",
+    "value": 25,
+    "description": "A wooden throwing stick with a bend, designed for aerodynamics.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
-    "damage": 14,
+    "range": 4,
+    "opt_range": 3,
+    "damage": 20,
     "splash": 0,
     "knockback": 1,
     "status": ""
@@ -304,9 +276,10 @@
   {
     "id": "boomstick",
     "display_name": "Boomstick",
+    "aliases": [],
     "eras": [
-      "armor_artillery",
-      "the_apathy"
+      "the_apathy",
+      "armor_artillery"
     ],
     "category": "Gun",
     "icon": "/assets/wiki/pumpshotgun.webp",
@@ -314,8 +287,9 @@
     "description": "\"Send five shells of 12G buckshot down range faster than I can piss.\" -Moses Browning probably.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
-    "damage": 12,
+    "range": 9,
+    "opt_range": 4,
+    "damage": 15,
     "splash": 0,
     "knockback": 1,
     "status": ""
@@ -323,8 +297,12 @@
   {
     "id": "brass_cavalry_bugle",
     "display_name": "Brass Cavalry Bugle",
+    "aliases": [
+      "Brass Horse Bugle"
+    ],
     "eras": [
-      "sand_sword"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Mount",
     "icon": "/assets/wiki/brass_horse_bugle.webp",
@@ -333,24 +311,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "brass_horse_bugle",
-    "display_name": "Brass Horse Bugle",
-    "eras": [
-      "ouroboros_lite"
-    ],
-    "category": "Weapon",
-    "icon": "/assets/wiki/lite_horse_bugle.webp",
-    "value": 220,
-    "description": "",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -359,6 +320,7 @@
   {
     "id": "broken_armor",
     "display_name": "Broken Armor",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -369,6 +331,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -377,6 +340,7 @@
   {
     "id": "broken_bow",
     "display_name": "Broken Bow",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -387,25 +351,8 @@
     "role": "sniper",
     "ap_cost": 1,
     "range": 14,
+    "opt_range": 8,
     "damage": 15,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "bronze_emerald_ring",
-    "display_name": "Bronze Emerald Ring",
-    "eras": [
-      "ouroboros_lite"
-    ],
-    "category": "Wearable",
-    "icon": "/assets/wiki/lite_emerald_ring.webp",
-    "value": 160,
-    "description": "",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
@@ -413,6 +360,7 @@
   {
     "id": "bronze_kopesh",
     "display_name": "Bronze Kopesh",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -424,6 +372,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -432,16 +381,18 @@
   {
     "id": "bronze_spear",
     "display_name": "Bronze Spear",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
     "category": "Melee",
     "icon": "/assets/wiki/bronzespear.webp",
     "value": 50,
-    "description": "A forged bronze spear with a bladed tip. \"Poke, poke...\\",
+    "description": "A forged bronze spear with a bladed tip. \"Poke, poke...",
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -450,6 +401,7 @@
   {
     "id": "cabbage",
     "display_name": "Cabbage",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -460,6 +412,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -468,10 +421,14 @@
   {
     "id": "chem_fuel_cell",
     "display_name": "Chem-Fuel Cell",
+    "aliases": [
+      "Chemical Cell"
+    ],
     "eras": [
-      "sand_sword",
+      "radiopunk",
       "the_apathy",
-      "radiopunk"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Ammo",
     "icon": "/assets/wiki/chemical_cell.webp",
@@ -480,25 +437,8 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "chemical_cell",
-    "display_name": "Chemical Cell",
-    "eras": [
-      "ouroboros_lite"
-    ],
-    "category": "Ammo",
-    "icon": "/assets/wiki/lite_chem_cell.webp",
-    "value": 8,
-    "description": "",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 10,
     "splash": 0,
     "knockback": 0,
     "status": ""
@@ -506,6 +446,7 @@
   {
     "id": "claw_hammer",
     "display_name": "Claw Hammer",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -516,6 +457,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -524,6 +466,7 @@
   {
     "id": "coffee",
     "display_name": "Coffee",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -534,6 +477,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -542,6 +486,7 @@
   {
     "id": "crimson_crystal_shards",
     "display_name": "Crimson Crystal Shards",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -552,14 +497,41 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
+    "id": "crimson_serum",
+    "display_name": "1944 Armored Pact Crimson Serum",
+    "aliases": [
+      "1944 Crimson Serum"
+    ],
+    "eras": [
+      "radiopunk",
+      "the_apathy",
+      "armor_artillery",
+      "ouroboros_lite"
+    ],
+    "category": "Narcotic",
+    "icon": "/assets/wiki/red_syringe.webp",
+    "value": 85,
+    "description": "Bullrush size/lifesteal serum used by Grandpappy & Duke.",
+    "role": "vice",
+    "ap_cost": 1,
+    "range": 0,
+    "opt_range": 0,
+    "damage": 0,
+    "splash": 0,
+    "knockback": 0,
+    "status": "surge"
+  },
+  {
     "id": "crisp_waterskin",
     "display_name": "Crisp Waterskin",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -571,6 +543,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -579,9 +552,10 @@
   {
     "id": "cyberskull",
     "display_name": "Cyberskull",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Thrown",
@@ -590,33 +564,17 @@
     "description": "A powerful electronic skull, capable of dealing massive damage to electronics when thrown.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
+    "range": 4,
+    "opt_range": 3,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
     "status": ""
   },
   {
-    "id": "debug_brass_cavalry_bugle",
-    "display_name": "DEBUG Brass Cavalry Bugle",
-    "eras": [
-      "sand_sword"
-    ],
-    "category": "Mount",
-    "icon": "/assets/wiki/brass_horse_bugle_debug_ofmanyhorses.webp",
-    "value": 200,
-    "description": "Call your steeds!",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
     "id": "daal_bowl",
     "display_name": "Daal Bowl",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -627,34 +585,16 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": "heal"
   },
   {
-    "id": "debug_syringe",
-    "display_name": "Debug Syringe",
-    "eras": [
-      "sand_sword",
-      "the_apathy",
-      "radiopunk"
-    ],
-    "category": "Consumable",
-    "icon": "/assets/wiki/debug_syringe.webp",
-    "value": 1,
-    "description": "DEBUG, DO NOT USE. HURT-THEM or yourself!",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "surge"
-  },
-  {
     "id": "deck_of_photos",
     "display_name": "Deck of Photos",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -665,24 +605,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "deformed_lead_bullet_projectile",
-    "display_name": "Deformed Lead Bullet Projectile",
-    "eras": [
-      "the_apathy"
-    ],
-    "category": "Evidence",
-    "icon": "/assets/wiki/vredit.webp",
-    "value": 1,
-    "description": "Mushroomed bullet core extracted from impact. Critical ballistics evidence.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -691,9 +614,10 @@
   {
     "id": "dirty_martini",
     "display_name": "Dirty Martini",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -703,6 +627,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -711,6 +636,7 @@
   {
     "id": "driftwood_bow",
     "display_name": "Driftwood Bow",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -721,7 +647,8 @@
     "role": "sniper",
     "ap_cost": 1,
     "range": 14,
-    "damage": 13,
+    "opt_range": 8,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
     "status": ""
@@ -729,6 +656,7 @@
   {
     "id": "duct_tape",
     "display_name": "Duct Tape",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -739,6 +667,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -747,6 +676,7 @@
   {
     "id": "eel54_dmr",
     "display_name": "Eel54 DMR",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -756,7 +686,8 @@
     "description": "A state of the art import SWAT firearm. Uses high power rifle cartridges shipped in as surplass from Desert Storm.",
     "role": "sniper",
     "ap_cost": 1,
-    "range": 14,
+    "range": 18,
+    "opt_range": 11,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -765,6 +696,7 @@
   {
     "id": "everflame",
     "display_name": "Everflame",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -775,24 +707,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "expended_brass_rifle_cartridge",
-    "display_name": "Expended Brass Rifle Cartridge",
-    "eras": [
-      "the_apathy"
-    ],
-    "category": "Evidence",
-    "icon": "/assets/wiki/killersriflecartridge_evidence.webp",
-    "value": 1,
-    "description": "Critical ballistics evidence.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -801,10 +716,11 @@
   {
     "id": "fermented_apple",
     "display_name": "Fermented Apple",
+    "aliases": [],
     "eras": [
-      "sand_sword",
+      "radiopunk",
       "the_apathy",
-      "radiopunk"
+      "sand_sword"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/fermentedapple.webp",
@@ -813,6 +729,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -821,6 +738,7 @@
   {
     "id": "fiberglass_river_rod",
     "display_name": "Fiberglass River Rod",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -831,6 +749,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -839,8 +758,12 @@
   {
     "id": "fine_steel_axe",
     "display_name": "Fine Steel Axe",
+    "aliases": [
+      "Steel Fine Axe"
+    ],
     "eras": [
-      "sand_sword"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Melee",
     "icon": "/assets/wiki/steel_fine_axe.webp",
@@ -849,6 +772,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 16,
     "splash": 0,
     "knockback": 1,
@@ -857,6 +781,7 @@
   {
     "id": "fire_arrow",
     "display_name": "Fire Arrow",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -868,34 +793,23 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "fire_bottle",
-    "display_name": "Fire Bottle",
-    "eras": [
-      "the_apathy"
-    ],
-    "category": "Thrown",
-    "icon": "/assets/wiki/firegrenade.webp",
-    "value": 30,
-    "description": "Big Bada Burn.",
-    "role": "splash",
-    "ap_cost": 1,
-    "range": 8,
-    "damage": 16,
-    "splash": 1,
-    "knockback": 1,
-    "status": "yellow"
-  },
-  {
     "id": "fire_grenade",
     "display_name": "Fire Grenade",
+    "aliases": [
+      "Fire Bottle",
+      "Firesnap Grenade"
+    ],
     "eras": [
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Grenade",
@@ -904,7 +818,8 @@
     "description": "Big Bada Boom.",
     "role": "splash",
     "ap_cost": 1,
-    "range": 8,
+    "range": 9,
+    "opt_range": 6,
     "damage": 16,
     "splash": 1,
     "knockback": 1,
@@ -913,9 +828,10 @@
   {
     "id": "fire_hooch",
     "display_name": "Fire Hooch",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -925,44 +841,29 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": "bpm_boost"
   },
   {
-    "id": "firesnap_grenade",
-    "display_name": "Firesnap Grenade",
-    "eras": [
-      "sand_sword"
-    ],
-    "category": "Ranged",
-    "icon": "/assets/wiki/firegrenade.webp",
-    "value": 35,
-    "description": "Big Bada Boom.",
-    "role": "splash",
-    "ap_cost": 1,
-    "range": 8,
-    "damage": 16,
-    "splash": 1,
-    "knockback": 1,
-    "status": "yellow"
-  },
-  {
     "id": "fists",
     "display_name": "Fists",
+    "aliases": [],
     "eras": [
-      "sand_sword",
+      "radiopunk",
       "the_apathy",
-      "radiopunk"
+      "sand_sword"
     ],
     "category": "Item",
     "icon": "/assets/wiki/lead_pipe.webp",
-    "value": 10,
+    "value": 15,
     "description": "Your natural defense mechanism.",
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -971,9 +872,10 @@
   {
     "id": "flamberge",
     "display_name": "Flamberge",
+    "aliases": [],
     "eras": [
-      "armor_artillery",
-      "the_apathy"
+      "the_apathy",
+      "armor_artillery"
     ],
     "category": "Melee",
     "icon": "/assets/wiki/flamberge.webp",
@@ -982,6 +884,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -990,17 +893,19 @@
   {
     "id": "g_rifle",
     "display_name": "G-Rifle",
+    "aliases": [],
     "eras": [
-      "armor_artillery",
-      "the_apathy"
+      "the_apathy",
+      "armor_artillery"
     ],
     "category": "Gun",
     "icon": "/assets/wiki/carbine.webp",
     "value": 250,
-    "description": "Grandpappy's rifle maybe. A family heriloom...",
+    "description": "Notzi grunt bolt-action rifle (also fielded scoped by snipers).",
     "role": "sniper",
     "ap_cost": 1,
-    "range": 14,
+    "range": 18,
+    "opt_range": 11,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -1009,6 +914,7 @@
   {
     "id": "gas_mask_filter",
     "display_name": "Gas Mask Filter",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -1019,6 +925,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1027,6 +934,7 @@
   {
     "id": "gold",
     "display_name": "Gold",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1037,38 +945,20 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "yellow_serum",
-    "display_name": "Golden Adrenal Biokinetic Serum",
-    "eras": [
-      "the_apathy",
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/yellow_syringe.webp",
-    "value": 95,
-    "description": "Speed Serum. Slow time, risk your heart's health.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "surge"
-  },
-  {
     "id": "golden_apple",
     "display_name": "Golden Apple",
+    "aliases": [],
     "eras": [
-      "sand_sword",
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -1078,6 +968,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1086,10 +977,11 @@
   {
     "id": "green_serum",
     "display_name": "Green Serum",
+    "aliases": [],
     "eras": [
-      "sand_sword",
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -1099,6 +991,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1107,8 +1000,12 @@
   {
     "id": "headwrap",
     "display_name": "Headwrap",
+    "aliases": [
+      "Light Headwrap"
+    ],
     "eras": [
-      "sand_sword"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Wearable",
     "icon": "/assets/wiki/headwrap.webp",
@@ -1117,6 +1014,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1125,10 +1023,11 @@
   {
     "id": "health_kit",
     "display_name": "Health Kit",
+    "aliases": [],
     "eras": [
-      "sand_sword",
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -1138,6 +1037,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1146,6 +1046,7 @@
   {
     "id": "holy_eye_necklace",
     "display_name": "Holy Eye Necklace",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -1156,34 +1057,16 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "vaster_beer",
-    "display_name": "Imported Beer",
-    "eras": [
-      "the_apathy",
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/vasterbeer.webp",
-    "value": 15,
-    "description": "Hops based amber brew from the core of the Highrise.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "bpm_boost"
-  },
-  {
     "id": "iron_akinakes",
     "display_name": "Iron Akinakes",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -1195,6 +1078,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 15,
     "splash": 0,
     "knockback": 1,
@@ -1203,6 +1087,7 @@
   {
     "id": "iron_bat_wand",
     "display_name": "Iron Bat Wand",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -1213,6 +1098,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -1221,6 +1107,7 @@
   {
     "id": "iron_shotel",
     "display_name": "Iron Shotel",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1231,6 +1118,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 13,
     "splash": 0,
     "knockback": 1,
@@ -1239,6 +1127,7 @@
   {
     "id": "iron_wand_of_zapping_bats",
     "display_name": "Iron Wand of Zapping Bats",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1249,6 +1138,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1257,9 +1147,10 @@
   {
     "id": "knife",
     "display_name": "Knife",
+    "aliases": [],
     "eras": [
-      "sand_sword",
       "radiopunk",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Melee",
@@ -1269,6 +1160,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -1277,9 +1169,10 @@
   {
     "id": "lead_pipe",
     "display_name": "Lead Pipe",
+    "aliases": [],
     "eras": [
-      "sand_sword",
       "radiopunk",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Melee",
@@ -1289,51 +1182,16 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
     "status": ""
   },
   {
-    "id": "light_headwrap",
-    "display_name": "Light Headwrap",
-    "eras": [
-      "ouroboros_lite"
-    ],
-    "category": "Wearable",
-    "icon": "/assets/wiki/lite_nomad_wrap.webp",
-    "value": 55,
-    "description": "",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "mg_15",
-    "display_name": "MG 15",
-    "eras": [
-      "armor_artillery",
-      "the_apathy"
-    ],
-    "category": "Gun",
-    "icon": "/assets/wiki/mg15_762_machinegun.webp",
-    "value": 1000,
-    "description": "Vintage full-auto machinegun.",
-    "role": "gun",
-    "ap_cost": 1,
-    "range": 10,
-    "damage": 12,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
     "id": "machete",
     "display_name": "Machete",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -1344,25 +1202,53 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
     "status": ""
   },
   {
-    "id": "mint_luft_cigarettes",
-    "display_name": "Mint Luft Cigarettes",
+    "id": "mg_15",
+    "display_name": "MG 15",
+    "aliases": [],
     "eras": [
+      "the_apathy",
+      "armor_artillery"
+    ],
+    "category": "Gun",
+    "icon": "/assets/wiki/mg15_762_machinegun.webp",
+    "value": 1000,
+    "description": "Vintage full-auto machinegun.",
+    "role": "gun",
+    "ap_cost": 1,
+    "range": 12,
+    "opt_range": 7,
+    "damage": 12,
+    "splash": 0,
+    "knockback": 0,
+    "status": ""
+  },
+  {
+    "id": "mint_luft_cigs",
+    "display_name": "Atlantis Menthol Cigarettes",
+    "aliases": [
+      "Mint Luft Cigarettes"
+    ],
+    "eras": [
+      "radiopunk",
+      "the_apathy",
       "sand_sword",
-      "radiopunk"
+      "ouroboros_lite"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/mintlufts.webp",
-    "value": 10,
+    "value": 5,
     "description": "Vaster Corp approved cigarettes, for a more productive working space.",
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1371,6 +1257,7 @@
   {
     "id": "nato_7_62x51mm_fmj",
     "display_name": "NATO 7.62x51mm FMJ",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -1381,25 +1268,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "vaster_breaching_hook",
-    "display_name": "Nomad Climbing Leash",
-    "eras": [
-      "sand_sword",
-      "ouroboros_lite"
-    ],
-    "category": "Ranged",
-    "icon": "/assets/wiki/nomad_climbing_leash_grappling_hook.webp",
-    "value": 200,
-    "description": "A weighted hook attached to a rope. It's the best way to get around, at least for some tribes.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1408,6 +1277,7 @@
   {
     "id": "nomad_horn_bow",
     "display_name": "Nomad Horn Bow",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -1419,6 +1289,7 @@
     "role": "sniper",
     "ap_cost": 1,
     "range": 14,
+    "opt_range": 8,
     "damage": 20,
     "splash": 0,
     "knockback": 0,
@@ -1427,16 +1298,18 @@
   {
     "id": "oil_flask",
     "display_name": "Oil Flask",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
     "category": "Ammo",
     "icon": "/assets/wiki/vredit.webp",
-    "value": 10,
+    "value": 15,
     "description": "",
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1445,6 +1318,7 @@
   {
     "id": "orange_electrolyte_drink",
     "display_name": "Orange Electrolyte Drink",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -1455,35 +1329,16 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "painkiller",
-    "display_name": "PAINKILLER",
-    "eras": [
-      "sand_sword",
-      "the_apathy",
-      "radiopunk",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/painkiller.webp",
-    "value": 30,
-    "description": "Vaster Brand PAINKILLER. Heal 5 HP, -1 DEX, +2 CON",
-    "role": "heal",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "heal"
-  },
-  {
     "id": "pact_heavy_revolver",
     "display_name": "Pact Heavy Revolver",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -1493,35 +1348,45 @@
     "description": "Well kept for a vintage artifact.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
+    "range": 11,
+    "opt_range": 6,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "paladin_tome",
-    "display_name": "Paladin Tome",
+    "id": "painkiller",
+    "display_name": "PAINKILLER",
+    "aliases": [],
     "eras": [
+      "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
-    "category": "Weapon",
-    "icon": "/assets/wiki/lite_paladin_tome.webp",
-    "value": 190,
-    "description": "",
-    "role": "misc",
+    "category": "Narcotic",
+    "icon": "/assets/wiki/painkiller.webp",
+    "value": 30,
+    "description": "Vaster Brand PAINKILLER. Heal 5 HP, -1 DEX, +2 CON",
+    "role": "heal",
     "ap_cost": 1,
     "range": 1,
-    "damage": 22,
+    "opt_range": 1,
+    "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": ""
+    "status": "heal"
   },
   {
-    "id": "paladin_s_tome_of_truth",
-    "display_name": "Paladin's Tome of Truth",
+    "id": "paladin_tome",
+    "display_name": "Paladin Tome",
+    "aliases": [
+      "Paladin's Tome of Truth"
+    ],
     "eras": [
-      "sand_sword"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Magic",
     "icon": "/assets/wiki/paladintome.webp",
@@ -1530,6 +1395,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1538,53 +1404,38 @@
   {
     "id": "peanut_butter_jar",
     "display_name": "Peanut Butter Jar",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/peanutbutter.webp",
     "value": 25,
-    "description": "\"Fresh grown, Hand sealed.\\",
-    "role": "misc",
+    "description": "\"Fresh grown, Hand sealed.",
+    "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "ruby_pins_cigs",
-    "display_name": "Petrichor Reds Cigarettes",
-    "eras": [
-      "the_apathy",
-      "ouroboros_lite"
-    ],
-    "category": "Narcotic",
-    "icon": "/assets/wiki/rubypins.webp",
-    "value": 5,
-    "description": "A smokier cigarette.",
-    "role": "vice",
-    "ap_cost": 1,
-    "range": 0,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": "bpm_boost"
+    "status": "heal"
   },
   {
     "id": "piece_of_chalk",
     "display_name": "Piece of Chalk",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
     "category": "Tool",
     "icon": "/assets/wiki/chalk.webp",
-    "value": 10,
+    "value": 15,
     "description": "Could be used for marking your way in a maze, or writing your name on an ancient pillar.",
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1593,9 +1444,10 @@
   {
     "id": "pipe_pistol_loaded",
     "display_name": "Pipe Pistol (Loaded)",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Gun",
@@ -1604,7 +1456,8 @@
     "description": "A retrofitted, custom firearm. It looks like it could only fire once before exploding. It contains one round of some sort of handloaded ammunition.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
+    "range": 11,
+    "opt_range": 6,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
@@ -1613,6 +1466,7 @@
   {
     "id": "plant_fibers",
     "display_name": "Plant Fibers",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1623,6 +1477,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1631,6 +1486,7 @@
   {
     "id": "pottery_shards",
     "display_name": "Pottery Shards",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1641,6 +1497,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 5,
     "splash": 0,
     "knockback": 0,
@@ -1649,8 +1506,12 @@
   {
     "id": "pump_shotgun",
     "display_name": "Pump Action Shotgun",
+    "aliases": [
+      "\"Franklin\" Pump Action Shotgun"
+    ],
     "eras": [
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Gun",
@@ -1659,8 +1520,9 @@
     "description": "Boomstick! Takes 12G Shells. The red ones.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
-    "damage": 12,
+    "range": 9,
+    "opt_range": 4,
+    "damage": 15,
     "splash": 0,
     "knockback": 1,
     "status": ""
@@ -1668,6 +1530,7 @@
   {
     "id": "quicksilver_dust",
     "display_name": "Quicksilver Dust",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1678,24 +1541,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "quid",
-    "display_name": "Quid",
-    "eras": [
-      "the_apathy"
-    ],
-    "category": "Currency",
-    "icon": "/assets/wiki/vredit.webp",
-    "value": 1,
-    "description": "Pounds. Quid. Moot currency ultimately.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1704,9 +1550,10 @@
   {
     "id": "radio_meat",
     "display_name": "Radio Meat",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -1716,6 +1563,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1724,18 +1572,20 @@
   {
     "id": "radiosmg",
     "display_name": "RadioSMG",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Gun",
     "icon": "/assets/wiki/radiosmg.webp",
     "value": 95,
-    "description": "Supercharged.",
+    "description": "Supercharged street trash.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
+    "range": 12,
+    "opt_range": 7,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
@@ -1744,6 +1594,7 @@
   {
     "id": "raptor_ossuary_flute",
     "display_name": "Raptor Ossuary Flute",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1754,6 +1605,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1762,6 +1614,7 @@
   {
     "id": "raw_fruit",
     "display_name": "Raw Fruit",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1772,6 +1625,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1780,6 +1634,7 @@
   {
     "id": "raw_gobloinoid_meat",
     "display_name": "Raw Gobloinoid Meat",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1790,6 +1645,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1798,6 +1654,7 @@
   {
     "id": "raw_mutant_meat",
     "display_name": "Raw Mutant Meat",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1808,6 +1665,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1816,6 +1674,7 @@
   {
     "id": "raw_red_meat",
     "display_name": "Raw Red Meat",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -1827,6 +1686,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1835,6 +1695,7 @@
   {
     "id": "red_crystal",
     "display_name": "Red Crystal",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -1845,6 +1706,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1853,6 +1715,7 @@
   {
     "id": "rot_meat",
     "display_name": "Rot Meat",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -1864,16 +1727,22 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": "heal"
   },
   {
-    "id": "ruby_pins_cigarettes",
-    "display_name": "Ruby Pins Cigarettes",
+    "id": "ruby_pins_cigs",
+    "display_name": "Petrichor Reds Cigarettes",
+    "aliases": [
+      "Ruby Pins Cigarettes"
+    ],
     "eras": [
-      "radiopunk"
+      "radiopunk",
+      "the_apathy",
+      "ouroboros_lite"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/rubypins.webp",
@@ -1882,6 +1751,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1890,34 +1760,61 @@
   {
     "id": "rusted_sword",
     "display_name": "Rusted Sword",
+    "aliases": [],
     "eras": [
       "armor_artillery"
     ],
     "category": "Melee",
     "icon": "/assets/wiki/flamberge.webp",
-    "value": 10,
+    "value": 15,
     "description": "Jagged trench blade (+30% dmg).",
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
-    "damage": 130,
+    "opt_range": 1,
+    "damage": 22,
     "splash": 0,
     "knockback": 1,
     "status": ""
   },
   {
-    "id": "rusty_bronze_breastplate",
-    "display_name": "Rusty Bronze Breastplate",
+    "id": "rusty_bronze_and_emerald_ring",
+    "display_name": "Rusty Bronze and Emerald Ring",
+    "aliases": [
+      "Bronze Emerald Ring"
+    ],
+    "eras": [
+      "sand_sword",
+      "ouroboros_lite"
+    ],
+    "category": "Wearable",
+    "icon": "/assets/wiki/rustybronzeandemeraldring.webp",
+    "value": 340,
+    "description": "An old piece of enchanted jewelry. Allows the wearer to always see the Undead.",
+    "role": "misc",
+    "ap_cost": 1,
+    "range": 1,
+    "opt_range": 1,
+    "damage": 0,
+    "splash": 0,
+    "knockback": 0,
+    "status": ""
+  },
+  {
+    "id": "rusty_bronze_and_topaz_necklace",
+    "display_name": "Rusty Bronze and Topaz Necklace",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
     "category": "Wearable",
-    "icon": "/assets/wiki/rustybronzebreastplate.webp",
-    "value": 50,
-    "description": "An old piece of chest armor, made from decaying bronze.",
+    "icon": "/assets/wiki/rustybronzeornatenecklace.webp",
+    "value": 200,
+    "description": "An old piece of enchanted jewelry. Enhances abilities.",
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1926,26 +1823,12 @@
   {
     "id": "rusty_bronze_greaves",
     "display_name": "Rusty Bronze Greaves",
-    "eras": [
-      "ouroboros_lite"
+    "aliases": [
+      "Rusty Bronze Greaves and Sandals"
     ],
-    "category": "Wearable",
-    "icon": "/assets/wiki/lite_rusty_greaves.webp",
-    "value": 85,
-    "description": "",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "rusty_bronze_greaves_and_sandals",
-    "display_name": "Rusty Bronze Greaves and Sandals",
     "eras": [
-      "sand_sword"
+      "sand_sword",
+      "ouroboros_lite"
     ],
     "category": "Wearable",
     "icon": "/assets/wiki/rustybronzegreaves.webp",
@@ -1954,6 +1837,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1962,6 +1846,7 @@
   {
     "id": "rusty_bronze_helm",
     "display_name": "Rusty Bronze Helm",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -1973,6 +1858,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -1981,6 +1867,7 @@
   {
     "id": "rusty_bronze_longsword",
     "display_name": "Rusty Bronze Longsword",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -1991,6 +1878,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 10,
     "splash": 0,
     "knockback": 1,
@@ -1999,52 +1887,21 @@
   {
     "id": "rusty_bronze_plate",
     "display_name": "Rusty Bronze Plate",
+    "aliases": [
+      "Rusty Bronze Breastplate"
+    ],
     "eras": [
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Wearable",
-    "icon": "/assets/wiki/lite_rusty_plate.webp",
-    "value": 130,
-    "description": "",
+    "icon": "/assets/wiki/rustybronzebreastplate.webp",
+    "value": 50,
+    "description": "An old piece of chest armor, made from decaying bronze.",
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "rusty_bronze_and_emerald_ring",
-    "display_name": "Rusty Bronze and Emerald Ring",
-    "eras": [
-      "sand_sword"
-    ],
-    "category": "Wearable",
-    "icon": "/assets/wiki/rustybronzeandemeraldring.webp",
-    "value": 340,
-    "description": "An old piece of enchanted jewelry. Allows the wearer to always see the Undead.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "rusty_bronze_and_topaz_necklace",
-    "display_name": "Rusty Bronze and Topaz Necklace",
-    "eras": [
-      "sand_sword"
-    ],
-    "category": "Wearable",
-    "icon": "/assets/wiki/rustybronzeornatenecklace.webp",
-    "value": 200,
-    "description": "An old piece of enchanted jewelry. Enhances abilities.",
-    "role": "misc",
-    "ap_cost": 1,
-    "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2053,6 +1910,7 @@
   {
     "id": "salted_skewer",
     "display_name": "Salted Skewer",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2064,6 +1922,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2072,6 +1931,7 @@
   {
     "id": "scrap_bone",
     "display_name": "Scrap Bone",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -2082,6 +1942,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2090,6 +1951,7 @@
   {
     "id": "scrap_bronze",
     "display_name": "Scrap Bronze",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2101,6 +1963,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2109,6 +1972,7 @@
   {
     "id": "scrap_cloth",
     "display_name": "Scrap Cloth",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2119,6 +1983,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2127,6 +1992,7 @@
   {
     "id": "scrap_cordage",
     "display_name": "Scrap Cordage",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2137,6 +2003,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2145,6 +2012,7 @@
   {
     "id": "scrap_fur",
     "display_name": "Scrap Fur",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2155,6 +2023,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2163,6 +2032,7 @@
   {
     "id": "scrap_iron",
     "display_name": "Scrap Iron",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2174,6 +2044,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2182,6 +2053,7 @@
   {
     "id": "scrap_skin",
     "display_name": "Scrap Skin",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2192,6 +2064,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2200,6 +2073,7 @@
   {
     "id": "scrap_steel",
     "display_name": "Scrap Steel",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2210,6 +2084,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2218,6 +2093,7 @@
   {
     "id": "scrap_wood",
     "display_name": "Scrap Wood",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -2228,6 +2104,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2236,6 +2113,7 @@
   {
     "id": "scribe_chalk",
     "display_name": "Scribe Chalk",
+    "aliases": [],
     "eras": [
       "ouroboros_lite"
     ],
@@ -2246,6 +2124,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2254,6 +2133,7 @@
   {
     "id": "sealed_mre_sage_pate",
     "display_name": "Sealed MRE: Sage Pate",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2264,6 +2144,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2272,27 +2153,30 @@
   {
     "id": "seaman_crackers",
     "display_name": "Seaman Crackers",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
     "category": "Narcotic",
     "icon": "/assets/wiki/seaman_crackers.webp",
     "value": 15,
-    "description": "\"Salted, Hand baked.\\",
-    "role": "misc",
+    "description": "\"Salted, Hand baked.",
+    "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
-    "status": ""
+    "status": "heal"
   },
   {
     "id": "shock_javelin",
     "display_name": "Shock Javelin",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Thrown",
@@ -2301,7 +2185,8 @@
     "description": "A makeshift shocking/stabbing weapon. Deals massive damage to robotics! LMB melee, RMB to throw.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
+    "range": 4,
+    "opt_range": 3,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -2310,6 +2195,7 @@
   {
     "id": "shovel",
     "display_name": "Shovel",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2320,6 +2206,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -2328,6 +2215,7 @@
   {
     "id": "shuriken",
     "display_name": "Shuriken",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2337,7 +2225,8 @@
     "description": "Backyard mall ninja star.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
+    "range": 4,
+    "opt_range": 3,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -2346,16 +2235,18 @@
   {
     "id": "skull",
     "display_name": "Skull",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
     "category": "Trophy",
     "icon": "/assets/wiki/skull.webp",
-    "value": 10,
+    "value": 15,
     "description": "A humanoid skull. It smells like there's still some brains inside.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
+    "range": 4,
+    "opt_range": 3,
     "damage": 15,
     "splash": 0,
     "knockback": 1,
@@ -2364,6 +2255,7 @@
   {
     "id": "slice_of_cheesecake",
     "display_name": "Slice of Cheesecake",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2374,6 +2266,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2382,6 +2275,7 @@
   {
     "id": "steel_bastard_sword",
     "display_name": "Steel Bastard Sword",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2393,6 +2287,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 15,
     "splash": 0,
     "knockback": 1,
@@ -2401,6 +2296,7 @@
   {
     "id": "steel_falchion",
     "display_name": "Steel Falchion",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2411,25 +2307,8 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 11,
-    "splash": 0,
-    "knockback": 1,
-    "status": ""
-  },
-  {
-    "id": "steel_fine_axe",
-    "display_name": "Steel Fine Axe",
-    "eras": [
-      "ouroboros_lite"
-    ],
-    "category": "Weapon",
-    "icon": "/assets/wiki/lite_steel_fine_axe.webp",
-    "value": 140,
-    "description": "",
-    "role": "melee",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 20,
     "splash": 0,
     "knockback": 1,
     "status": ""
@@ -2437,16 +2316,18 @@
   {
     "id": "sticky_grenade",
     "display_name": "Sticky Grenade",
+    "aliases": [],
     "eras": [
       "armor_artillery"
     ],
     "category": "Thrown",
     "icon": "/assets/wiki/firegrenade.webp",
-    "value": 10,
+    "value": 15,
     "description": "Cookable 2.5s trench explosive.",
     "role": "splash",
     "ap_cost": 1,
-    "range": 8,
+    "range": 9,
+    "opt_range": 6,
     "damage": 16,
     "splash": 1,
     "knockback": 1,
@@ -2455,6 +2336,7 @@
   {
     "id": "strong_brandy",
     "display_name": "Strong Brandy",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2465,6 +2347,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2473,6 +2356,7 @@
   {
     "id": "throwing_axe",
     "display_name": "Throwing Axe",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2483,7 +2367,8 @@
     "description": "A forged metal axe, shaped and hafted for throwing.",
     "role": "melee",
     "ap_cost": 1,
-    "range": 1,
+    "range": 4,
+    "opt_range": 3,
     "damage": 18,
     "splash": 0,
     "knockback": 1,
@@ -2492,10 +2377,11 @@
   {
     "id": "timebomb_cocktail",
     "display_name": "Timebomb Cocktail",
+    "aliases": [],
     "eras": [
-      "sand_sword",
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
+      "sand_sword",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -2505,6 +2391,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2513,6 +2400,7 @@
   {
     "id": "toad_ocarina",
     "display_name": "Toad Ocarina",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2524,6 +2412,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2532,6 +2421,7 @@
   {
     "id": "toothpicks",
     "display_name": "Toothpicks",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2542,6 +2432,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2550,6 +2441,7 @@
   {
     "id": "trash_bag",
     "display_name": "Trash Bag",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2560,6 +2452,7 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2568,6 +2461,7 @@
   {
     "id": "utility_knife",
     "display_name": "Utility Knife",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2578,6 +2472,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -2586,6 +2481,7 @@
   {
     "id": "vaster_auto_pistol",
     "display_name": "Vaster Auto Pistol",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
@@ -2595,26 +2491,52 @@
     "description": "\"Interchangable system .38S&W for 11mmV\" it reads.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
+    "range": 11,
+    "opt_range": 6,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "vaster_carbine_m30",
-    "display_name": "Vaster Carbine M30",
+    "id": "vaster_beer",
+    "display_name": "Imported Beer",
+    "aliases": [],
     "eras": [
+      "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
-    "category": "Weapon",
-    "icon": "/assets/wiki/lite_carbine.webp",
-    "value": 160,
-    "description": "",
-    "role": "sniper",
+    "category": "Narcotic",
+    "icon": "/assets/wiki/vasterbeer.webp",
+    "value": 15,
+    "description": "Hops based amber brew from the core of the Highrise.",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 14,
-    "damage": 18,
+    "range": 0,
+    "opt_range": 0,
+    "damage": 0,
+    "splash": 0,
+    "knockback": 0,
+    "status": "bpm_boost"
+  },
+  {
+    "id": "vaster_breaching_hook",
+    "display_name": "Nomad Climbing Leash",
+    "aliases": [],
+    "eras": [
+      "sand_sword",
+      "ouroboros_lite"
+    ],
+    "category": "Ranged",
+    "icon": "/assets/wiki/nomad_climbing_leash_grappling_hook.webp",
+    "value": 200,
+    "description": "A weighted hook attached to a rope. It's the best way to get around, at least for some tribes.",
+    "role": "misc",
+    "ap_cost": 1,
+    "range": 1,
+    "opt_range": 1,
+    "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
@@ -2622,9 +2544,13 @@
   {
     "id": "vaster_carbine_model_30",
     "display_name": "Vaster Carbine Model 30",
+    "aliases": [
+      "Vaster Carbine M30"
+    ],
     "eras": [
+      "radiopunk",
       "the_apathy",
-      "radiopunk"
+      "ouroboros_lite"
     ],
     "category": "Gun",
     "icon": "/assets/wiki/carbine.webp",
@@ -2632,7 +2558,8 @@
     "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
     "role": "sniper",
     "ap_cost": 1,
-    "range": 14,
+    "range": 18,
+    "opt_range": 11,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -2641,9 +2568,10 @@
   {
     "id": "vaster_chemthrower",
     "display_name": "Vaster Chemthrower",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Gun",
@@ -2652,7 +2580,8 @@
     "description": "Melt them with science!",
     "role": "splash",
     "ap_cost": 1,
-    "range": 8,
+    "range": 9,
+    "opt_range": 6,
     "damage": 16,
     "splash": 1,
     "knockback": 1,
@@ -2661,6 +2590,7 @@
   {
     "id": "vaster_police_pistol",
     "display_name": "Vaster Police Pistol",
+    "aliases": [],
     "eras": [
       "radiopunk",
       "ouroboros_lite"
@@ -2671,26 +2601,8 @@
     "description": "Freeze! Fires 11mm. Fast.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
-    "damage": 12,
-    "splash": 0,
-    "knockback": 0,
-    "status": ""
-  },
-  {
-    "id": "vaster_swat_breaching_hook",
-    "display_name": "Vaster SWAT Breaching Hook",
-    "eras": [
-      "the_apathy",
-      "radiopunk"
-    ],
-    "category": "Gun",
-    "icon": "/assets/wiki/vaster_breaching_hook.webp",
-    "value": 90,
-    "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
-    "role": "gun",
-    "ap_cost": 1,
-    "range": 10,
+    "range": 11,
+    "opt_range": 6,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
@@ -2699,9 +2611,10 @@
   {
     "id": "vaster_sardines",
     "display_name": "Vaster Sardines",
+    "aliases": [],
     "eras": [
-      "the_apathy",
       "radiopunk",
+      "the_apathy",
       "ouroboros_lite"
     ],
     "category": "Narcotic",
@@ -2711,6 +2624,7 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2719,6 +2633,7 @@
   {
     "id": "vaster_spinach",
     "display_name": "Vaster Spinach",
+    "aliases": [],
     "eras": [
       "radiopunk",
       "ouroboros_lite"
@@ -2730,26 +2645,29 @@
     "role": "heal",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": "heal"
   },
   {
-    "id": "vredit",
-    "display_name": "Vredit",
+    "id": "vaster_swat_breaching_hook",
+    "display_name": "Vaster SWAT Breaching Hook",
+    "aliases": [],
     "eras": [
       "radiopunk",
-      "ouroboros_lite"
+      "the_apathy"
     ],
-    "category": "Currency",
-    "icon": "/assets/wiki/vredit.webp",
-    "value": 1,
-    "description": "Vaster Credits or \"V\". Currency of the HIGHRISE.",
-    "role": "misc",
+    "category": "Gun",
+    "icon": "/assets/wiki/vaster_breaching_hook.webp",
+    "value": 90,
+    "description": "A mass-manufactured general purpose medium-range firearm. State of the art in its day.",
+    "role": "gun",
     "ap_cost": 1,
-    "range": 1,
-    "damage": 0,
+    "range": 11,
+    "opt_range": 6,
+    "damage": 12,
     "splash": 0,
     "knockback": 0,
     "status": ""
@@ -2757,9 +2675,10 @@
   {
     "id": "warhammer",
     "display_name": "Warhammer",
+    "aliases": [],
     "eras": [
-      "armor_artillery",
-      "the_apathy"
+      "the_apathy",
+      "armor_artillery"
     ],
     "category": "Melee",
     "icon": "/assets/wiki/steel_fine_axe.webp",
@@ -2768,6 +2687,7 @@
     "role": "melee",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 12,
     "splash": 0,
     "knockback": 1,
@@ -2776,16 +2696,18 @@
   {
     "id": "webley_revolver",
     "display_name": "Webley Revolver",
+    "aliases": [],
     "eras": [
       "the_apathy"
     ],
     "category": "Gun",
     "icon": "/assets/wiki/policepistol.webp",
     "value": 70,
-    "description": "\"Fire me.\\",
+    "description": "\"Fire me.",
     "role": "gun",
     "ap_cost": 1,
-    "range": 10,
+    "range": 11,
+    "opt_range": 6,
     "damage": 12,
     "splash": 0,
     "knockback": 0,
@@ -2794,6 +2716,7 @@
   {
     "id": "wine_flask",
     "display_name": "Wine Flask",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2804,6 +2727,7 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
@@ -2812,6 +2736,7 @@
   {
     "id": "wood_chunks",
     "display_name": "Wood Chunks",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2822,32 +2747,16 @@
     "role": "misc",
     "ap_cost": 1,
     "range": 1,
+    "opt_range": 1,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": ""
   },
   {
-    "id": "wooden_boomerang",
-    "display_name": "Wooden Boomerang",
-    "eras": [
-      "sand_sword"
-    ],
-    "category": "Ranged",
-    "icon": "/assets/wiki/boomerang.webp",
-    "value": 25,
-    "description": "A wooden throwing stick with a bend, designed for aerodynamics.",
-    "role": "melee",
-    "ap_cost": 1,
-    "range": 1,
-    "damage": 20,
-    "splash": 0,
-    "knockback": 1,
-    "status": ""
-  },
-  {
     "id": "wooden_bow",
     "display_name": "Wooden Bow",
+    "aliases": [],
     "eras": [
       "sand_sword",
       "ouroboros_lite"
@@ -2859,6 +2768,7 @@
     "role": "sniper",
     "ap_cost": 1,
     "range": 14,
+    "opt_range": 8,
     "damage": 15,
     "splash": 0,
     "knockback": 0,
@@ -2867,6 +2777,7 @@
   {
     "id": "wooden_tobacco_pipe",
     "display_name": "Wooden Tobacco Pipe",
+    "aliases": [],
     "eras": [
       "sand_sword"
     ],
@@ -2877,27 +2788,32 @@
     "role": "vice",
     "ap_cost": 1,
     "range": 0,
+    "opt_range": 0,
     "damage": 0,
     "splash": 0,
     "knockback": 0,
     "status": "bpm_boost"
   },
   {
-    "id": "franklin_pump_action_shotgun",
-    "display_name": "\"Franklin\" Pump Action Shotgun",
+    "id": "yellow_serum",
+    "display_name": "Golden Adrenal Biokinetic Serum",
+    "aliases": [],
     "eras": [
-      "the_apathy"
+      "radiopunk",
+      "the_apathy",
+      "ouroboros_lite"
     ],
-    "category": "Gun",
-    "icon": "/assets/wiki/pumpshotgun.webp",
-    "value": 100,
-    "description": "Boomstick! Takes 12G Shells. The red ones.",
-    "role": "gun",
+    "category": "Narcotic",
+    "icon": "/assets/wiki/yellow_syringe.webp",
+    "value": 95,
+    "description": "Speed Serum. Slow time, risk your heart's health.",
+    "role": "vice",
     "ap_cost": 1,
-    "range": 10,
-    "damage": 12,
+    "range": 0,
+    "opt_range": 0,
+    "damage": 0,
     "splash": 0,
-    "knockback": 1,
-    "status": ""
+    "knockback": 0,
+    "status": "surge"
   }
 ]

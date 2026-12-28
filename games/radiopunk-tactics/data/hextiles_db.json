@@ -1,0 +1,454 @@
+{
+  "tile_w": 96,
+  "tile_h": 83,
+  "orientation": "flat-top",
+  "format": "png",
+  "total": 319,
+  "categories": {
+    "abstract_dark": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Dark/Jacklecha%20Tileset%201104.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Dark/Jacklecha%20Tileset%201105.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Dark/Jacklecha%20Tileset%201106.png"
+    ],
+    "abstract_light": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Light/Jacklecha%20Tileset%202104.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Light/Jacklecha%20Tileset%202105.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Abstract%20Grids/Light/Jacklecha%20Tileset%202106.png"
+    ],
+    "blank": [
+      "/games/radiopunk-tactics/assets/hextiles/Blank/Jacklecha%20Tileset%202047.png"
+    ],
+    "boat": [
+      "/games/radiopunk-tactics/assets/hextiles/Boats/Jacklecha%20Tileset%202029.png",
+      "/games/radiopunk-tactics/assets/hextiles/Boats/Jacklecha%20Tileset%202030.png",
+      "/games/radiopunk-tactics/assets/hextiles/Boats/Jacklecha%20Tileset%202031.png"
+    ],
+    "chevrons": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201005.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201006.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201007.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201008.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201009.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201143.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%201144.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202005.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202006.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202007.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202008.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202009.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202143.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Chevrons/Jacklecha%20Tileset%202144.png"
+    ],
+    "city": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/City/Jacklecha%20Tileset%201029.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/City/Jacklecha%20Tileset%201030.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/City/Jacklecha%20Tileset%201031.png"
+    ],
+    "cracked": [
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201014.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201015.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201016.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201017.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201018.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201019.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201020.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201021.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%201145.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202014.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202015.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202016.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202017.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202018.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202019.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202020.png",
+      "/games/radiopunk-tactics/assets/hextiles/Cracked%20Earth/Jacklecha%20Tileset%202021.png"
+    ],
+    "crater": [
+      "/games/radiopunk-tactics/assets/hextiles/Craters/mat/Jacklecha%20Tileset%201023.png",
+      "/games/radiopunk-tactics/assets/hextiles/Craters/mat/Jacklecha%20Tileset%202023.png",
+      "/games/radiopunk-tactics/assets/hextiles/Craters/reflective/Jacklecha%20Tileset%201022.png",
+      "/games/radiopunk-tactics/assets/hextiles/Craters/reflective/Jacklecha%20Tileset%202022.png"
+    ],
+    "crops": [
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%201131.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%201132.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%201134.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%202132.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%202134.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/natural%20colors/Jacklecha%20Tileset%202135.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/unnatural%20colors/Jacklecha%20Tileset%201133.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/unnatural%20colors/Jacklecha%20Tileset%201135.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/unnatural%20colors/Jacklecha%20Tileset%202133.png"
+    ],
+    "crops_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/overlay/Jacklecha%20Tileset%202068.png",
+      "/games/radiopunk-tactics/assets/hextiles/Fields%20and%20Crops/overlay/Jacklecha%20Tileset%202131.png"
+    ],
+    "dense_city": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/Dense%20City/Jacklecha%20Tileset%201010.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/Dense%20City/Jacklecha%20Tileset%201011.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/Dense%20City/Jacklecha%20Tileset%201012.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/City/Dense%20City/Jacklecha%20Tileset%201013.png"
+    ],
+    "dirt_road": [
+      "/games/radiopunk-tactics/assets/hextiles/Dirt%20Roads/Jacklecha%20Tileset%20401.png",
+      "/games/radiopunk-tactics/assets/hextiles/Dirt%20Roads/Jacklecha%20Tileset%20406.png"
+    ],
+    "dock": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Dock/Jacklecha%20Tileset%202013.png"
+    ],
+    "dwell": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/A%20Style/Jacklecha%20Tileset%201066.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/A%20Style/Jacklecha%20Tileset%201067.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/A%20Style/Jacklecha%20Tileset%201068.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/B%20Style/Jacklecha%20Tileset%201024.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/B%20Style/Jacklecha%20Tileset%201025.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/B%20Style/Jacklecha%20Tileset%201026.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/B%20Style/Jacklecha%20Tileset%201146.png"
+    ],
+    "dwell_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Black/Jacklecha%20Tileset%202024.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Black/Jacklecha%20Tileset%202025.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Black/Jacklecha%20Tileset%202146.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Colorful/Jacklecha%20Tileset%202026.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Colorful/Jacklecha%20Tileset%202066.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Abstract%20Dwellings/Overlay/Colorful/Jacklecha%20Tileset%202067.png"
+    ],
+    "fantasy_city": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Fantasy%20Pixel/Jacklecha%20Tileset%202010.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Fantasy%20Pixel/Jacklecha%20Tileset%202011.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Fantasy%20Pixel/Jacklecha%20Tileset%202012.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Fantasy%20Pixel/Jacklecha%20Tileset%20307.png"
+    ],
+    "fire": [
+      "/games/radiopunk-tactics/assets/hextiles/Fire/Jacklecha%20Tileset%20302.png"
+    ],
+    "flowers_cold": [
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Cold/Jacklecha%20Tileset%202053.png",
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Cold/Jacklecha%20Tileset%202054.png",
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Cold/Jacklecha%20Tileset%202055.png"
+    ],
+    "flowers_warm": [
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Warm/Jacklecha%20Tileset%201053.png",
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Warm/Jacklecha%20Tileset%201054.png",
+      "/games/radiopunk-tactics/assets/hextiles/Flowers/Warm/Jacklecha%20Tileset%201055.png"
+    ],
+    "forest_green": [
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Greenish/Jacklecha%20Tileset%201062.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Greenish/Jacklecha%20Tileset%201113.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Greenish/Jacklecha%20Tileset%201114.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Greenish/Jacklecha%20Tileset%202062.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Green/Jacklecha%20Tileset%201126.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Green/Jacklecha%20Tileset%202126.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Green/Jacklecha%20Tileset%202127.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Green/Jacklecha%20Tileset%202128.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Unnatural%20Colors/Cold/Jacklecha%20Tileset%201125.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Unnatural%20Colors/Cold/Jacklecha%20Tileset%202125.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Unnatural%20Colors/Jacklecha%20Tileset%201128.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20C/Jacklecha%20Tileset%202038.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20C/Jacklecha%20Tileset%202039.png"
+    ],
+    "forest_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A%20Overlay/Jacklecha%20Tileset%202113.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A%20Overlay/Jacklecha%20Tileset%202114.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A%20Overlay/Jacklecha%20Tileset%202130.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Overlay/Jacklecha%20Tileset%202124.png"
+    ],
+    "forest_snow": [
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Snow/Jacklecha%20Tileset%201124.png"
+    ],
+    "forest_warm": [
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Brown%20and%20Yellow/Jacklecha%20Tileset%201071.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Brown%20and%20Yellow/Jacklecha%20Tileset%201130.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20A/Style%20A/Brown%20and%20Yellow/Jacklecha%20Tileset%202071.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Warm/Jacklecha%20Tileset%201127.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Warm/Jacklecha%20Tileset%201129.png",
+      "/games/radiopunk-tactics/assets/hextiles/Foresty/Style%20B/Natural%20Colors/Warm/Jacklecha%20Tileset%202129.png"
+    ],
+    "glacier_blue": [
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Glacier/Blue/Jacklecha%20Tileset%201063.png",
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Glacier/Blue/Jacklecha%20Tileset%202063.png"
+    ],
+    "glacier_white": [
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Glacier/White/Jacklecha%20Tileset%201064.png",
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Glacier/White/Jacklecha%20Tileset%202064.png"
+    ],
+    "grass_dark": [
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dark/Jacklecha%20Tileset%201048.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dark/Jacklecha%20Tileset%202048.png"
+    ],
+    "grass_dry": [
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dry/Jacklecha%20Tileset%201034.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dry/Jacklecha%20Tileset%201049.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dry/Jacklecha%20Tileset%201052.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Dry/Jacklecha%20Tileset%202052.png"
+    ],
+    "grass_green": [
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Green/Jacklecha%20Tileset%201041.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Green/Jacklecha%20Tileset%202034.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Green/Jacklecha%20Tileset%202049.png",
+      "/games/radiopunk-tactics/assets/hextiles/Grassy/Jacklecha%20Tileset%202041.png"
+    ],
+    "marker": [
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201002.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201003.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201004.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201027.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201028.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201033.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201042.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201043.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201044.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201045.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201046.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201074.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201075.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201076.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201077.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201078.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201079.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201080.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201081.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201096.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201097.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201098.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%201099.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202002.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202003.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202004.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202027.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202028.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202042.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202044.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202045.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202046.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202074.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202075.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202076.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202079.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202080.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202081.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202084.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202085.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202086.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202087.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202096.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202097.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202098.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202099.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202148.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202149.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202151.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%202153.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%20402.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%20403.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%20404.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%20408.png",
+      "/games/radiopunk-tactics/assets/hextiles/Markers/Jacklecha%20Tileset%20409.png"
+    ],
+    "misc": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Blurry%20Terrain/Jacklecha%20Tileset%201084.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Blurry%20Terrain/Jacklecha%20Tileset%201085.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Blurry%20Terrain/Jacklecha%20Tileset%201086.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Blurry%20Terrain/Jacklecha%20Tileset%201087.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Eagles/Jacklecha%20Tileset%201036.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Eagles/Jacklecha%20Tileset%201037.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Eagles/Jacklecha%20Tileset%202036.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Eagles/Jacklecha%20Tileset%202037.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201115.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201116.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201117.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201118.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201119.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201120.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201121.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201122.png",
+      "/games/radiopunk-tactics/assets/hextiles/Text%20Boxes/Jacklecha%20Tileset%201123.png",
+      "/games/radiopunk-tactics/assets/hextiles/Weather/Jacklecha%20Tileset%20308.png"
+    ],
+    "modern_city": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Modern/Jacklecha%20Tileset%20407.png"
+    ],
+    "overlay_terrain": [
+      "/games/radiopunk-tactics/assets/hextiles/Terrain%20Overlays/Jacklecha%20Tileset%202033.png",
+      "/games/radiopunk-tactics/assets/hextiles/Terrain%20Overlays/Jacklecha%20Tileset%202043.png",
+      "/games/radiopunk-tactics/assets/hextiles/Terrain%20Overlays/Jacklecha%20Tileset%202077.png",
+      "/games/radiopunk-tactics/assets/hextiles/Terrain%20Overlays/Jacklecha%20Tileset%202078.png"
+    ],
+    "overlay_texture": [
+      "/games/radiopunk-tactics/assets/hextiles/Texture%20Overlays/Jacklecha%20Tileset%202145.png"
+    ],
+    "river": [
+      "/games/radiopunk-tactics/assets/hextiles/Rivers/Jacklecha%20Tileset%20300.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rivers/Jacklecha%20Tileset%20301.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rivers/Jacklecha%20Tileset%20305.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rivers/Jacklecha%20Tileset%20306.png"
+    ],
+    "road": [
+      "/games/radiopunk-tactics/assets/hextiles/Roads/Jacklecha%20Tileset%20400.png",
+      "/games/radiopunk-tactics/assets/hextiles/Roads/Jacklecha%20Tileset%20405.png"
+    ],
+    "rock_blue": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Blues/Jacklecha%20Tileset%201057.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Blues/Jacklecha%20Tileset%202057.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Blues/Jacklecha%20Tileset%202147.png"
+    ],
+    "rock_gray": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Gray/Jacklecha%20Tileset%201056.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Gray/Jacklecha%20Tileset%202056.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Gray/Jacklecha%20Tileset%202150.png"
+    ],
+    "rock_graybrown": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201038.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201039.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201040.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201070.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201147.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201148.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201149.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%201150.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%202035.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/GrayBrown/Jacklecha%20Tileset%202070.png"
+    ],
+    "rock_orange": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Orange/Jacklecha%20Tileset%201032.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Orange/Jacklecha%20Tileset%202032.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Orange/Jacklecha%20Tileset%202040.png"
+    ],
+    "rock_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Overlay/Jacklecha%20Tileset%202043.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Overlay/Jacklecha%20Tileset%202154.png"
+    ],
+    "rock_red": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Dark/Jacklecha%20Tileset%201069.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Dark/Jacklecha%20Tileset%201083.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Dark/Jacklecha%20Tileset%202069.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Dark/Jacklecha%20Tileset%202083.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Red/Jacklecha%20Tileset%201082.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Reds/Red/Jacklecha%20Tileset%202082.png"
+    ],
+    "rock_yellow": [
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Yellows/Jacklecha%20Tileset%201035.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Yellows/Jacklecha%20Tileset%201112.png",
+      "/games/radiopunk-tactics/assets/hextiles/Rocky/Yellows/Jacklecha%20Tileset%202112.png"
+    ],
+    "rural_cold": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Cold%20Rural/Jacklecha%20Tileset%201058.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Cold%20Rural/Jacklecha%20Tileset%201089.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Cold%20Rural/Jacklecha%20Tileset%201153.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Cold%20Rural/Jacklecha%20Tileset%202058.png"
+    ],
+    "rural_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/rural%20overlay/Jacklecha%20Tileset%202152.png"
+    ],
+    "rural_warm": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Warm%20Rural/Jacklecha%20Tileset%201088.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Warm%20Rural/Jacklecha%20Tileset%201152.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Warm%20Rural/Jacklecha%20Tileset%202088.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Rural/Warm%20Rural/Jacklecha%20Tileset%202089.png"
+    ],
+    "sand_olive": [
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Greenish%20and%20Yellowish/Jacklecha%20Tileset%201140.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Greenish%20and%20Yellowish/Jacklecha%20Tileset%201142.png"
+    ],
+    "sand_red": [
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Red/Jacklecha%20Tileset%201090.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Red/Jacklecha%20Tileset%202090.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Dark/Jacklecha%20Tileset%201091.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Dark/Jacklecha%20Tileset%202091.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Dark/Jacklecha%20Tileset%202137.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Tan/Jacklecha%20Tileset%202140.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Tan/Jacklecha%20Tileset%202141.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Sand%20Colored/Tan/Jacklecha%20Tileset%202142.png"
+    ],
+    "sand_wave": [
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Waves%20%28Blue%29/Jacklecha%20Tileset%201137.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Waves%20%28Blue%29/Jacklecha%20Tileset%201141.png",
+      "/games/radiopunk-tactics/assets/hextiles/Sandy/Waves%20%28Blue%29/Jacklecha%20Tileset%201154.png"
+    ],
+    "shattered": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%201092.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%201093.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%201094.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%201095.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%202092.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%202093.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%202094.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Shattered%20Texture/Jacklecha%20Tileset%202095.png"
+    ],
+    "skull_pattern": [
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Skulls/Jacklecha%20Tileset%201100.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Skulls/Jacklecha%20Tileset%201101.png",
+      "/games/radiopunk-tactics/assets/hextiles/Patterns/Skulls/Jacklecha%20Tileset%201102.png"
+    ],
+    "snow": [
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Snow/Jacklecha%20Tileset%201050.png",
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Snow/Jacklecha%20Tileset%201103.png",
+      "/games/radiopunk-tactics/assets/hextiles/Snow%20and%20Ice/Snow/Jacklecha%20Tileset%202050.png"
+    ],
+    "suburb_gray": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Grays/Jacklecha%20Tileset%201110.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Grays/Jacklecha%20Tileset%201111.png"
+    ],
+    "suburb_overlay": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Overlay/Jacklecha%20Tileset%202107.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Overlay/Jacklecha%20Tileset%202108.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Overlay/Jacklecha%20Tileset%202109.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Overlay/Jacklecha%20Tileset%202110.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Overlay/Jacklecha%20Tileset%202111.png"
+    ],
+    "suburb_warm": [
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Warms/Jacklecha%20Tileset%201107.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Warms/Jacklecha%20Tileset%201108.png",
+      "/games/radiopunk-tactics/assets/hextiles/Settlements/Suburbs%20or%20Seperated%20dwellings/Warms/Jacklecha%20Tileset%201109.png"
+    ],
+    "swamp_cold": [
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201059.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201060.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201061.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201065.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201072.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%201151.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%202060.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%202061.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Cold/Jacklecha%20Tileset%202065.png"
+    ],
+    "swamp_color": [
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Colorful/Jacklecha%20Tileset%202059.png"
+    ],
+    "swamp_warm": [
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%201000.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%201047.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%201051.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%202000.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%202051.png",
+      "/games/radiopunk-tactics/assets/hextiles/Swampy/Warm/Jacklecha%20Tileset%202072.png"
+    ],
+    "water_deep": [
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Blue/Jacklecha%20Tileset%201073.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Blue/Jacklecha%20Tileset%201136.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Blue/Jacklecha%20Tileset%201138.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Blue/Jacklecha%20Tileset%201139.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Blue/Jacklecha%20Tileset%202136.png"
+    ],
+    "water_deep_green": [
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Other/Green/Jacklecha%20Tileset%202138.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Other/Green/Jacklecha%20Tileset%202139.png"
+    ],
+    "water_deep_purple": [
+      "/games/radiopunk-tactics/assets/hextiles/Water/Deep/Other/Purple/Jacklecha%20Tileset%202073.png"
+    ],
+    "water_shallow": [
+      "/games/radiopunk-tactics/assets/hextiles/Water/Shallow/Blue/Jacklecha%20Tileset%201001.png",
+      "/games/radiopunk-tactics/assets/hextiles/Water/Shallow/Blue/Jacklecha%20Tileset%202001.png"
+    ],
+    "water_shallow_green": [
+      "/games/radiopunk-tactics/assets/hextiles/Water/Shallow/Green/Jacklecha%20Tileset%202103.png"
+    ],
+    "wood_wall": [
+      "/games/radiopunk-tactics/assets/hextiles/Wooden%20Walls/Jacklecha%20Tileset%20303.png",
+      "/games/radiopunk-tactics/assets/hextiles/Wooden%20Walls/Jacklecha%20Tileset%20304.png",
+      "/games/radiopunk-tactics/assets/hextiles/Wooden%20Walls/Jacklecha%20Tileset%20309.png"
+    ]
+  }
+}
