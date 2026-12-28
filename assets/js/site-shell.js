@@ -3,6 +3,7 @@ const BASE_NAV = [
   { label: "HOME",       href: "/" },
   { label: "GALLERY",    href: "/hub/" },
   { label: "TIMELINE",   href: "/lore/" },
+  { label: "ITEMS",      href: "/items/" },
   { label: "GAMES",      href: "/games/" },
   { label: "PLAYGROUND", href: "/playground/" },
   { label: "CONTACT",    href: "/contact/" },

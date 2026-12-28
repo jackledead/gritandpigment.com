@@ -1,6 +1,17 @@
 {
   "playable_web": [
     {
+      "title": "Radiopunk Tactics",
+      "url": "/games/play/radiopunk-tactics/",
+      "external": false,
+      "itch_url": "",
+      "thumb": "",
+      "badge_text": "RADIOPUNK TACTICS // GRID",
+      "badge_style": "background:linear-gradient(145deg,#081414,#1b2416);color:#d9ff3b;",
+      "tag": "BROWSER TACTICS // ANON LOBBIES",
+      "blurb": "N-faction turn-based cone skirmish with 5-color lore grenades, downed/revive squads, VATS hit %, and Pi relay rooms."
+    },
+    {
       "title": "Pickxel Mecha",
       "url": "/games/play/pickxel-mecha/",
       "external": false,
@@ -126,6 +137,13 @@
     }
   ],
   "public_itch": [
+    {
+      "title": "Cross-Era Item Ledger",
+      "url": "/items/",
+      "external": false,
+      "tag": "ITEM DATABASE",
+      "blurb": "Inspect hard stats per era across Sand Sword, Armor & Artillery, The Apathy, Radiopunk: Descent, and 2.5D Micro Lite."
+    },
     {
       "title": "Radiopunk: Descent (Itch Listing)",
       "url": "https://jackledead.itch.io/radiopunk-descent",

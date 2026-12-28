@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Era Item Ledger // Grit &amp; Pigment</title>
+  <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <style>
+    .il-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background-image:var(--tex-trim); background-size:460px 460px; border:4px solid var(--ink); box-shadow:6px 6px 0 #000; padding:12px; margin-bottom:18px; }
+    .il-search { font-family:var(--mono); font-weight:900; font-size:0.86rem; padding:7px 10px; border:3px solid var(--ink); background:var(--paper); color:var(--ink); min-width:220px; flex:1 1 220px; }
+    .il-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:18px; align-items:start; }
+    .il-card { border:4px solid var(--ink); box-shadow:7px 7px 0 #000; padding:9px; background-image:var(--il-tex, var(--tex-gold)); background-size:144px 144px; }
+    .il-card:nth-child(odd) { transform:rotate(-0.6deg); }
+    .il-card:nth-child(even) { transform:rotate(0.6deg); }
+    .il-card:hover { transform:rotate(0deg) translate(-2px,-2px); z-index:4; }
+    .il-in { background:var(--paper); color:var(--ink); border:2px solid var(--ink); padding:12px; clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+    .il-head { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+    .il-icon { width:48px; height:48px; image-rendering:pixelated; object-fit:contain; background:#141512; border:2px solid var(--ink); flex-shrink:0; padding:2px; }
+    .il-head h3 { font-family:var(--poster); font-size:1.35rem; line-height:0.98; text-transform:uppercase; margin:0; }
+    .il-tabs { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0; }
+    .il-tab { font-family:var(--mono); font-weight:900; font-size:0.66rem; text-transform:uppercase; padding:3px 7px; border:2px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+    .il-tab.is-active { background:var(--ink); color:var(--acid); }
+    .il-desc { font-family:var(--mono); font-size:0.78rem; line-height:1.45; margin:6px 0 8px; }
+    .il-stats { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:0.74rem; margin-top:6px; }
+    .il-stats td { border:1px solid var(--ink); padding:3px 6px; background:rgba(255,255,255,0.65); }
+    .il-stats td:first-child { font-weight:900; background:rgba(197,182,110,0.45); width:42%; }
+    .il-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+    .il-tag { font-family:var(--mono); font-weight:900; font-size:0.64rem; padding:1px 5px; border:1px solid var(--ink); background:var(--cyan); color:var(--ink); }
+    .il-src { margin-top:7px; font-family:var(--mono); font-size:0.66rem; color:#444; word-break:break-all; }
+    @media (max-width:560px) { .il-card { transform:none !important; } }
+  </style>
+</head>
+<body data-layout="gp" class="room-lore">
+  <div id="gp-nav"></div>
+  <main id="view-gp">
+    <div class="page-wrap">
+      <nav class="jv-epoch-bar">
+        <span class="jv-epoch-label">Navigate:</span>
+        <a class="jv-epoch-pill" href="/lore/">Timeline &amp; Lore</a>
+        <a class="jv-epoch-pill" href="/games/">Games Arcade</a>
+        <a class="jv-epoch-pill is-here" href="/items/">Item Ledger</a>
+        <a class="jv-epoch-pill is-web" href="/games/play/radiopunk-tactics/">Play Tactics &rarr;</a>
+      </nav>
+      <div class="page-head">
+        <h1>Cross-Era Item Ledger</h1>
+        <span class="muted-note">Hard stats pulled straight from Sand Sword, Armor &amp; Artillery, The Apathy, Radiopunk: Descent &amp; 2.5D Micro Lite</span>
+      </div>
+      <div class="il-bar">
+        <input id="il-search" class="il-search" type="search" placeholder="Search item, tag, or .tres file..." />
+        <div id="il-era-btns" class="feed-btn-row"></div>
+        <div id="il-cat-btns" class="feed-btn-row"></div>
+      </div>
+      <div id="il-grid" class="il-grid"><p class="muted-note">Loading item ledger...</p></div>
+    </div>
+  </main>
+  <div id="gp-footer"></div>
+  <script src="/assets/js/site-shell.js" defer></script>
+  <script src="/assets/js/bg-sims.js" defer></script>
+  <script src="/assets/js/item-ledger.js" defer></script>
+</body>
+</html>
