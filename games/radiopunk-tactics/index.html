@@ -2,394 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Radiopunk Tactics — Cone Skirmish</title>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --charcoal: #1e1f1c;
-      --panel: #141512;
-      --ink: #080807;
-      --ochre: #c5b66e;
-      --paper: #f2ede2;
-      --cyan: #21cbc2;
-      --vermilion: #d82d22;
-      --acid: #d9ff3b;
-      --green: #52ff96;
-    }
-    html, body {
-      height: 100dvh;
-      width: 100%;
-      overflow: hidden;
-      background: var(--charcoal);
-      color: var(--paper);
-      font-family: "Silkscreen", "Courier New", monospace;
-      font-size: 11px;
-    }
-    body { display: flex; flex-direction: column; }
-
-    button, select, input {
-      font-family: inherit;
-      font-size: 11px;
-      padding: 5px 9px;
-      border: 2px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button { box-shadow: 2px 2px 0 var(--ink); }
-    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-    button:hover { background: var(--cyan); color: var(--ink); }
-    button.act { background: var(--acid); }
-    button.act.on { background: var(--cyan); }
-    button.warn { background: var(--vermilion); color: #fff; }
-    button.warn:hover { background: #ff4a3d; color: #fff; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    input[type="text"], input[type="password"], input:not([type="checkbox"]) { cursor: text; }
-
-    .top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--ink);
-      border-bottom: 3px solid var(--ochre);
-      flex-shrink: 0;
-    }
-    .brand { color: var(--acid); font-size: 12px; letter-spacing: 0.5px; margin-right: 4px; }
-    .turn-badge {
-      margin-left: auto;
-      padding: 3px 8px;
-      border: 2px solid var(--cyan);
-      color: var(--cyan);
-      background: #0d1616;
-      font-size: 10px;
-    }
-    .cam-btns { display: flex; gap: 4px; }
-    .cam-btns button { padding: 3px 6px; font-size: 10px; background: #262723; color: var(--paper); border-color: #444; }
-    #btn-side-toggle { display: none; background: var(--ochre); }
-
-    .main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 315px;
-      min-height: 0;
-      position: relative;
-    }
-    .left-col { display: flex; flex-direction: column; min-height: 0; background: #121310; position: relative; }
-
-    .feed-strip {
-      background: #0d0e0b;
-      border-bottom: 2px solid #2c2d27;
-      padding: 4px 10px;
-      min-height: 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-      font-size: 10px;
-      flex-shrink: 0;
-    }
-    .kf-line { border-left: 4px solid var(--acid); padding-left: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #161714; }
-    #cv {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    .post-bar {
-      position: absolute;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 4px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      padding: 10px 14px;
-      z-index: 12;
-      max-width: calc(100% - 20px);
-    }
-    .post-bar.show { display: flex; flex-wrap: wrap; justify-content: center; }
-
-    .bot-strip {
-      background: var(--ink);
-      border-top: 2px solid var(--cyan);
-      padding: 5px 10px;
-      font-size: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 32px;
-      flex-shrink: 0;
-    }
-    #bot-msg { color: var(--paper); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #think-pill {
-      display: none;
-      background: var(--ochre);
-      color: var(--ink);
-      padding: 2px 7px;
-      border: 2px solid var(--ink);
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    #think-pill.show { display: inline-block; }
-
-    .side {
-      background: #191a16;
-      border-left: 3px solid var(--ink);
-      display: flex;
-      flex-direction: column;
-      padding: 8px;
-      gap: 8px;
-      overflow-y: auto;
-      min-height: 0;
-    }
-    .box {
-      background: var(--panel);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 8px;
-    }
-    .box-head {
-      color: var(--ochre);
-      border-bottom: 2px solid #2b2c26;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
-      font-size: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Prominent active unit portrait card */
-    .act-card {
-      background: var(--paper);
-      color: var(--ink);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      gap: 8px;
-      align-items: center;
-    }
-    .act-portrait {
-      width: 64px;
-      height: 64px;
-      background: #111;
-      border: 3px solid var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .act-portrait img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-    .act-name { font-size: 12px; font-weight: 700; line-height: 1.1; }
-    .act-fac { font-size: 9px; padding: 1px 4px; display: inline-block; border: 1px solid var(--ink); margin-top: 2px; background: var(--ochre); }
-    .hp-track { height: 10px; background: #222; border: 2px solid var(--ink); margin: 5px 0 3px; position: relative; }
-    .hp-fill { height: 100%; background: var(--vermilion); transition: width 0.15s ease; }
-    .act-meta { font-size: 9px; line-height: 1.4; }
-    .act-status { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; grid-column: 1 / -1; }
-    .st-tag { font-size: 9px; padding: 1px 5px; border: 1px solid var(--ink); background: var(--cyan); color: var(--ink); font-weight: 700; }
-    .st-tag.bad { background: var(--vermilion); color: #fff; }
-    .st-tag.good { background: var(--green); }
-    .act-gear { grid-column: 1 / -1; font-size: 9px; line-height: 1.45; border-top: 2px solid var(--ink); padding-top: 5px; display: grid; gap: 2px; }
-    .gear-line { display: flex; align-items: center; gap: 5px; }
-    .gear-line img { width: 18px; height: 18px; image-rendering: pixelated; background: #141512; border: 1px solid var(--ink); flex-shrink: 0; }
-
-    .pips { display: flex; gap: 4px; margin-bottom: 6px; font-size: 9px; }
-    .pip { flex: 1; text-align: center; padding: 4px 2px; border: 2px solid var(--ink); background: #23241f; color: #777; }
-    .pip.on { background: var(--acid); color: var(--ink); }
-
-    .act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .act-grid button { font-size: 10px; padding: 6px 5px; text-align: left; }
-
-    .unit-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px;
-      border: 2px solid #2e3029;
-      margin-top: 4px;
-      cursor: pointer;
-      background: #1a1b17;
-    }
-    .unit-row:hover { border-color: var(--cyan); }
-    .unit-row.sel { border-color: var(--acid); background: #2c3119; box-shadow: inset 4px 0 0 var(--acid); }
-    .unit-row.down { border-color: var(--vermilion); opacity: 0.8; }
-    .unit-row.dead { opacity: 0.35; text-decoration: line-through; }
-    .unit-row img { width: 32px; height: 32px; object-fit: cover; image-rendering: pixelated; background: #000; border: 2px solid var(--ink); flex-shrink: 0; }
-
-    /* Overlay shell (TF2-inspired tabbed retro console) */
-    .ov {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(14, 15, 12, 0.92);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-    .ov.hidden { display: none; }
-    .ov-card {
-      width: min(940px, 100%);
-      max-height: 94dvh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      background: var(--charcoal);
-      border: 4px solid var(--ink);
-      box-shadow: 10px 10px 0 var(--ink), 0 0 0 3px var(--ochre);
-    }
-    .ov-head {
-      background: var(--ink);
-      padding: 12px 14px;
-      border-bottom: 3px solid var(--ochre);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .ov-head h1 { font-size: 16px; color: var(--acid); }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      background: #121310;
-      padding: 6px 10px 0;
-      border-bottom: 3px solid var(--ink);
-    }
-    .tab-btn {
-      box-shadow: none;
-      border-bottom: none;
-      background: #2b2c26;
-      color: var(--paper);
-      padding: 7px 12px;
-      font-size: 10px;
-    }
-    .tab-btn.active { background: var(--paper); color: var(--ink); transform: translateY(2px); }
-    .ov-body { padding: 14px; overflow-y: auto; flex: 1; background: #222220; }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-grid { display: grid; gap: 8px; }
-    .form-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .form-row select, .form-row input { min-width: 170px; flex: 1; max-width: 260px; }
-
-    /* TF2-like Server Browser table */
-    .srv-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .srv-table-wrap { border: 3px solid var(--ink); background: #0f100d; max-height: 250px; overflow: auto; }
-    table.srv-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
-    .srv-tbl th {
-      position: sticky; top: 0;
-      background: var(--ochre);
-      color: var(--ink);
-      text-align: left;
-      padding: 6px 8px;
-      border-bottom: 2px solid var(--ink);
-    }
-    .srv-tbl td { padding: 6px 8px; border-bottom: 1px solid #262721; }
-    .srv-tbl tr:hover td { background: #1e2420; }
-    .srv-join-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      margin-top: 8px; padding: 8px; background: var(--panel); border: 2px solid var(--ink);
-    }
-
-    /* World Crawl Overworld Modal */
-    .world-wrap {
-      width: min(1120px, 100%);
-      height: min(94dvh, 760px);
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      background: var(--charcoal);
-      border: 4px solid var(--ink);
-      box-shadow: 10px 10px 0 var(--ink), 0 0 0 3px var(--ochre);
-      overflow: hidden;
-    }
-    .wc-top {
-      background: var(--ink);
-      border-bottom: 3px solid var(--ochre);
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      font-size: 10px;
-    }
-    .wc-stat { padding: 2px 6px; border: 1px solid #444; background: #1a1b17; }
-    .wc-main { display: grid; grid-template-columns: 1fr 270px; min-height: 0; }
-    #wc-cv { display: block; width: 100%; height: 100%; background: #141512; cursor: pointer; touch-action: none; }
-    .wc-side { background: #161714; border-left: 3px solid var(--ink); padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .wc-foot { background: var(--ink); border-top: 2px solid var(--cyan); padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-
-    /* Shop modal */
-    .shop-list { max-height: 280px; overflow-y: auto; display: grid; gap: 5px; }
-    .shop-row {
-      display: flex; align-items: center; gap: 8px; padding: 6px;
-      background: #141512; border: 2px solid #333; font-size: 10px;
-    }
-    .shop-row img { width: 28px; height: 28px; image-rendering: pixelated; background: #000; border: 1px solid var(--ink); flex-shrink: 0; }
-
-    @media (max-width: 860px) {
-      .main { grid-template-columns: 1fr; }
-      #btn-side-toggle { display: inline-block; }
-      .side {
-        position: absolute;
-        top: 0; right: 0; bottom: 0;
-        width: min(310px, 92vw);
-        z-index: 25;
-        transform: translateX(100%);
-        transition: transform 0.16s ease;
-        box-shadow: -8px 0 0 rgba(0, 0, 0, 0.55);
-      }
-      .side.open { transform: translateX(0); }
-      .two-col { grid-template-columns: 1fr; }
-      .wc-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
-      .wc-side { border-left: none; border-top: 3px solid var(--ink); }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="top">
     <strong class="brand">RADIOPUNK TACTICS</strong>
     <button id="btn-menu" type="button">Menu</button>
     <button id="btn-world-toggle" type="button" style="display:none;background:var(--ochre);">World Map</button>
+    <button id="btn-possess" type="button">Possess Squad</button>
     <div class="cam-btns">
-      <button id="btn-cam-center" type="button" title="Center on active unit [C]">Center</button>
-      <button id="btn-zoom-in" type="button" title="Zoom In">+</button>
-      <button id="btn-zoom-out" type="button" title="Zoom Out">-</button>
+      <button id="btn-zoom-out" type="button" title="Zoom Out (-)">-</button>
+      <button id="btn-zoom-reset" type="button" title="Reset Zoom (0)">100%</button>
+      <button id="btn-zoom-in" type="button" title="Zoom In (+)">+</button>
+      <button id="btn-cam-center" type="button" title="Center on active unit (C)">Center</button>
     </div>
+    <button id="btn-fps" type="button" title="Auto-scales under 28 FPS. Click to toggle Pi Low mode.">FPS --</button>
     <button id="btn-side-toggle" type="button">Unit</button>
+    <span id="mp-timer-pill">TIMER 40s</span>
     <span id="turn-banner" class="turn-badge">TURN 1</span>
   </header>
 
   <div class="main">
     <div class="left-col">
-      <div id="kill-feed" class="feed-strip"><div class="kf-line">Cone Skirmish ready. Open Menu to deploy or run World Crawl.</div></div>
+      <div id="kill-feed" class="feed-strip"><div class="kf-line">Cone Skirmish ready. Open Menu to play, run World Crawl, or launch the 10-Battle Sim.</div></div>
       <div class="stage">
         <canvas id="cv"></canvas>
+        <div id="tab-nudge" class="tab-nudge">No actions left — press TAB for next unit</div>
+        <div class="mob-bar">
+          <button id="mob-tab" type="button">TAB</button>
+          <button id="mob-end" class="warn" type="button">END</button>
+        </div>
         <div id="post-battle-bar" class="post-bar">
           <strong id="pb-text">Victory!</strong>
           <button id="pb-btn" class="act" type="button">Continue</button>
         </div>
       </div>
       <div class="bot-strip">
-        <span id="think-pill">THINK 3s</span>
-        <span id="bot-msg">WASD or drag to pan, wheel to zoom, click hexes to move and shoot.</span>
+        <span id="think-pill">d6=3</span>
+        <span id="bot-msg">Hold Space or Middle-Mouse to pan. Wheel to zoom. Tab switches units.</span>
         <button id="btn-skip-tut" type="button" style="display:none;background:var(--cyan);">Exit Tutorial</button>
       </div>
     </div>
@@ -399,14 +52,17 @@
         <div class="act-portrait"><img id="act-img" src="" alt="" /></div>
         <div>
           <div id="act-name" class="act-name">No unit</div>
+          <div id="act-sub" class="act-sub">LV 1</div>
           <div id="act-fac" class="act-fac">Ready</div>
           <div class="hp-track"><div id="act-hp-fill" class="hp-fill" style="width:100%;"></div></div>
           <div class="act-meta">
-            <span id="act-hp-txt">HP 0/0</span> &middot; <span id="act-elev">Z0</span>
+            <span id="act-hp-txt">HP 0/0</span> &middot; <span id="act-elev">Z0</span> &middot; <span id="act-xp">0/100 XP</span>
           </div>
         </div>
+        <div id="act-stats" class="act-status"></div>
         <div id="act-status" class="act-status"></div>
         <div id="act-gear" class="act-gear"></div>
+        <div id="act-items-bar" class="act-items-bar"></div>
       </div>
 
       <div class="box">
@@ -417,34 +73,35 @@
           <div id="pip-itm" class="pip on">ITEM / REV</div>
         </div>
         <div class="act-grid">
-          <button class="act on" data-act="primary" type="button">[1] Shoot / Hit</button>
+          <button class="act on" id="btn-atk" data-act="primary" type="button">[1] Shoot / Hit</button>
           <button class="act" id="btn-nade" data-act="nade" type="button">[2] Grenade</button>
-          <button class="act" data-act="item" type="button">[3] Item / Rev</button>
+          <button class="act" id="btn-itm" data-act="item" type="button">[3] Item / Rev</button>
           <button id="btn-tab" type="button">[TAB] Next</button>
-          <button id="btn-end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[SPACE] End Turn</button>
+          <button id="btn-end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[E] End Turn</button>
         </div>
       </div>
 
-      <div class="box" style="flex:1;overflow-y:auto;min-height:120px;">
+      <div class="box" style="flex:1;overflow-y:auto;min-height:110px;">
         <div class="box-head"><span>SQUADS</span><span id="alive-count"></span></div>
         <div id="roster"></div>
       </div>
     </aside>
   </div>
 
-  <!-- MAIN MENU / TF2-STYLE SERVER BROWSER -->
+  <!-- MAIN MENU & TOOLS -->
   <div id="menu-ov" class="ov">
     <div class="ov-card">
       <div class="ov-head">
         <h1>RADIOPUNK TACTICS</h1>
         <div style="display:flex;gap:8px;align-items:center;">
           <span style="font-size:10px;color:var(--ochre);">HEX SKIRMISH &amp; WORLD CRAWL</span>
-          <button id="m-resume" type="button" style="display:none;background:var(--cyan);">Resume Battle</button>
+          <button id="m-resume" type="button" style="display:none;background:var(--cyan);">Resume</button>
         </div>
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="play" type="button">Quick Play</button>
         <button class="tab-btn" data-tab="world" type="button">World Crawl</button>
+        <button class="tab-btn" data-tab="sim" type="button">Sim &amp; Tools</button>
         <button class="tab-btn" data-tab="servers" type="button">Server Browser</button>
         <button class="tab-btn" data-tab="host" type="button">Host Room</button>
         <button class="tab-btn" data-tab="help" type="button">Controls</button>
@@ -454,7 +111,7 @@
           <div class="two-col">
             <div class="box form-grid">
               <div class="box-head"><span>MATCH SETUP</span></div>
-              <div class="form-row"><label>Biome:</label>
+              <div class="form-row"><label for="sel-biome">Biome:</label>
                 <select id="sel-biome">
                   <option value="shaft">Shaft 04 Pit (Rock &amp; Acid)</option>
                   <option value="frozen">Frozen Overpass (Snow &amp; Ice)</option>
@@ -463,30 +120,30 @@
                   <option value="marsh">Lowland Marsh (Swamp &amp; Woods)</option>
                 </select>
               </div>
-              <div class="form-row"><label>Map Size:</label>
+              <div class="form-row"><label for="sel-size">Map Size:</label>
                 <select id="sel-size">
-                  <option value="0">Skirmish (20 × 15 Hexes)</option>
-                  <option value="1" selected>Block (32 × 22 Hexes)</option>
-                  <option value="2">Sprawl (44 × 30 Hexes)</option>
+                  <option value="0">Skirmish (36 × 26 Hexes)</option>
+                  <option value="1" selected>Block (54 × 38 Hexes)</option>
+                  <option value="2">Sprawl (76 × 52 Hexes)</option>
                 </select>
               </div>
-              <div class="form-row"><label>Your Faction:</label><select id="sel-fac"></select></div>
-              <div class="form-row"><label>Factions (N):</label>
+              <div class="form-row"><label for="sel-fac">Your Faction:</label><select id="sel-fac"></select></div>
+              <div class="form-row"><label for="sel-nf">Factions (N):</label>
                 <select id="sel-nf">
-                  <option value="2">2 Factions (6 Units)</option>
-                  <option value="3">3 Factions (9 Units)</option>
-                  <option value="4">4 Factions (12 Units)</option>
+                  <option value="2">2 Factions</option>
+                  <option value="3">3 Factions</option>
+                  <option value="4">4 Factions</option>
                 </select>
               </div>
             </div>
             <div class="box form-grid" style="align-content:start;">
               <div class="box-head"><span>PICK A MODE</span></div>
               <button id="m-solo" class="act" type="button">Play Solo vs AI</button>
-              <button id="m-hotseat" type="button">Pass &amp; Play Hotseat (Same PC)</button>
-              <button id="m-screen" style="background:var(--ochre);" type="button">Screensaver Mode (AI vs AI, 1d6s Turns)</button>
+              <button id="m-hotseat" type="button">Pass &amp; Play Hotseat</button>
+              <button id="m-screen" style="background:var(--ochre);" type="button">Screensaver (AI vs AI, 1d6s Turns)</button>
               <button id="m-tut" style="background:var(--cyan);" type="button">Interactive Tutorial</button>
-              <p style="font-size:10px;line-height:1.5;color:#ccc;margin-top:4px;">
-                In Screensaver mode each AI rolls a 1d6-second think timer. Rolling 1-2 makes impulsive reckless moves; rolling 5-6 plays smart with cover, high ground, and grenade clusters.
+              <p style="font-size:10px;line-height:1.45;color:#ccc;margin-top:4px;">
+                Spectating an AI battle? Hit <strong>Possess Squad</strong> in the top bar anytime (double-confirmed) to jump right in.
               </p>
             </div>
           </div>
@@ -495,25 +152,46 @@
         <section id="tab-world" class="tab-pane">
           <div class="two-col">
             <div class="box form-grid">
-              <div class="box-head"><span>SOLO WORLD CRAWL</span></div>
+              <div class="box-head"><span>WORLD CRAWL</span></div>
               <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
-                Lead a squad across a hex wasteland between Highrises, Outposts, Docks, and ruined stretches in between. Manage Fuel, Food, and Vredits. Ambushes drop straight into tactical battles matching the hex you stood on — survivors keep HP, kills, and loot.
+                Lead a squad across a hex wasteland between Highrises, Outposts, Docks, and ruins. Trade from your real stash, loot dogtags and raw beast parts, level up fighters, and customize loadouts.
               </p>
-              <div class="form-row"><label>Starting Faction:</label><select id="wc-fac"></select></div>
+              <div class="form-row"><label for="wc-fac">Starting Faction:</label><select id="wc-fac"></select></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button id="wc-new" class="act" type="button">Start New Crawl</button>
-                <button id="wc-cont" type="button" style="background:var(--cyan);" disabled>Continue Saved Crawl</button>
+                <button id="wc-auto-new" style="background:var(--ochre);" type="button">Start Auto-Runner (AI Squad)</button>
+                <button id="wc-cont" type="button" style="background:var(--cyan);" disabled>Continue Saved</button>
               </div>
               <div id="wc-save-info" style="font-size:10px;color:#aaa;">No local crawl save yet.</div>
             </div>
             <div class="box">
-              <div class="box-head"><span>MAP NODES</span></div>
+              <div class="box-head"><span>AUTO-RUNNER GOALS (1d4 + PERSONALITY)</span></div>
               <ul style="list-style:none;display:grid;gap:6px;font-size:10px;color:#ddd;line-height:1.45;">
-                <li><strong style="color:var(--acid);">Highrise</strong> — Safe hub. Shop, Recruit up to 6, Rest, take contracts.</li>
-                <li><strong style="color:var(--cyan);">Outpost / Dock</strong> — Resupply Fuel &amp; Food, light trade, local raids.</li>
-                <li><strong style="color:#ff9b3b);">Ruin / Crater</strong> — High ambush risk, better loot &amp; Vredits payout.</li>
-                <li><strong style="color:#c5b66e;">In-Between Wilds</strong> — Sand, swamp, snow, or cracked rock hexes.</li>
+                <li><strong style="color:var(--acid);">1 · Greedy</strong> — Coin, high-value guns, scrap sales, rich Ruins.</li>
+                <li><strong style="color:#ff9b3b;">2 · Lustful</strong> — Big squad; trades out feral animals for humanoids over time.</li>
+                <li><strong style="color:var(--vermilion);">3 · Violent</strong> — Hunts fights and Ruins, gets AI affirmation on kills/wins.</li>
+                <li><strong style="color:var(--cyan);">4 · Survive</strong> — Guards HP, fuel, and food; prefers careful ranged fights.</li>
               </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-sim" class="tab-pane">
+          <div class="two-col">
+            <div class="box form-grid">
+              <div class="box-head"><span>10-BATTLE SIMULATOR</span></div>
+              <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
+                Runs 10 real battles headless in true turn order using your current items, hex terrain, stray bullets, feral barks, and grenades. Outputs full Markdown spreadsheets you can copy or download when finished.
+              </p>
+              <button id="btn-run-sim" class="act" type="button">Run 10-Battle Sim (High Speed)</button>
+              <p style="font-size:9px;color:#999;">Never auto-downloads. Opens the report window with Copy &amp; Download .md buttons.</p>
+            </div>
+            <div class="box form-grid" style="align-content:start;">
+              <div class="box-head"><span>OVERWORLD AUTO-RUNNER</span></div>
+              <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
+                Watches one AI-driven squad roam Highrises, trade scrap, recruit crew, and fight scaled encounters with medium intelligence and a 1d4 goal weight engine.
+              </p>
+              <button id="btn-sim-autorun" style="background:var(--ochre);" type="button">Launch Auto-Runner Continuum</button>
             </div>
           </div>
         </section>
@@ -534,7 +212,7 @@
             <table class="srv-tbl">
               <thead>
                 <tr>
-                  <th style="width:32px;">Lock</th>
+                  <th style="width:44px;">Lock</th>
                   <th>Room Name</th>
                   <th style="width:74px;">Code</th>
                   <th style="width:82px;">Players</th>
@@ -565,16 +243,25 @@
         <section id="tab-host" class="tab-pane">
           <div class="box form-grid" style="max-width:520px;">
             <div class="box-head"><span>HOST ANONYMOUS LOBBY</span></div>
-            <div class="form-row"><label>Room Name:</label><input id="host-name" value="WestValleyCone" /></div>
-            <div class="form-row"><label>Password (blank = open):</label><input id="host-pw" type="password" placeholder="Optional lock" /></div>
-            <div class="form-row"><label>Max Players:</label>
+            <div class="form-row"><label for="host-name">Room Name:</label><input id="host-name" value="WestValleyCone" /></div>
+            <div class="form-row"><label for="host-pw">Password (blank = open):</label><input id="host-pw" type="password" placeholder="Optional lock" /></div>
+            <div class="form-row"><label for="host-max">Max Players:</label>
               <select id="host-max">
                 <option value="2">2 Players</option>
                 <option value="3">3 Players</option>
                 <option value="4">4 Players</option>
               </select>
             </div>
-            <div class="form-row"><label>Starting Biome:</label>
+            <div class="form-row"><label for="host-timer">Turn Timer:</label>
+              <select id="host-timer">
+                <option value="0">Off (Casual)</option>
+                <option value="25">25s per Turn (Blitz)</option>
+                <option value="40" selected>40s per Turn (Standard)</option>
+                <option value="60">60s per Turn</option>
+                <option value="90">90s per Turn</option>
+              </select>
+            </div>
+            <div class="form-row"><label for="host-biome">Starting Biome:</label>
               <select id="host-biome">
                 <option value="shaft">Shaft 04 Pit</option>
                 <option value="frozen">Frozen Overpass</option>
@@ -583,11 +270,11 @@
                 <option value="marsh">Lowland Marsh</option>
               </select>
             </div>
-            <div class="form-row"><label>Map Size:</label>
+            <div class="form-row"><label for="host-size">Map Size:</label>
               <select id="host-size">
-                <option value="0">Skirmish (20 × 15)</option>
-                <option value="1" selected>Block (32 × 22)</option>
-                <option value="2">Sprawl (44 × 30)</option>
+                <option value="0">Skirmish (36 × 26)</option>
+                <option value="1" selected>Block (54 × 38)</option>
+                <option value="2">Sprawl (76 × 52)</option>
               </select>
             </div>
             <label style="display:flex;align-items:center;gap:6px;font-size:10px;">
@@ -600,20 +287,19 @@
         <section id="tab-help" class="tab-pane">
           <div class="two-col">
             <div class="box" style="font-size:10px;line-height:1.6;">
-              <div class="box-head"><span>CONTROLS</span></div>
-              <p><strong>Left Click:</strong> Select ally, move to teal hex, shoot red foe, smash crate/barrel, revive adjacent downed pal.</p>
-              <p><strong>Drag / WASD / Arrows:</strong> Pan across big hex maps.</p>
-              <p><strong>Mouse Wheel or + / -:</strong> Zoom in and out.</p>
-              <p><strong>1 / 2 / 3:</strong> Shoot or Melee, Color Grenade, Item or Revive.</p>
-              <p><strong>TAB:</strong> Cycle active squad unit. <strong>C:</strong> Center camera on active unit.</p>
-              <p><strong>SPACE:</strong> End turn.</p>
+              <div class="box-head"><span>PAN, ZOOM &amp; TURN CONTROLS</span></div>
+              <p><strong>Hold Space + Drag</strong> or <strong>Middle-Mouse Drag:</strong> Pan the hex map (never scrolls the page).</p>
+              <p><strong>Left Drag:</strong> Also pans cleanly. <strong>Left Click:</strong> Select, move, shoot, or revive.</p>
+              <p><strong>Mouse Wheel / Pinch / + - 0:</strong> Crisp pixel zoom (0 resets to 100%).</p>
+              <p><strong>TAB:</strong> Cycle squad mates. <strong>C:</strong> Center on active unit. <strong>E:</strong> End turn.</p>
+              <p><strong>1 / 2 / 3:</strong> Shoot or Dash, Grenade or Bark, Item or Revive.</p>
             </div>
             <div class="box" style="font-size:10px;line-height:1.6;">
-              <div class="box-head"><span>HEX RULES</span></div>
-              <p><strong>Stacked Height (Z0-Z4):</strong> Climb 1 step per hex, or 2 steps on ramps. Higher ground adds +2 range and +15% Aim odds.</p>
-              <p><strong>Cliff Knockback:</strong> Shotguns, grenades, and melee shoves knock foes back 1 hex. Pushing someone off a ledge deals fall damage.</p>
-              <p><strong>Stray Shots:</strong> Long shots past optimal range lose Aim %. Misses deviate sideways and can wreck cover, blow up barrels, or hit bystanders.</p>
-              <p><strong>Cover &amp; Barrels:</strong> Shoot crates to shatter them. Fuel barrels chain-react adjacent hexes and spread fire across dry ground.</p>
+              <div class="box-head"><span>BEASTS, LOOT &amp; GRENADES</span></div>
+              <p><strong>Feral Beasts:</strong> No guns or nades. Dash instead of shooting, use <strong>Bark / Shriek</strong> to cut AC and rattle aim.</p>
+              <p><strong>Dogtag Steal:</strong> Step beside a downed or dead enemy to loot them once and prevent revive forever.</p>
+              <p><strong>Blink Blue:</strong> 10 dmg, teleports thrower to target hex, +1 Aim.</p>
+              <p><strong>Vine Trap Green:</strong> 2 dmg, 4-turn AoE heals allies and hurts/slows foes.</p>
             </div>
           </div>
         </section>
@@ -621,30 +307,34 @@
     </div>
   </div>
 
-  <!-- WORLD CRAWL HEX OVERWORLD -->
+  <!-- WORLD CRAWL OVERWORLD -->
   <div id="world-ov" class="ov hidden">
     <div class="world-wrap">
       <div class="wc-top">
         <strong style="color:var(--acid);">WORLD CRAWL</strong>
+        <span id="wc-goal-pill" class="wc-stat">Goal: Survive</span>
         <span id="wc-day" class="wc-stat">Day 1 08:00</span>
         <span id="wc-fuel" class="wc-stat">Fuel 12</span>
         <span id="wc-food" class="wc-stat">Food 12</span>
-        <span id="wc-creds" class="wc-stat" style="color:var(--acid);">60 V</span>
+        <span id="wc-creds" class="wc-stat" style="color:var(--acid);">65 V</span>
         <span id="wc-biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
+        <button id="wc-btn-auto" type="button" style="background:var(--ochre);">Auto: OFF</button>
+        <button id="wc-btn-possess" type="button" style="display:none;background:var(--cyan);">Possess Squad</button>
         <button id="wc-btn-menu" type="button" style="margin-left:auto;">Menu</button>
       </div>
       <div class="wc-main">
         <canvas id="wc-cv"></canvas>
         <aside class="wc-side">
           <div class="box">
-            <div class="box-head"><span id="wc-node-name">Highrise Hub</span><span id="wc-node-tag">SAFE</span></div>
+            <div class="box-head"><span id="wc-node-name">Start Highrise</span><span id="wc-node-tag">SAFE</span></div>
             <p id="wc-node-info" style="font-size:10px;line-height:1.45;color:#d6d0c1;margin-bottom:8px;">Click any glowing neighbor hex to travel.</p>
             <div style="display:grid;gap:5px;">
-              <button id="wc-btn-enter" class="act" type="button">Enter Skirmish</button>
-              <button id="wc-btn-shop" type="button">Trade Gear</button>
+              <button id="wc-btn-enter" class="act" type="button">Take Contract Skirmish</button>
+              <button id="wc-btn-loadout" type="button" style="background:var(--cyan);">Squad Loadout &amp; Stash</button>
+              <button id="wc-btn-shop" type="button">Trade Gear &amp; Scrap</button>
               <button id="wc-btn-recruit" type="button">Recruit Fighter (35 V)</button>
               <button id="wc-btn-buy-sup" type="button">Buy +4 Fuel &amp; +4 Food (18 V)</button>
-              <button id="wc-btn-rest" type="button">Rest Party (2 Food, Heal +10)</button>
+              <button id="wc-btn-rest" type="button">Rest Party (2 Food, +10 HP)</button>
             </div>
           </div>
           <div class="box" style="flex:1;overflow-y:auto;">
@@ -661,34 +351,122 @@
   </div>
 
   <!-- SHOP MODAL -->
-  <div id="shop-ov" class="ov hidden" style="z-index:60;">
-    <div class="ov-card" style="width:min(760px,100%);">
+  <div id="shop-ov" class="ov hidden" style="z-index:55;">
+    <div class="ov-card" style="width:min(780px,100%);">
       <div class="ov-head">
         <h1 id="shop-title">Highrise Trader</h1>
         <div style="display:flex;gap:8px;align-items:center;">
-          <span id="shop-creds" style="color:var(--acid);font-size:12px;">60 V</span>
+          <span id="shop-creds" style="color:var(--acid);font-size:12px;">65 V</span>
           <button id="shop-close" type="button">Close</button>
         </div>
       </div>
       <div class="ov-body">
-        <div class="form-row" style="margin-bottom:10px;">
-          <label style="font-size:10px;">Equip Purchases On:</label>
-          <select id="shop-party-sel"></select>
-        </div>
+        <p style="font-size:10px;color:#ccc;margin-bottom:10px;">Purchases go into your Squad Stash. Unequip old gear in Loadout first to sell it here.</p>
         <div class="two-col">
-          <div class="box">
-            <div class="box-head"><span>BUY GEAR</span></div>
-            <div id="shop-buy" class="shop-list"></div>
-          </div>
-          <div class="box">
-            <div class="box-head"><span>YOUR PARTY LOADOUT</span></div>
-            <div id="shop-sell" class="shop-list"></div>
-          </div>
+          <div class="box"><div class="box-head"><span>TRADER STOCK</span></div><div id="shop-buy" class="shop-list"></div></div>
+          <div class="box"><div class="box-head"><span>YOUR STASH (SELL)</span></div><div id="shop-stash-sell" class="shop-list"></div></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- BUY-EQUIP PROMPT -->
+  <div id="buy-equip-ov" class="ov hidden" style="z-index:70;">
+    <div class="ov-card" style="width:min(440px,100%);">
+      <div class="ov-head"><h1>Gear Purchased</h1></div>
+      <div class="ov-body">
+        <p id="be-msg" style="font-size:11px;line-height:1.5;margin-bottom:14px;">You bought gear. Equip it in Squad Loadout?</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="be-stash" type="button">Keep in Stash</button>
+          <button id="be-equip" class="act" type="button">Open Loadout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SQUAD LOADOUT & STASH -->
+  <div id="loadout-ov" class="ov hidden" style="z-index:65;">
+    <div class="ov-card" style="width:min(900px,100%);">
+      <div class="ov-head">
+        <h1>Squad Loadout &amp; Stash</h1>
+        <div style="display:flex;gap:8px;">
+          <button id="lo-close" type="button">Back</button>
+          <button id="lo-done" class="act" type="button" style="display:none;">Drop Into Battle!</button>
+        </div>
+      </div>
+      <div class="ov-body">
+        <div class="lo-grid">
+          <div class="box"><div class="box-head"><span>SQUAD</span></div><div id="lo-unit-list"></div></div>
+          <div class="box"><div class="box-head"><span>EQUIPPED SLOTS</span></div><div id="lo-detail"></div></div>
+          <div class="box"><div class="box-head"><span>STASH (CLICK TO EQUIP)</span></div><div id="lo-stash" class="shop-list" style="max-height:360px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRE-BATTLE CONFIRM -->
+  <div id="prebattle-ov" class="ov hidden" style="z-index:60;">
+    <div class="ov-card" style="width:min(480px,100%);">
+      <div class="ov-head"><h1 id="pb-confirm-title">Encounter Ahead</h1></div>
+      <div class="ov-body">
+        <p id="pb-confirm-info" style="font-size:11px;line-height:1.55;margin-bottom:14px;">Happy with your squad loadout before dropping in?</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="pb-btn-cancel" type="button">Back</button>
+          <button id="pb-btn-edit" type="button" style="background:var(--cyan);">Change Loadout</button>
+          <button id="pb-btn-go" class="act" type="button">Drop In!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOUBLE POSSESS CONFIRM POPUPS -->
+  <div id="possess-ov-1" class="ov hidden" style="z-index:75;">
+    <div class="ov-card" style="width:min(440px,100%);">
+      <div class="ov-head"><h1>Possess This Squad?</h1></div>
+      <div class="ov-body">
+        <p id="pos1-msg" style="font-size:11px;line-height:1.5;margin-bottom:14px;">Take manual control of this AI squad?</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="pos1-no" type="button">Keep Watching</button>
+          <button id="pos1-yes" class="act" type="button">Yes, Take Over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="possess-ov-2" class="ov hidden" style="z-index:78;">
+    <div class="ov-card" style="width:min(440px,100%);">
+      <div class="ov-head"><h1>Final Check</h1></div>
+      <div class="ov-body">
+        <p style="font-size:11px;line-height:1.5;margin-bottom:14px;">Confirm takeover? AI turns stop immediately and you control every move from here on.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="pos2-no" type="button">Cancel</button>
+          <button id="pos2-yes" class="warn" type="button">Confirm Takeover</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10-BATTLE SIM REPORT MODAL -->
+  <div id="sim-ov" class="ov hidden" style="z-index:80;">
+    <div class="ov-card" style="width:min(880px,100%);">
+      <div class="ov-head">
+        <h1>10-Battle Sim Report</h1>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="sim-copy" class="act" type="button" disabled>Copy Markdown</button>
+          <button id="sim-download" style="background:var(--cyan);" type="button" disabled>Download .md</button>
+          <button id="sim-close" type="button">Close</button>
+        </div>
+      </div>
+      <div class="ov-body">
+        <div id="sim-status" style="font-size:10px;color:var(--ochre);">Preparing simulation...</div>
+        <div class="sim-prog-wrap"><div id="sim-progress-fill"></div></div>
+        <textarea id="sim-md" readonly placeholder="Markdown spreadsheets and stats will appear here when all 10 battles finish."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/names.js"></script>
+  <script src="js/ai_weights.js"></script>
+  <script src="js/sim_runner.js"></script>
   <script src="tactics.js"></script>
 </body>
 </html>

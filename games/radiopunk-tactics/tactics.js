@@ -1,13 +1,14 @@
-// Radiopunk Tactics — CDDA-Scale Stacked Hex Engine (Pre-Baked Offscreen Canvas + Prefab Structures)
+// games/radiopunk-tactics/tactics.js
+// Core Hex Engine wired to RPTNames, RPTWeights & RPTSim
 (function () {
-  // Compact CDDA-scale flat-top hexes (~7 hexes fit inside the old single tile footprint)
-  const DRAW_W = 42, DRAW_H = 26;
-  const RX = DRAW_W * 0.5, RY = DRAW_H * 0.5;
-  const COL_STEP = DRAW_W * 0.75 - 1;   // 30.5 px interlocking ink seam
-  const ROW_STEP = DRAW_H - 1;          // 25 px
-  const LAYER_H = 8;                    // Heroscape Z-step height
-  const WORLD_SAVE_KEY = "gp_rp_tactics_crawl_v1";
-  const RANGE_MULT = 1.65;              // Scales weapon ranges for CDDA hex density
+  const N = window.RPTNames;
+  const W = window.RPTWeights;
+  const S = window.RPTSim;
+
+  const DRAW_W = 42, DRAW_H = 26, RX = 21, RY = 13;
+  const COL_STEP = 30.5, ROW_STEP = 25, LAYER_H = 8;
+  const WORLD_SAVE_KEY = "gp_rp_tactics_crawl_v3";
+  const RANGE_MULT = 1.65;
 
   const MAP_SIZES = [
     { label: "Skirmish", cols: 36, rows: 26, zoom: 1.12 },
@@ -24,12 +25,14 @@
   ];
 
   const COLOR_NADES = [
-    { id: "red_nade", name: "Crimson Nade", color: "red",    hex: "#d82d22", dmg: 13, desc: "Blood blast, heals thrower 50%" },
-    { id: "yel_nade", name: "Adrenal Fire", color: "yellow", hex: "#d9ff3b", dmg: 16, desc: "Fire blast, scorches hex ring" },
-    { id: "blu_nade", name: "Psionic Blue", color: "blue",   hex: "#21cbc2", dmg: 10, desc: "Breaks cover, +15% Aim" },
-    { id: "grn_nade", name: "Ironskin Bio", color: "green",  hex: "#52ff96", dmg: 11, desc: "Allies inside get +4 AC" },
-    { id: "blk_nade", name: "Sump Tar",     color: "black",  hex: "#8c44cc", dmg: 14, desc: "Poisons enemies 3 turns" },
+    { id: "red_nade", name: "Crimson Nade", color: "red",    hex: "#d82d22", dmg: 13, value: 40, desc: "Blood blast, heals thrower 50%" },
+    { id: "yel_nade", name: "Adrenal Fire", color: "yellow", hex: "#d9ff3b", dmg: 16, value: 42, desc: "Fire blast, scorches hex ring" },
+    { id: "blu_nade", name: "Blink Blue",   color: "blue",   hex: "#21cbc2", dmg: 10, value: 48, desc: "10 dmg, teleports thrower, +1 Aim" },
+    { id: "grn_nade", name: "Vine Trap",    color: "green",  hex: "#52ff96", dmg: 2,  value: 38, desc: "4t AoE: heals allies, hurts & slows foes" },
+    { id: "blk_nade", name: "Sump Tar",     color: "black",  hex: "#8c44cc", dmg: 14, value: 44, desc: "Leaves tar, poisons foes 3 turns" },
   ];
+
+  const FISTS = { id: "fists", display_name: "Fists", role: "melee", range: 1, opt_range: 1, damage: 6, knockback: 1, value: 0, icon: "" };
 
   const HEX_BASE = "/games/radiopunk-tactics/assets/hextiles/";
   const FALLBACK_HEX_CATS = {
@@ -55,7 +58,6 @@
     water_shallow_green: ["Water/Shallow/Green/Jacklecha Tileset 2103.png"],
     water_deep:     ["Water/Deep/Blue/Jacklecha Tileset 1073.png","Water/Deep/Blue/Jacklecha Tileset 1136.png"],
     city:           ["Settlements/City/City/Jacklecha Tileset 1029.png","Settlements/City/City/Jacklecha Tileset 1030.png"],
-    dense_city:     ["Settlements/City/Dense City/Jacklecha Tileset 1010.png"],
     rural_cold:     ["Settlements/Rural/Cold Rural/Jacklecha Tileset 1058.png"],
     rural_warm:     ["Settlements/Rural/Warm Rural/Jacklecha Tileset 1088.png"],
     dock:           ["Settlements/Dock/Jacklecha Tileset 2013.png"],
@@ -71,144 +73,132 @@
 
   function sanitizeHexCats(cats) {
     const out = Object.assign({}, cats);
-    // Fix build_hex_manifest "coloRED" substring merge
     if (out.sand_red && out.sand_red.length) {
       const tan = [], dark = [], red = [];
       out.sand_red.forEach((u) => { if (u.includes("/Tan/")) tan.push(u); else if (u.includes("/Dark/")) dark.push(u); else red.push(u); });
-      if (tan.length) out.sand_tan = tan;
-      if (dark.length) out.sand_dark = dark;
-      out.sand_red = red.length ? red : tan;
+      if (tan.length) out.sand_tan = tan; if (dark.length) out.sand_dark = dark; out.sand_red = red.length ? red : tan;
     }
-    if (out.wood_wall) {
-      const full = out.wood_wall.filter((u) => u.includes("303."));
-      out.wood_ring = full.length ? full : out.wood_wall;
-    }
-    // Keep cracked dark/muted (skip 2014-2021 bright white tiles that break visual hierarchy)
+    if (out.wood_wall) { const fr = out.wood_wall.filter((u) => u.includes("303.")); out.wood_ring = fr.length ? fr : out.wood_wall; }
     if (out.cracked) out.cracked = out.cracked.filter((u) => !/201[4-9]|202[01]/.test(u));
     return out;
   }
 
-  // Tight muted palettes per biome so structures & units read instantly like CDDA
   const BIOMES = {
-    shaft: {
-      name: "Shaft 04 Pit", bg: "#121310",
-      floorA: "rock_graybrown", floorB: "rock_gray", high: "rock_gray", wall: "rock_red",
-      road: "cracked", acid: "water_shallow_green", water: "water_deep", ov: "",
-      sideLo: ["#3b372e", "#2b2821", "#1c1a15"], sideHi: ["#4a4c4b", "#353736", "#232524"],
-    },
-    frozen: {
-      name: "Frozen Overpass", bg: "#11181d",
-      floorA: "snow", floorB: "rock_blue", high: "glacier_blue", wall: "rock_blue",
-      road: "rock_gray", acid: "swamp_cold", water: "water_deep", ov: "forest_snow",
-      sideLo: ["#4b5e6d", "#364450", "#222c34"], sideHi: ["#617e94", "#455b6b", "#2c3b46"],
-    },
-    silt: {
-      name: "Silt Crossing", bg: "#1a140d",
-      floorA: "sand_tan", floorB: "sand_dark", high: "rock_yellow", wall: "rock_orange",
-      road: "cracked", acid: "swamp_warm", water: "water_shallow", ov: "forest_warm",
-      sideLo: ["#735837", "#543f26", "#362817"], sideHi: ["#85472d", "#63331f", "#402013"],
-    },
-    cargo: {
-      name: "Vaster Cargo Deck", bg: "#111413",
-      floorA: "rock_gray", floorB: "rock_graybrown", high: "cracked", wall: "rock_red",
-      road: "city", acid: "water_shallow_green", water: "water_deep", ov: "",
-      sideLo: ["#3d4442", "#2b302f", "#1a1e1d"], sideHi: ["#524f40", "#3b392e", "#24231c"],
-    },
-    marsh: {
-      name: "Lowland Marsh", bg: "#0f1510",
-      floorA: "grass_dark", floorB: "grass_dry", high: "grass_green", wall: "rock_graybrown",
-      road: "sand_dark", acid: "swamp_warm", water: "water_shallow", ov: "forest_overlay",
-      sideLo: ["#35412d", "#242d1e", "#161c12"], sideHi: ["#524a39", "#3c3629", "#252119"],
-    },
+    shaft:  { name: "Shaft 04 Pit",      bg: "#121310", floorA: "rock_graybrown", floorB: "rock_gray",      high: "rock_gray",     wall: "rock_red",       road: "cracked",   acid: "water_shallow_green", water: "water_deep",    ov: "",               sideLo: ["#3b372e","#2b2821","#1c1a15"], sideHi: ["#4a4c4b","#353736","#232524"] },
+    frozen: { name: "Frozen Overpass",   bg: "#11181d", floorA: "snow",           floorB: "rock_blue",      high: "glacier_blue",  wall: "rock_blue",      road: "rock_gray", acid: "swamp_cold",          water: "water_deep",    ov: "forest_snow",    sideLo: ["#4b5e6d","#364450","#222c34"], sideHi: ["#617e94","#455b6b","#2c3b46"] },
+    silt:   { name: "Silt Crossing",     bg: "#1a140d", floorA: "sand_tan",       floorB: "sand_dark",      high: "rock_yellow",   wall: "rock_orange",    road: "cracked",   acid: "swamp_warm",          water: "water_shallow", ov: "forest_warm",    sideLo: ["#735837","#543f26","#362817"], sideHi: ["#85472d","#63331f","#402013"] },
+    cargo:  { name: "Vaster Cargo Deck", bg: "#111413", floorA: "rock_gray",      floorB: "rock_graybrown", high: "cracked",       wall: "rock_red",       road: "city",      acid: "water_shallow_green", water: "water_deep",    ov: "",               sideLo: ["#3d4442","#2b302f","#1a1e1d"], sideHi: ["#524f40","#3b392e","#24231c"] },
+    marsh:  { name: "Lowland Marsh",     bg: "#0f1510", floorA: "grass_dark",     floorB: "grass_dry",      high: "grass_green",   wall: "rock_graybrown", road: "sand_dark", acid: "swamp_warm",          water: "water_shallow", ov: "forest_overlay", sideLo: ["#35412d","#242d1e","#161c12"], sideHi: ["#524a39","#3c3629","#252119"] },
   };
 
   const FALLBACK_ITEMS = [
-    { id: "eel54_dmr", display_name: "Eel-54 DMR", role: "sniper", range: 18, opt_range: 11, damage: 15, knockback: 0, value: 90, icon: "/assets/wiki/sniperriflevaster54nato308eelimportfoldabledmr.webp" },
+    { id: "eel54_dmr", display_name: "Eel-54 DMR", role: "sniper", range: 18, opt_range: 11, damage: 15, knockback: 0, value: 110, icon: "/assets/wiki/sniperriflevaster54nato308eelimportfoldabledmr.webp" },
     { id: "radiosmg", display_name: "RadioSMG", role: "gun", range: 12, opt_range: 7, damage: 11, knockback: 0, value: 65, icon: "/assets/wiki/radiosmg.webp" },
-    { id: "pump_shotgun", display_name: "Pump Shotgun", role: "gun", range: 9, opt_range: 4, damage: 15, knockback: 1, value: 70, icon: "/assets/wiki/pumpshotgun.webp" },
-    { id: "vaster_police_pistol", display_name: "Vaster Pistol", role: "gun", range: 11, opt_range: 6, damage: 10, knockback: 0, value: 45, icon: "/assets/wiki/policepistol.webp" },
-    { id: "lead_pipe", display_name: "Lead Pipe", role: "melee", range: 1, opt_range: 1, damage: 12, knockback: 1, value: 25, icon: "/assets/wiki/lead_pipe.webp" },
+    { id: "pump_shotgun", display_name: "Pump Shotgun", role: "gun", range: 9, opt_range: 4, damage: 15, knockback: 1, value: 75, icon: "/assets/wiki/pumpshotgun.webp" },
+    { id: "vaster_police_pistol", display_name: "Vaster Pistol", role: "gun", range: 11, opt_range: 6, damage: 10, knockback: 0, value: 42, icon: "/assets/wiki/policepistol.webp" },
+    { id: "lead_pipe", display_name: "Lead Pipe", role: "melee", range: 1, opt_range: 1, damage: 12, knockback: 1, value: 24, icon: "/assets/wiki/lead_pipe.webp" },
     { id: "knife", display_name: "Knife", role: "melee", range: 1, opt_range: 1, damage: 10, knockback: 1, value: 20, icon: "/assets/wiki/knife.webp" },
-    { id: "mint_luft_cigs", display_name: "Mint Lufts", role: "vice", description: "+15% Aim & +3 Move", value: 18, icon: "/assets/wiki/mintlufts.webp" },
-    { id: "health_kit", display_name: "Health Kit", role: "heal", description: "Heal +12 HP or Revive pal", value: 35, icon: "/assets/wiki/healthkit.webp" },
+    { id: "mint_luft_cigs", display_name: "Mint Lufts", role: "vice", description: "+15% Aim, +3 Move", value: 16, icon: "/assets/wiki/mintlufts.webp" },
+    { id: "health_kit", display_name: "Health Kit", role: "heal", description: "Heal +12 HP or Revive", value: 30, icon: "/assets/wiki/healthkit.webp" },
+    { id: "painkiller", display_name: "Painkiller", role: "heal", description: "Heal +10 HP", value: 22, icon: "/assets/wiki/painkiller.webp" },
   ];
 
+  // State
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   const wcCv = document.getElementById("wc-cv"), wcCtx = wcCv.getContext("2d");
-
-  // Offscreen baked terrain canvas & pre-scaled stamp cache for zero-lag rendering
   const terrainCv = document.createElement("canvas"), terrainCtx = terrainCv.getContext("2d");
-  let terrainPadX = 64, terrainPadY = 96;
+  const terrainPadX = 64, terrainPadY = 96;
   const IMG_CACHE = {}, STAMP_CACHE = {};
 
   let viewW = 900, viewH = 600, dpr = 1;
   let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0, zoom = 0.96, shake = 0;
-  let needsDraw = true, lastFrameMs = 0, slowSkip = false;
+  let needsDraw = true, lastFrameMs = 0, lastTickMs = performance.now();
+  let fpsAvg = 60, fpsFrames = 0, fpsTimer = performance.now(), gfxTier = 0, manualLow = false, lowStreak = 0, highStreak = 0;
 
   let ITEMS = FALLBACK_ITEMS, ROSTER = {}, ac = null;
   let cols = 54, rows = 38, biomeId = "shaft", sizeIdx = 1;
-  let tiles = [], units = [], tracers = [], particles = [], floats = [], matchId = 0;
-  let nFactions = 2, turn = 1, activeSide = 0, selId = null, actionMode = "primary", hover = null;
+  let tiles = [], units = [], tracers = [], particles = [], floats = [], rings = [], matchId = 0;
+  let nFactions = 2, turn = 1, activeSide = 0, selId = null, selItemIdx = 0, actionMode = "primary", hover = null;
   let mode = "solo", gameOver = false, tutStep = -1, screenLoopTimer = null;
   let aiTimer = null, aiThinkEnd = 0, aiRoll = 3;
-  let reachCache = null; // { uid, col, row, moveRange, dist, list }
-  let keys = {}, pointerDown = false, dragBtn = 0, isDragging = false, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
+  let mpTurnTimerSec = 0, mpTurnEnd = 0, mpTimerInterval = null;
+  let reachCache = null;
+
+  // Input / Pan / Pinch state
+  let keys = {}, spaceHeld = false, isDragging = false, dragBtn = -1, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
+  const activePtrs = new Map();
+  let pinchDist0 = 0;
+
+  // Network / World / Auto-Runner / Sim state
   let ws = null, mySlot = 0, cachedRooms = [];
-  let crawl = null, pendingEncounter = null, wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, shopStock = [];
+  let crawl = null, autoCrawl = false, autoCrawlTimer = null;
+  let pendingEncounter = null, pendingLaunchTile = null, loReturnBattle = false, loSelIdx = 0;
+  let wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, shopStock = [];
+  let simActive = null; // Non-null only during headless 10-battle simulation
+  let lastSimMd = "";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const d20 = () => 1 + ((Math.random() * 20) | 0);
   const d6 = () => 1 + ((Math.random() * 6) | 0);
-  const cloneObj = (o) => JSON.parse(JSON.stringify(o));
+  const cloneObj = (o) => (o ? JSON.parse(JSON.stringify(o)) : null);
   const tAt = (c, r) => tiles[r * cols + c];
   const inB = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows;
   const hexFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? HEX_CATS[cat][0] : "";
   const hexRandFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? pick(HEX_CATS[cat]) : "";
   const unitAt = (c, r) => units.find((u) => (u.hp > 0 || u.downed > 0) && u.col === c && u.row === r);
   const getActiveUnit = () => units.find((u) => u.id === selId && u.hp > 0) || null;
-  const pickItem = (roles) => { const p = ITEMS.filter((x) => roles.includes(x.role)); return cloneObj(p.length ? pick(p) : FALLBACK_ITEMS[0]); };
+  const markDirty = () => { needsDraw = true; };
+  const invalidateReach = () => { reachCache = null; };
+  const itemVal = (it) => { if (!it) return 0; const raw = Number(it.value) || 20; return clamp(raw > 250 ? Math.round(60 + Math.sqrt(raw) * 3) : raw, 10, 180); };
+  const pickBudgetItem = (roles, maxV) => {
+    const p = ITEMS.filter((x) => roles.includes(x.role) && itemVal(x) <= maxV);
+    if (p.length) return cloneObj(pick(p));
+    const fb = ITEMS.filter((x) => roles.includes(x.role));
+    return cloneObj(fb.length ? fb.slice().sort((a, b) => itemVal(a) - itemVal(b))[0] : FALLBACK_ITEMS[0]);
+  };
+  const partyLoadoutValue = (list) => list.reduce((s, p) => p.isFeral ? s + 95 + (p.level - 1) * 45 : s + itemVal(p.weapon) + itemVal(p.melee) + itemVal(p.nade) + (p.items || []).reduce((a, x) => a + itemVal(x), 0) + (p.level - 1) * 30, 0);
+  const isSpectating = () => mode === "screen" || (mode === "crawl" && autoCrawl);
+  const isHumanTurn = () => !simActive && !gameOver && !isSpectating() && !((mode === "solo" || mode === "tut" || mode === "crawl") && activeSide > 0) && !(mode === "net" && activeSide !== mySlot);
 
-  function markDirty() { needsDraw = true; }
-
-  // Load image + bake crisp 42x26 offscreen stamp once so Canvas never rescales PNGs per frame
+  function setZoom(val) {
+    zoom = clamp(val, 0.45, 2.6);
+    const zr = document.getElementById("btn-zoom-reset");
+    if (zr) zr.textContent = `${Math.round(zoom * 100)}%`;
+    markDirty();
+  }
   function getImg(src, bakeStamp) {
-    if (!src) return null;
+    if (!src || simActive) return null;
     let im = IMG_CACHE[src];
     if (!im) {
       im = new Image();
       im.onload = () => {
         if (bakeStamp && !STAMP_CACHE[src]) {
-          const sc = document.createElement("canvas");
-          sc.width = DRAW_W; sc.height = DRAW_H;
-          const sctx = sc.getContext("2d");
-          sctx.imageSmoothingEnabled = false;
-          sctx.drawImage(im, 0, 0, DRAW_W, DRAW_H);
+          const sc = document.createElement("canvas"); sc.width = DRAW_W; sc.height = DRAW_H;
+          const sctx = sc.getContext("2d"); sctx.imageSmoothingEnabled = false; sctx.drawImage(im, 0, 0, DRAW_W, DRAW_H);
           STAMP_CACHE[src] = sc;
         }
-        if (tiles.length) bakeAllTerrain();
+        if (tiles.length && bakeStamp && !simActive) bakeAllTerrain();
         markDirty();
       };
-      im.src = src;
-      IMG_CACHE[src] = im;
+      im.src = src; IMG_CACHE[src] = im;
     }
     return im;
   }
   const getStamp = (src) => STAMP_CACHE[src] || null;
-
   function beep(freq, dur, type) {
+    if (simActive) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain();
-      o.type = type || "square"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.05, ac.currentTime);
+      o.type = type || "square"; o.frequency.value = freq; g.gain.setValueAtTime(0.05, ac.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (dur || 0.08));
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (dur || 0.08));
     } catch (_) {}
   }
 
-  // Flat-top odd-q hex math
+  // Hex math
   function oddqToCube(col, row) { const r = row - ((col - (col & 1)) >> 1); return { q: col, r, s: -col - r }; }
   function cubeToOddq(q, r) { return { col: q, row: r + ((q - (q & 1)) >> 1) }; }
   function cubeRound(qf, rf, sf) {
@@ -217,688 +207,620 @@
     if (qd > rd && qd > sd) q = -r - s; else if (rd > sd) r = -q - s; else s = -q - r;
     return { q, r, s };
   }
-  function hexDist(c0, r0, c1, r1) {
-    const a = oddqToCube(c0, r0), b = oddqToCube(c1, r1);
-    return Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.s - b.s));
-  }
+  function hexDist(c0, r0, c1, r1) { const a = oddqToCube(c0, r0), b = oddqToCube(c1, r1); return Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.s - b.s)); }
   function neighborsIn(c, r, maxC, maxR) {
     const dirs = (c & 1) ? [[1, 1], [1, 0], [0, -1], [-1, 0], [-1, 1], [0, 1]] : [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [0, 1]];
-    const out = [];
-    for (const [dc, dr] of dirs) { const nc = c + dc, nr = r + dr; if (nc >= 0 && nc < maxC && nr >= 0 && nr < maxR) out.push({ col: nc, row: nr }); }
+    const out = []; for (const [dc, dr] of dirs) { const nc = c + dc, nr = r + dr; if (nc >= 0 && nc < maxC && nr >= 0 && nr < maxR) out.push({ col: nc, row: nr }); }
     return out;
   }
   const hexNeighbors = (c, r) => neighborsIn(c, r, cols, rows);
   function hexLine(c0, r0, c1, r1) {
-    const a = oddqToCube(c0, r0), b = oddqToCube(c1, r1);
-    const n = Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.s - b.s));
+    const a = oddqToCube(c0, r0), b = oddqToCube(c1, r1), n = Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.s - b.s));
     if (n === 0) return [{ col: c0, row: r0 }];
     const out = [];
     for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const cu = cubeRound(a.q + (b.q - a.q) * t + 1e-6, a.r + (b.r - a.r) * t + 1e-6, a.s + (b.s - a.s) * t - 2e-6);
-      const od = cubeToOddq(cu.q, cu.r);
+      const t = i / n, cu = cubeRound(a.q + (b.q - a.q) * t + 1e-6, a.r + (b.r - a.r) * t + 1e-6, a.s + (b.s - a.s) * t - 2e-6), od = cubeToOddq(cu.q, cu.r);
       if (inB(od.col, od.row)) out.push(od);
     }
     return out;
   }
-  function hexCenterWorld(col, row, z) {
-    const cx = col * COL_STEP, baseCy = row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0);
-    return { cx, baseCy, cy: baseCy - (z || 0) * LAYER_H };
-  }
-  function pointInHex(px, py, cx, cy, rx, ry) {
-    const ax = Math.abs(px - cx), ay = Math.abs(py - cy);
-    return ax <= rx && ay <= ry && (2 * ry * ax + rx * ay) <= (2 * rx * ry);
-  }
+  const hexCenterWorld = (col, row, z) => ({ cx: col * COL_STEP, baseCy: row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0), cy: (row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0)) - (z || 0) * LAYER_H });
+  const pointInHex = (px, py, cx, cy, rx, ry) => { const ax = Math.abs(px - cx), ay = Math.abs(py - cy); return ax <= rx && ay <= ry && (2 * ry * ax + rx * ay) <= (2 * rx * ry); };
   function pickHexAtScreen(sx, sy) {
     if (!tiles.length) return null;
     const wx = (sx - viewW * 0.5) / zoom + camX, wy = (sy - viewH * 0.5) / zoom + camY;
-    // Narrow row/col window around cursor instead of scanning all 4,000 hexes
     const cEst = Math.round(wx / COL_STEP), rEst = Math.round(wy / ROW_STEP);
-    const rMin = clamp(rEst - 3, 0, rows - 1), rMax = clamp(rEst + 6, 0, rows - 1);
-    const cMin = clamp(cEst - 2, 0, cols - 1), cMax = clamp(cEst + 2, 0, cols - 1);
-    for (let r = rMax; r >= rMin; r--) for (let parity = 1; parity >= 0; parity--) {
-      for (let c = cMin; c <= cMax; c++) {
-        if ((c & 1) !== parity) continue;
-        const p = hexCenterWorld(c, r, tAt(c, r).z);
-        if (pointInHex(wx, wy, p.cx, p.cy, RX, RY)) return { col: c, row: r };
+    for (let r = clamp(rEst + 6, 0, rows - 1); r >= clamp(rEst - 3, 0, rows - 1); r--) for (let par = 1; par >= 0; par--) {
+      for (let c = clamp(cEst - 2, 0, cols - 1); c <= clamp(cEst + 2, 0, cols - 1); c++) {
+        if ((c & 1) !== par) continue;
+        const p = hexCenterWorld(c, r, tAt(c, r).z); if (pointInHex(wx, wy, p.cx, p.cy, RX, RY)) return { col: c, row: r };
       }
     }
     return null;
   }
   function hexPath(tc, cx, cy, rx, ry) {
-    tc.beginPath();
-    tc.moveTo(cx + rx, cy); tc.lineTo(cx + rx * 0.5, cy + ry); tc.lineTo(cx - rx * 0.5, cy + ry);
-    tc.lineTo(cx - rx, cy); tc.lineTo(cx - rx * 0.5, cy - ry); tc.lineTo(cx + rx * 0.5, cy - ry);
-    tc.closePath();
+    tc.beginPath(); tc.moveTo(cx + rx, cy); tc.lineTo(cx + rx * 0.5, cy + ry); tc.lineTo(cx - rx * 0.5, cy + ry);
+    tc.lineTo(cx - rx, cy); tc.lineTo(cx - rx * 0.5, cy - ry); tc.lineTo(cx + rx * 0.5, cy - ry); tc.closePath();
   }
 
   function pushFeed(txt, col) {
+    if (simActive) return;
     const kf = document.getElementById("kill-feed"), div = document.createElement("div");
     div.className = "kf-line"; div.style.borderLeftColor = col || "#d9ff3b"; div.textContent = txt;
     kf.prepend(div); while (kf.children.length > 2) kf.lastChild.remove();
   }
-  function addFloat(col, row, txt, color) {
-    const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0);
-    floats.push({ x: p.cx, y: p.cy - 20, txt, col: color || "#f2ede2", life: 52 });
-    markDirty();
-  }
-  function addSparks(wx, wy, color, count) {
-    const cap = slowSkip ? 4 : count;
-    for (let i = 0; i < cap; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 0.7 + Math.random() * 2.2;
-      particles.push({ x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1, life: 14 + ((Math.random() * 10) | 0), col: color });
-    }
-    markDirty();
-  }
-  function focusTile(col, row) {
-    if (!inB(col, row)) return;
-    const p = hexCenterWorld(col, row, tAt(col, row).z);
-    targetCamX = p.cx; targetCamY = p.cy; markDirty();
-  }
-  function invalidateReach() { reachCache = null; }
+  function addFloat(col, row, txt, color) { if (simActive) return; const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0); floats.push({ x: p.cx, y: p.cy - 20, txt, col: color || "#f2ede2", life: 52 }); markDirty(); }
+  function addRing(col, row, maxRad, color) { if (simActive || gfxTier >= 2) return; const p = hexCenterWorld(col, row, tAt(col, row).z); rings.push({ x: p.cx, y: p.cy, r: 8, maxR: maxRad, col, life: 22 }); markDirty(); }
+  function addSparks(wx, wy, color, count) { if (simActive || gfxTier >= 2) return; const cap = gfxTier === 1 ? Math.min(4, count) : count; for (let i = 0; i < cap; i++) { const a = Math.random() * Math.PI * 2, sp = 0.7 + Math.random() * 2.2; particles.push({ x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1, life: 14 + ((Math.random() * 10) | 0), col: color }); } markDirty(); }
+  function focusTile(col, row) { if (simActive || !inB(col, row)) return; const p = hexCenterWorld(col, row, tAt(col, row).z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
 
-  // CDDA-scale architectural prefabs: bending walls, rooms with doors, watchtowers, checkpoints
-  function setTile(c, r, patch) {
-    if (!inB(c, r)) return;
-    Object.assign(tAt(c, r), patch);
-  }
-  function stampBuilding(cx, cy, bio, wallTex, floorTex, radX, radY, withDoor) {
-    const doorSide = (Math.random() * 4) | 0;
+  // Terrain gen + offscreen baked canvas
+  const setTile = (c, r, patch) => { if (inB(c, r)) Object.assign(tAt(c, r), patch); };
+  function stampBuilding(cx, cy, wallTex, floorTex, radX, radY) {
+    const ds = (Math.random() * 4) | 0;
     for (let dy = -radY; dy <= radY; dy++) for (let dx = -radX; dx <= radX; dx++) {
-      const c = cx + dx, r = cy + dy;
-      if (!inB(c, r)) continue;
+      const c = cx + dx, r = cy + dy; if (!inB(c, r)) continue;
       const edge = (dx === -radX || dx === radX || dy === -radY || dy === radY);
       if (edge) {
-        const isDoor = withDoor && (
-          (doorSide === 0 && dy === radY && dx === 0) ||
-          (doorSide === 1 && dy === -radY && dx === 0) ||
-          (doorSide === 2 && dx === -radX && dy === 0) ||
-          (doorSide === 3 && dx === radX && dy === 0)
-        );
-        const broken = Math.random() < 0.14;
-        if (isDoor) setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
-        else if (broken) setTile(c, r, { kind: 2, wall: false, z: 1, coverHp: 14, base: floorTex, ov: "" });
+        const door = (ds === 0 && dy === radY && dx === 0) || (ds === 1 && dy === -radY && dx === 0) || (ds === 2 && dx === -radX && dy === 0) || (ds === 3 && dx === radX && dy === 0);
+        if (door) setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
+        else if (Math.random() < 0.14) setTile(c, r, { kind: 2, wall: false, z: 1, coverHp: 14, base: floorTex, ov: "" });
         else setTile(c, r, { kind: 1, wall: true, z: 2, base: wallTex, ov: "" });
-      } else {
-        setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
-      }
+      } else setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
     }
     if (Math.random() < 0.85) setTile(cx, cy, { kind: 6, wall: false, z: 0, base: floorTex });
     if (Math.random() < 0.5 && inB(cx + 1, cy)) setTile(cx + 1, cy, { kind: 2, coverHp: 12, wall: false });
   }
   function stampTower(cx, cy, highTex, wallTex) {
-    // 7-hex raised watchtower platform + rim walls + ramp entry
     setTile(cx, cy, { z: 2, kind: 0, wall: false, base: highTex, ov: "" });
-    const nbs = hexNeighbors(cx, cy);
-    const rampIdx = (Math.random() * nbs.length) | 0;
+    const nbs = hexNeighbors(cx, cy), ri = (Math.random() * nbs.length) | 0;
     nbs.forEach((n, i) => {
-      if (i === rampIdx) {
-        setTile(n.col, n.row, { z: 1, kind: 5, wall: false, base: highTex, ov: hexFromCat("dirt_road") });
-      } else if (i % 2 === 0) {
-        setTile(n.col, n.row, { z: 2, kind: 2, coverHp: 16, wall: false, base: highTex, ov: "" });
-      } else {
-        setTile(n.col, n.row, { z: 2, kind: 0, wall: false, base: highTex, ov: "" });
-      }
+      if (i === ri) setTile(n.col, n.row, { z: 1, kind: 5, wall: false, base: highTex, ov: hexFromCat("dirt_road") });
+      else if (i % 2 === 0) setTile(n.col, n.row, { z: 2, kind: 2, coverHp: 16, wall: false, base: highTex, ov: "" });
+      else setTile(n.col, n.row, { z: 2, kind: 0, wall: false, base: highTex, ov: "" });
     });
     if (Math.random() < 0.7) setTile(cx, cy, { kind: 6 });
-    const back = nbs[(rampIdx + 3) % nbs.length];
-    if (back && tAt(back.col, back.row).kind !== 6) setTile(back.col, back.row, { z: 3, kind: 1, wall: true, base: wallTex });
+    const back = nbs[(ri + 3) % nbs.length]; if (back && tAt(back.col, back.row).kind !== 6) setTile(back.col, back.row, { z: 3, kind: 1, wall: true, base: wallTex });
   }
   function stampBendingWall(sc, sr, len, wallTex, floorTex) {
-    let c = sc, r = sr, dirIdx = (Math.random() * 6) | 0;
-    for (let i = 0; i < len; i++) {
-      if (!inB(c, r)) break;
-      if (i > 0 && Math.random() < 0.25) dirIdx = (dirIdx + (Math.random() < 0.5 ? 1 : 5)) % 6;
-      const gap = i === ((len / 2) | 0);
-      if (gap) setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex });
+    let c = sc, r = sr, di = (Math.random() * 6) | 0;
+    for (let i = 0; i < len && inB(c, r); i++) {
+      if (i > 0 && Math.random() < 0.25) di = (di + (Math.random() < 0.5 ? 1 : 5)) % 6;
+      if (i === ((len / 2) | 0)) setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex });
       else if (Math.random() < 0.22) setTile(c, r, { kind: 2, wall: false, z: 0, coverHp: 14, base: floorTex });
       else setTile(c, r, { kind: 1, wall: true, z: 1, base: wallTex, ov: "" });
-      if (i === 0 && Math.random() < 0.6) {
-        const nb = hexNeighbors(c, r)[0];
-        if (nb && tAt(nb.col, nb.row).kind === 0) setTile(nb.col, nb.row, { kind: 3, coverHp: 8 });
-      }
-      const nexts = hexNeighbors(c, r);
-      const step = nexts[dirIdx % nexts.length];
-      if (!step) break;
-      c = step.col; r = step.row;
+      const nbs = hexNeighbors(c, r), st = nbs[di % nbs.length]; if (!st) break; c = st.col; r = st.row;
     }
   }
-
   function buildMap(bId, sIdx) {
-    biomeId = BIOMES[bId] ? bId : "shaft";
-    sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
+    biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
     cols = MAP_SIZES[sizeIdx].cols; rows = MAP_SIZES[sizeIdx].rows;
     const bio = BIOMES[biomeId];
-
-    // Pick ONE consistent tile per role for the whole map — instant CDDA readability!
-    const tFloorA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown");
-    const tFloorB = hexRandFromCat(bio.floorB) || tFloorA;
-    const tHigh   = hexRandFromCat(bio.high) || tFloorB;
-    const tWall   = hexRandFromCat(bio.wall) || tHigh;
-    const tRoad   = hexRandFromCat(bio.road) || tFloorB;
-    const tAcid   = hexRandFromCat(bio.acid) || tFloorB;
-    const tWater  = hexRandFromCat(bio.water) || tAcid;
-    const tOv     = bio.ov ? hexRandFromCat(bio.ov) : "";
-    const tRing   = hexFromCat("wood_ring");
-    const tDirt   = hexFromCat("dirt_road");
-    [tFloorA, tFloorB, tHigh, tWall, tRoad, tAcid, tWater, tOv, tRing, tDirt, hexFromCat("fire")].forEach((u) => getImg(u, true));
-
-    // Simple smooth value-noise patches (no random polka-dot confetti!)
-    const seedA = Math.random() * 100, seedB = Math.random() * 100;
-    const patch = (c, r, sc, sd) => Math.sin(c * sc + sd) * Math.cos(r * sc * 1.1 - sd * 0.7) + 0.5 * Math.sin((c + r) * sc * 0.6 + sd);
-
+    const tFA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown"), tFB = hexRandFromCat(bio.floorB) || tFA;
+    const tHi = hexRandFromCat(bio.high) || tFB, tWa = hexRandFromCat(bio.wall) || tHi, tRd = hexRandFromCat(bio.road) || tFB;
+    const tAc = hexRandFromCat(bio.acid) || tFB, tWt = hexRandFromCat(bio.water) || tAc, tOv = bio.ov ? hexRandFromCat(bio.ov) : "";
+    const tRing = hexFromCat("wood_ring"), tDirt = hexFromCat("dirt_road");
+    if (!simActive) [tFA, tFB, tHi, tWa, tRd, tAc, tWt, tOv, tRing, tDirt, hexFromCat("fire")].forEach((u) => getImg(u, true));
+    const sA = Math.random() * 100, sB = Math.random() * 100;
+    const nFn = (c, r, sc, sd) => Math.sin(c * sc + sd) * Math.cos(r * sc * 1.1 - sd * 0.7) + 0.5 * Math.sin((c + r) * sc * 0.6 + sd);
     tiles = new Array(cols * rows);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const n1 = patch(c, r, 0.23, seedA), n2 = patch(c, r, 0.16, seedB);
-      let z = n1 > 0.72 ? 1 : 0;
-      let kind = 0, base = n1 > 0.15 ? tFloorA : tFloorB, ov = "";
-      if (z === 1) base = tHigh;
-      else if (n2 < -0.92 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) {
-        kind = n2 < -1.12 ? 7 : 4;
-        base = kind === 7 ? tWater : tAcid;
-      } else if (tOv && n2 > 0.78 && Math.random() < 0.35) {
-        ov = tOv;
-      }
-      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, wall: false, scorch: false };
+      const n1 = nFn(c, r, 0.23, sA), n2 = nFn(c, r, 0.16, sB);
+      let z = n1 > 0.72 ? 1 : 0, kind = 0, base = z === 1 ? tHi : (n1 > 0.15 ? tFA : tFB), ov = "";
+      if (z === 0 && n2 < -0.92 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) { kind = n2 < -1.12 ? 7 : 4; base = kind === 7 ? tWt : tAc; }
+      else if (z === 0 && tOv && n2 > 0.78 && Math.random() < 0.35) ov = tOv;
+      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false };
     }
-
-    // Winding road spine across the map linking compounds
     let rc = 2, rr = (rows / 2) | 0;
-    while (rc < cols - 2) {
-      setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRoad, ov: "" });
-      if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRoad, ov: "" });
-      if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5);
-      rc++;
-    }
-
-    // Stamp real man-sized buildings, towers & bending barricade walls
-    const nBld = sizeIdx === 0 ? 3 : sizeIdx === 1 ? 5 : 8;
-    for (let i = 0; i < nBld; i++) {
-      const bx = 7 + ((Math.random() * (cols - 14)) | 0);
-      const by = 6 + ((Math.random() * (rows - 12)) | 0);
-      if (Math.random() < 0.42) stampTower(bx, by, tHigh, tWall);
-      else stampBuilding(bx, by, bio, tWall, tRoad, 2 + ((Math.random() * 2) | 0), 2, true);
-    }
-    const nWalls = sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11;
-    for (let i = 0; i < nWalls; i++) {
-      const wx = 5 + ((Math.random() * (cols - 10)) | 0);
-      const wy = 4 + ((Math.random() * (rows - 8)) | 0);
-      stampBendingWall(wx, wy, 5 + ((Math.random() * 5) | 0), tWall, tFloorB);
-    }
-
-    // Scattered fuel barrels & crate pairs near fighting lanes
-    const nProps = sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34;
-    for (let i = 0; i < nProps; i++) {
-      const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0);
-      const t = tAt(pc, pr);
-      if (t.kind !== 0 || t.wall) continue;
-      if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; }
-      else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; }
-    }
-
-    // Auto-place ramps along steep edges so towers & ridges stay climbable
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const t = tAt(c, r);
-      if (t.kind === 0 && !t.wall && hexNeighbors(c, r).some((n) => !tAt(n.col, n.row).wall && tAt(n.col, n.row).z >= t.z + 2)) {
-        t.kind = 5; t.ov = tDirt;
-      }
-    }
-
-    terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2);
-    terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2);
-    bakeAllTerrain();
+    while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
+    for (let i = 0; i < (sizeIdx === 0 ? 3 : sizeIdx === 1 ? 5 : 8); i++) { const bx = 7 + ((Math.random() * (cols - 14)) | 0), by = 6 + ((Math.random() * (rows - 12)) | 0); if (Math.random() < 0.42) stampTower(bx, by, tHi, tWa); else stampBuilding(bx, by, tWa, tRd, 2 + ((Math.random() * 2) | 0), 2); }
+    for (let i = 0; i < (sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11); i++) stampBendingWall(5 + ((Math.random() * (cols - 10)) | 0), 4 + ((Math.random() * (rows - 8)) | 0), 5 + ((Math.random() * 5) | 0), tWa, tFB);
+    for (let i = 0; i < (sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34); i++) { const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0), t = tAt(pc, pr); if (t.kind !== 0 || t.wall) continue; if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; } else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; } }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t = tAt(c, r); if (t.kind === 0 && !t.wall && hexNeighbors(c, r).some((n) => !tAt(n.col, n.row).wall && tAt(n.col, n.row).z >= t.z + 2)) { t.kind = 5; t.ov = tDirt; } }
     invalidateReach();
-    markDirty();
+    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); markDirty(); }
   }
-
-  // ---------- Offscreen Baked Terrain Renderer (1 drawImage per frame!) ----------
   function drawTileTo(tc, c, r, bio) {
-    const t = tAt(c, r);
-    const ox = terrainPadX + c * COL_STEP;
-    const baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0);
-    const oy = baseY - t.z * LAYER_H;
-
-    // Extruded stacked sides
-    const dp = (t.z + 1) * LAYER_H + (t.wall ? 5 : 0);
-    const sides = t.z >= 2 ? bio.sideHi : bio.sideLo;
+    const t = tAt(c, r), ox = terrainPadX + c * COL_STEP, baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0), oy = baseY - t.z * LAYER_H;
+    const dp = (t.z + 1) * LAYER_H + (t.wall ? 5 : 0), sides = t.z >= 2 ? bio.sideHi : bio.sideLo;
     tc.strokeStyle = "#080807"; tc.lineWidth = 1;
-    const drawFace = (col, x0, y0, x1, y1) => {
-      tc.fillStyle = col; tc.beginPath();
-      tc.moveTo(x0, y0); tc.lineTo(x1, y1); tc.lineTo(x1, y1 + dp); tc.lineTo(x0, y0 + dp);
-      tc.closePath(); tc.fill(); tc.stroke();
-    };
-    drawFace(sides[0], ox - RX, oy, ox - RX * 0.5, oy + RY);
-    drawFace(sides[1], ox - RX * 0.5, oy + RY, ox + RX * 0.5, oy + RY);
-    drawFace(sides[2], ox + RX * 0.5, oy + RY, ox + RX, oy);
-
-    // Top cap pre-scaled stamp
+    const face = (col, x0, y0, x1, y1) => { tc.fillStyle = col; tc.beginPath(); tc.moveTo(x0, y0); tc.lineTo(x1, y1); tc.lineTo(x1, y1 + dp); tc.lineTo(x0, y0 + dp); tc.closePath(); tc.fill(); tc.stroke(); };
+    face(sides[0], ox - RX, oy, ox - RX * 0.5, oy + RY); face(sides[1], ox - RX * 0.5, oy + RY, ox + RX * 0.5, oy + RY); face(sides[2], ox + RX * 0.5, oy + RY, ox + RX, oy);
     const st = getStamp(t.base);
     if (st) tc.drawImage(st, ox - RX, oy - RY);
-    else {
-      hexPath(tc, ox, oy, RX, RY);
-      tc.fillStyle = t.wall ? "#6d3b2e" : t.kind === 4 ? "#2f6b29" : t.kind === 7 ? "#204e6e" : t.z >= 1 ? "#636259" : "#444135";
-      tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.2; tc.stroke();
-    }
-    if (t.ov) {
-      const ovSt = getStamp(t.ov);
-      if (ovSt) tc.drawImage(ovSt, ox - RX, oy - RY);
-    }
-    if (t.wall) {
-      // Dark cap edge highlight so man-sized building walls pop immediately
-      hexPath(tc, ox, oy, RX - 1.5, RY - 1);
-      tc.fillStyle = "rgba(8,8,7,0.38)"; tc.fill();
-      tc.strokeStyle = "#080807"; tc.lineWidth = 1.8; tc.stroke();
-    }
+    else { hexPath(tc, ox, oy, RX, RY); tc.fillStyle = t.wall ? "#6d3b2e" : t.kind === 4 ? "#2f6b29" : t.kind === 7 ? "#204e6e" : t.z >= 1 ? "#636259" : "#444135"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.2; tc.stroke(); }
+    if (t.ov) { const os = getStamp(t.ov); if (os) tc.drawImage(os, ox - RX, oy - RY); }
+    if (t.wall) { hexPath(tc, ox, oy, RX - 1.5, RY - 1); tc.fillStyle = "rgba(8,8,7,0.38)"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.8; tc.stroke(); }
     if (t.scorch) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(8,8,7,0.4)"; tc.fill(); }
-    if (t.hz === 1) {
-      hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(217,255,59,0.28)"; tc.fill();
-      const fi = getStamp(hexFromCat("fire")); if (fi) tc.drawImage(fi, ox - 14, oy - 14, 28, 22);
-    } else if (t.hz === 2) {
-      hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(140,68,204,0.4)"; tc.fill();
-    }
+    if (t.hz === 1) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(217,255,59,0.28)"; tc.fill(); const fi = getStamp(hexFromCat("fire")); if (fi) tc.drawImage(fi, ox - 14, oy - 14, 28, 22); }
+    else if (t.hz === 2) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(140,68,204,0.4)"; tc.fill(); }
+    else if (t.hz === 3) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(82,255,150,0.26)"; tc.fill(); tc.strokeStyle = "#2b8a4e"; tc.lineWidth = 1.8; tc.beginPath(); tc.moveTo(ox - 12, oy + 4); tc.quadraticCurveTo(ox - 2, oy - 7, ox + 12, oy + 3); tc.moveTo(ox - 9, oy - 4); tc.quadraticCurveTo(ox + 2, oy + 8, ox + 10, oy - 4); tc.stroke(); }
     if (t.kind === 4) { hexPath(tc, ox, oy, RX - 3, RY - 2); tc.fillStyle = "rgba(82,255,150,0.25)"; tc.fill(); }
-    if (t.kind === 2) {
-      tc.fillStyle = "#8a683a"; tc.fillRect(ox - 8, oy - 9, 16, 12);
-      tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 8, oy - 9, 16, 12);
-    } else if (t.kind === 3) {
-      tc.fillStyle = "#d82d22"; tc.fillRect(ox - 6, oy - 11, 12, 14);
-      tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 6, oy - 11, 12, 14);
-      tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 4, oy - 7, 8, 3);
-    } else if (t.kind === 6) {
-      tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10);
-      tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10);
-    } else if (t.kind === 5) {
-      tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center";
-      tc.fillText("^", ox, oy + 3); tc.textAlign = "left";
-    }
+    if (t.kind === 2) { tc.fillStyle = "#8a683a"; tc.fillRect(ox - 8, oy - 9, 16, 12); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 8, oy - 9, 16, 12); }
+    else if (t.kind === 3) { tc.fillStyle = "#d82d22"; tc.fillRect(ox - 6, oy - 11, 12, 14); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 6, oy - 11, 12, 14); tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 4, oy - 7, 8, 3); }
+    else if (t.kind === 6) { tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10); }
+    else if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
   }
-
-  function bakeAllTerrain() {
-    const bio = BIOMES[biomeId] || BIOMES.shaft;
-    terrainCtx.clearRect(0, 0, terrainCv.width, terrainCv.height);
-    for (let r = 0; r < rows; r++) for (let p = 0; p <= 1; p++) for (let c = p; c < cols; c += 2) {
-      drawTileTo(terrainCtx, c, r, bio);
-    }
-    markDirty();
-  }
+  function bakeAllTerrain() { if (simActive) return; const bio = BIOMES[biomeId] || BIOMES.shaft; terrainCtx.clearRect(0, 0, terrainCv.width, terrainCv.height); for (let r = 0; r < rows; r++) for (let p = 0; p <= 1; p++) for (let c = p; c < cols; c += 2) drawTileTo(terrainCtx, c, r, bio); markDirty(); }
   function rebakePatch(cc, cr) {
-    const bio = BIOMES[biomeId] || BIOMES.shaft;
-    const p = hexCenterWorld(cc, cr, 0);
-    const rx0 = terrainPadX + p.cx - COL_STEP * 2.5, ry0 = terrainPadY + p.baseCy - ROW_STEP * 3.5;
-    const rw = COL_STEP * 5, rh = ROW_STEP * 6;
-    terrainCtx.save();
-    terrainCtx.beginPath(); terrainCtx.rect(rx0, ry0, rw, rh); terrainCtx.clip();
-    terrainCtx.clearRect(rx0, ry0, rw, rh);
-    const r0 = clamp(cr - 3, 0, rows - 1), r1 = clamp(cr + 4, 0, rows - 1);
-    const c0 = clamp(cc - 3, 0, cols - 1), c1 = clamp(cc + 3, 0, cols - 1);
-    for (let r = r0; r <= r1; r++) for (let par = 0; par <= 1; par++) for (let c = c0; c <= c1; c++) {
-      if ((c & 1) === par) drawTileTo(terrainCtx, c, r, bio);
-    }
-    terrainCtx.restore();
-    markDirty();
+    if (simActive) return;
+    const bio = BIOMES[biomeId] || BIOMES.shaft, p = hexCenterWorld(cc, cr, 0);
+    const rx0 = terrainPadX + p.cx - COL_STEP * 2.5, ry0 = terrainPadY + p.baseCy - ROW_STEP * 3.5, rw = COL_STEP * 5, rh = ROW_STEP * 6;
+    terrainCtx.save(); terrainCtx.beginPath(); terrainCtx.rect(rx0, ry0, rw, rh); terrainCtx.clip(); terrainCtx.clearRect(rx0, ry0, rw, rh);
+    for (let r = clamp(cr - 3, 0, rows - 1); r <= clamp(cr + 4, 0, rows - 1); r++) for (let par = 0; par <= 1; par++) for (let c = clamp(cc - 3, 0, cols - 1); c <= clamp(cc + 3, 0, cols - 1); c++) if ((c & 1) === par) drawTileTo(terrainCtx, c, r, bio);
+    terrainCtx.restore(); markDirty();
   }
 
+  // Roster builder (uses RPTNames & RPTWeights!)
+  function buildMemberProfile(facId, sp, level, budget, usedNames) {
+    const meta = N.resolveSpriteMeta(sp), lv = level || 1, pers = N.rollPersonality(meta.isFeral);
+    if (meta.isFeral) {
+      const spc = meta.spec;
+      return {
+        name: N.generateCharacterName(meta, {}, usedNames), species: spc.species, isFeral: true, personality: pers, sprite: sp.img || "",
+        level: lv, xp: 0, str: 6 + (lv - 1), dex: 7 + (lv - 1), con: 5 + (lv - 1),
+        hp: 26 + (lv - 1) * 6, maxHp: 26 + (lv - 1) * 6, skill: 4 + Math.floor((lv - 1) / 2), baseMove: spc.move + Math.floor((lv - 1) / 2),
+        vocal: spc.vocal, barkPower: 2 + Math.floor((lv - 1) / 3),
+        naturalAtk: { id: "nat_" + spc.species, display_name: spc.atk, role: "melee", range: 1, opt_range: 1, damage: spc.dmg + (lv - 1) * 2, knockback: 1, value: 0, icon: spc.icon },
+        lootDrop: { id: "res_" + spc.loot.toLowerCase().replace(/\s+/g, "_"), display_name: spc.loot, role: "resource", value: spc.lootVal, description: "Raw beast salvage.", icon: spc.icon },
+        weapon: null, melee: null, nade: null, items: [null, null, null], kills: 0,
+      };
+    }
+    const maxB = budget || (100 + (lv - 1) * 35);
+    const w = pickBudgetItem(["sniper", "gun"], Math.max(45, Math.round(maxB * 0.58)));
+    const m = pickBudgetItem(["melee"], Math.max(20, Math.round(maxB * 0.25)));
+    const n = cloneObj(pick(COLOR_NADES));
+    const it0 = pickBudgetItem(["heal", "vice"], Math.max(20, maxB - itemVal(w) - itemVal(m)));
+    const name = N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames);
+    return {
+      name, species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
+      level: lv, xp: 0, str: 5, dex: 5, con: 5,
+      hp: 28 + (lv - 1) * 3, maxHp: 28 + (lv - 1) * 3, skill: 4 + Math.floor((lv - 1) / 2), baseMove: 8,
+      weapon: w, melee: m, nade: n, items: [it0, null, null], kills: 0,
+    };
+  }
   function findSpawnHex(bc, br, used) {
-    for (let rad = 0; rad <= 10; rad++) {
-      for (let r = br - rad; r <= br + rad; r++) for (let c = bc - rad; c <= bc + rad; c++) {
-        if (!inB(c, r) || used.has(`${c},${r}`)) continue;
-        const t = tAt(c, r);
-        if (t.wall || t.kind === 2 || t.kind === 3 || t.kind === 4 || t.kind === 7) continue;
-        used.add(`${c},${r}`); return { col: c, row: r };
-      }
+    for (let rad = 0; rad <= 12; rad++) for (let r = br - rad; r <= br + rad; r++) for (let c = bc - rad; c <= bc + rad; c++) {
+      if (!inB(c, r) || used.has(`${c},${r}`)) continue; const t = tAt(c, r);
+      if (t.wall || t.kind === 2 || t.kind === 3 || t.kind === 4 || t.kind === 7) continue;
+      used.add(`${c},${r}`); return { col: c, row: r };
     }
     return { col: clamp(bc, 1, cols - 2), row: clamp(br, 1, rows - 2) };
   }
-
-  function spawnSquad(side, facObj, customList) {
-    const pool = (ROSTER[facObj.id] && ROSTER[facObj.id].length) ? ROSTER[facObj.id] : [{ name: facObj.name, img: "" }];
+  function applyChiBalance(u, cnt) {
+    if (cnt === 1) { u.maxHp = Math.round(u.maxHp * 2.15); u.hp = u.maxHp; u.skill += 3; u.ac += 2; u.baseMove += 2; u.moveRange = u.baseMove; if (u.isFeral) u.naturalAtk.damage += 4; else { if (u.weapon) u.weapon.damage += 3; if (u.nadeUses === 1) u.nadeUses = 2; } u.isBoss = true; }
+    else if (cnt === 2) { u.maxHp = Math.round(u.maxHp * 1.4); u.hp = u.maxHp; u.skill += 1; if (u.isFeral) u.naturalAtk.damage += 2; else if (u.weapon) u.weapon.damage += 1; }
+    else if (cnt >= 5) { u.maxHp = Math.max(12, Math.round(u.maxHp * 0.72)); u.hp = u.maxHp; u.skill -= 1; }
+  }
+  function spawnSquad(side, facObj, customList, countOverride, avgLevel, avgBudget) {
+    const pool = N.cleanRosterPool(ROSTER, facObj.id);
     const corners = [[4, 4], [cols - 5, rows - 5], [cols - 5, 4], [4, rows - 5]];
-    const [bc, br] = corners[side % 4];
-    const usedCoords = new Set(), usedSprites = new Set();
-    const count = customList ? customList.length : 3;
+    const [bc, br] = corners[side % 4], usedC = new Set(), usedS = new Set(), usedN = new Set();
+    const count = customList ? customList.length : (countOverride || 3);
     return Array.from({ length: count }, (_, i) => {
-      const spot = findSpawnHex(bc, br, usedCoords), cp = customList ? customList[i] : null;
-      let sp = cp ? { name: cp.name, img: cp.sprite } : pick(pool);
-      if (!cp) { for (let k = 0; k < 10 && usedSprites.has(sp.img); k++) sp = pick(pool); usedSprites.add(sp.img); }
-      getImg(sp.img, false);
+      const spot = findSpawnHex(bc, br, usedC);
+      let prof;
+      if (customList) prof = customList[i];
+      else { let sp = pick(pool); for (let k = 0; k < 12 && usedS.has(sp.img); k++) sp = pick(pool); usedS.add(sp.img); prof = buildMemberProfile(facObj.id, sp, avgLevel || 1, avgBudget || 100, usedN); }
+      getImg(prof.sprite, false);
       const p = hexCenterWorld(spot.col, spot.row, tAt(spot.col, spot.row).z);
-      return {
+      const itemSlots = (prof.items || [null, null, null]).slice(0, 3).map((it) => it ? cloneObj(it) : null);
+      while (itemSlots.length < 3) itemSlots.push(null);
+      const u = {
         id: `${side}-${i}`, side, facName: facObj.name, colHex: facObj.col,
-        name: sp.name, sprite: sp.img, col: spot.col, row: spot.row, drawX: p.cx, drawY: p.cy,
-        hp: cp ? Math.max(8, cp.hp) : 28, maxHp: cp ? cp.maxHp : 28, downed: 0, ac: 11, skill: cp ? cp.skill : 4,
-        moveRange: 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
-        weapon: cp ? cp.weapon : pickItem(["sniper", "gun"]), melee: cp ? cp.melee : pickItem(["melee"]),
-        nade: cp ? cp.nade : cloneObj(pick(COLOR_NADES)), item: cp ? cp.item : pickItem(["heal", "vice"]),
-        ammo: 6, maxAmmo: 6, nadeUses: 1, itemUses: 2, aimBuff: 0, acBuff: 0, poison: 0,
-        kills: cp ? (cp.kills || 0) : 0, partyIdx: cp ? i : -1,
+        name: prof.name, species: prof.species || "Survivor", isFeral: !!prof.isFeral, personality: prof.personality || "bold",
+        vocal: prof.vocal || "BARK", barkPower: prof.barkPower || 2, barkUsed: false,
+        naturalAtk: prof.naturalAtk ? cloneObj(prof.naturalAtk) : null, lootDrop: prof.lootDrop ? cloneObj(prof.lootDrop) : null,
+        sprite: prof.sprite || "", col: spot.col, row: spot.row, drawX: p.cx, drawY: p.cy,
+        level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
+        hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
+        downed: 0, looted: false, ac: 11, skill: prof.skill || 4, baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8,
+        movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
+        weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
+        items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: 6, maxAmmo: 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
+        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
+        _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
+      if (!customList) applyChiBalance(u, count);
+      return u;
     });
   }
 
-  // LoS, cover, cached reachability, odds
-  function hasLoS(c0, r0, c1, r1) {
-    const line = hexLine(c0, r0, c1, r1);
-    const z0 = tAt(c0, r0).z + 1.15, z1 = tAt(c1, r1).z + 1.15, n = line.length - 1;
-    for (let i = 1; i < n; i++) {
-      const t = tAt(line[i].col, line[i].row), rayZ = z0 + (z1 - z0) * (i / n);
-      if ((t.wall && t.z + 1.1 >= rayZ) || t.z > rayZ + 0.15) return false;
+  function grantXp(u, amt) {
+    if (simActive || !u || u.side !== 0 || u.hp <= 0) return;
+    u.xp = (u.xp || 0) + amt;
+    while (u.xp >= 100) {
+      u.xp -= 100; u.level = (u.level || 1) + 1;
+      if (u.isFeral) { u.maxHp += 6; u.hp = Math.min(u.maxHp, u.hp + 6); u.naturalAtk.damage += 2; if (u.level % 2 === 0) u.baseMove++; if (u.level % 3 === 0) u.barkPower++; u.str++; u.dex++; u.con++; }
+      else { u.maxHp += 3; u.hp = Math.min(u.maxHp, u.hp + 3); if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++; if (u.level % 2 === 0) u.skill++; }
+      addFloat(u.col, u.row, `LVL ${u.level}!`, "#d9ff3b"); pushFeed(`${u.name} leveled up to LV ${u.level}!`, "#d9ff3b");
     }
-    return true;
-  }
-  function coverBonus(tc, tr, sc, sr) {
-    const line = hexLine(tc, tr, sc, sr);
-    if (line.length < 3) return 0;
-    const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr);
-    return (at.wall || at.kind === 2 || at.z >= tt.z + 1) ? 3 : 0;
-  }
-  const calcEffectiveMaxRange = (u, tz) => Math.round((u.weapon.range || 10) * RANGE_MULT) + Math.max(0, tAt(u.col, u.row).z - tz) * 3;
-  function calcShotOdds(u, tgt) {
-    const d = hexDist(u.col, u.row, tgt.col, tgt.row);
-    if (d <= 1) return { pct: 100, dc: 0, mod: 20, dist: d, isMelee: true };
-    const sz = tAt(u.col, u.row).z, tz = tAt(tgt.col, tgt.row).z;
-    const opt = Math.round((u.weapon.opt_range || 7) * RANGE_MULT);
-    const rangePen = d > opt ? (d - opt) * 1.15 : 0;
-    const mod = Math.round(u.skill + u.aimBuff + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - rangePen);
-    const dc = tgt.ac + tgt.acBuff + coverBonus(tgt.col, tgt.row, u.col, u.row);
-    return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
-  }
-  function getReach(u) {
-    if (reachCache && reachCache.uid === u.id && reachCache.col === u.col && reachCache.row === u.row && reachCache.mr === u.moveRange) {
-      return reachCache;
-    }
-    const dist = new Float32Array(cols * rows).fill(999);
-    const list = [];
-    dist[u.row * cols + u.col] = 0;
-    const q = [{ col: u.col, row: u.row, c: 0 }];
-    while (q.length) {
-      // Fast min-pop without full sort
-      let bi = 0;
-      for (let i = 1; i < q.length; i++) if (q[i].c < q[bi].c) bi = i;
-      const cur = q.splice(bi, 1)[0];
-      if (cur.c > dist[cur.row * cols + cur.col]) continue;
-      list.push(cur);
-      const ct = tAt(cur.col, cur.row);
-      for (const nb of hexNeighbors(cur.col, cur.row)) {
-        const nt = tAt(nb.col, nb.row);
-        if (nt.wall || nt.kind === 2 || nt.kind === 3 || unitAt(nb.col, nb.row)) continue;
-        const dz = nt.z - ct.z;
-        if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
-        const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1);
-        const ni = nb.row * cols + nb.col;
-        if (nc <= u.moveRange && nc < dist[ni]) { dist[ni] = nc; q.push({ col: nb.col, row: nb.row, c: nc }); }
-      }
-    }
-    reachCache = { uid: u.id, col: u.col, row: u.row, mr: u.moveRange, dist, list };
-    return reachCache;
   }
 
-  // Combat & environment
+  // LoS, cover, reach cache, odds
+  function hasLoS(c0, r0, c1, r1) {
+    const line = hexLine(c0, r0, c1, r1), z0 = tAt(c0, r0).z + 1.15, z1 = tAt(c1, r1).z + 1.15, n = line.length - 1;
+    for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if ((t.wall && t.z + 1.1 >= rz) || t.z > rz + 0.15) return false; }
+    return true;
+  }
+  function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.z >= tt.z + 1) ? 3 : 0; }
+  const activeMelee = (u) => u.isFeral ? u.naturalAtk : (u.melee || FISTS);
+  const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3;
+  function calcShotOdds(u, tgt) {
+    const d = hexDist(u.col, u.row, tgt.col, tgt.row);
+    if (d <= 1 || u.isFeral || !u.weapon) return { pct: 100, dc: 0, mod: 20, dist: d, isMelee: true };
+    const sz = tAt(u.col, u.row).z, tz = tAt(tgt.col, tgt.row).z, opt = Math.round((u.weapon.opt_range || 7) * RANGE_MULT);
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
+    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + coverBonus(tgt.col, tgt.row, u.col, u.row));
+    return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
+  }
+  function getReach(u, mrOver) {
+    const mr = mrOver || u.moveRange;
+    if (reachCache && reachCache.uid === u.id && reachCache.col === u.col && reachCache.row === u.row && reachCache.mr === mr) return reachCache;
+    const dist = new Float32Array(cols * rows).fill(999), list = [];
+    dist[u.row * cols + u.col] = 0; const q = [{ col: u.col, row: u.row, c: 0 }];
+    while (q.length) {
+      let bi = 0; for (let i = 1; i < q.length; i++) if (q[i].c < q[bi].c) bi = i;
+      const cur = q.splice(bi, 1)[0]; if (cur.c > dist[cur.row * cols + cur.col]) continue;
+      list.push(cur); const ct = tAt(cur.col, cur.row);
+      for (const nb of hexNeighbors(cur.col, cur.row)) {
+        const nt = tAt(nb.col, nb.row), occ = unitAt(nb.col, nb.row);
+        if (nt.wall || nt.kind === 2 || nt.kind === 3 || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
+        const dz = nt.z - ct.z; if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
+        const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1), ni = nb.row * cols + nb.col;
+        if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; q.push({ col: nb.col, row: nb.row, c: nc }); }
+      }
+    }
+    reachCache = { uid: u.id, col: u.col, row: u.row, mr, dist, list }; return reachCache;
+  }
+
+  function simRecWeapon(name, field, amt) {
+    if (!simActive) return;
+    const w = simActive.stats.weapons[name] || (simActive.stats.weapons[name] = { name, shots: 0, hits: 0, strays: 0, kills: 0, dmg: 0 });
+    w[field] += amt || 1;
+  }
+  function simRecGrenade(name, field, amt) {
+    if (!simActive) return;
+    const g = simActive.stats.grenades[name] || (simActive.stats.grenades[name] = { name, uses: 0, dmg: 0, hits: 0 });
+    g[field] += amt || 1;
+  }
+
+  function checkCorpseLoot(looter) {
+    if (!looter || (!simActive && looter.side !== 0 && mode === "crawl")) return;
+    for (const c of units) {
+      if (c.side === looter.side || c.looted || c.hp > 0) continue;
+      if (hexDist(looter.col, looter.row, c.col, c.row) <= 1) {
+        c.looted = true; c.downed = 0; c.hp = 0; looter._simLoots = (looter._simLoots || 0) + 1;
+        if (simActive) { simActive.row.loots++; simActive.stats.totals.loots++; }
+        grantXp(looter, 20); beep(640, 0.09, "triangle");
+        if (c.isFeral) {
+          const drop = c.lootDrop || { id: "res_raw_meat", display_name: "Raw Meat", role: "resource", value: 18, icon: "/assets/wiki/raw_mammalmeat_resource.webp" };
+          if (!simActive && mode === "crawl" && crawl) crawl.stash.push(cloneObj(drop));
+          addFloat(c.col, c.row, `LOOT ${drop.display_name}`, "#c5b66e"); pushFeed(`${looter.name} skinned ${c.name} (+${drop.display_name})`, "#c5b66e");
+        } else {
+          looter.ammo = looter.maxAmmo;
+          if (!simActive && mode === "crawl" && crawl) {
+            const v = 8 + ((Math.random() * 14) | 0); crawl.creds += v;
+            if (Math.random() < 0.45) crawl.stash.push({ id: "res_dogtag", display_name: `${c.name} Dogtag`, role: "resource", value: 16, icon: "/assets/wiki/vredit.webp" });
+            pushFeed(`${looter.name} took ${c.name}'s tags (+${v} V)`, "#d9ff3b");
+          } else pushFeed(`${looter.name} took ${c.name}'s tags (ammo full)`, "#d9ff3b");
+          addFloat(c.col, c.row, "LOOTED", "#d9ff3b");
+        }
+      }
+    }
+  }
+
   function damageTileProp(c, r, dmg) {
-    const t = tAt(c, r);
-    if (!t || (t.kind !== 2 && t.kind !== 3)) return false;
-    t.coverHp -= dmg;
-    const p = hexCenterWorld(c, r, t.z); addSparks(p.cx, p.cy, "#c5b66e", 7);
-    if (t.coverHp <= 0) {
-      const wasB = t.kind === 3; t.kind = 8; t.coverHp = 0; t.scorch = true; t.ov = "";
-      rebakePatch(c, r); invalidateReach();
-      if (wasB) detonateBarrel(c, r, 0); else addFloat(c, r, "SHATTER!", "#c5b66e");
-    } else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
+    const t = tAt(c, r); if (!t || (t.kind !== 2 && t.kind !== 3)) return false;
+    t.coverHp -= dmg; const p = hexCenterWorld(c, r, t.z); addSparks(p.cx, p.cy, "#c5b66e", 7);
+    if (t.coverHp <= 0) { const wasB = t.kind === 3; t.kind = 8; t.coverHp = 0; t.scorch = true; t.ov = ""; rebakePatch(c, r); invalidateReach(); if (wasB) detonateBarrel(c, r, 0); else addFloat(c, r, "SHATTER!", "#c5b66e"); }
+    else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
     return true;
   }
   function applyKnockback(tgt, sc, sr) {
     if (!tgt || tgt.hp <= 0) return;
-    const sa = hexCenterWorld(sc, sr, 0), ta = hexCenterWorld(tgt.col, tgt.row, 0);
-    const dx = ta.cx - sa.cx, dy = ta.cy - sa.cy;
-    let best = null, bestDot = -999;
-    for (const nb of hexNeighbors(tgt.col, tgt.row)) {
-      const nt = tAt(nb.col, nb.row);
-      if (nt.wall || nt.kind === 2 || nt.kind === 3 || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue;
-      const np = hexCenterWorld(nb.col, nb.row, 0), dot = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy;
-      if (dot > bestDot) { bestDot = dot; best = nb; }
-    }
+    const sa = hexCenterWorld(sc, sr, 0), ta = hexCenterWorld(tgt.col, tgt.row, 0), dx = ta.cx - sa.cx, dy = ta.cy - sa.cy;
+    let best = null, bd = -999;
+    for (const nb of hexNeighbors(tgt.col, tgt.row)) { const nt = tAt(nb.col, nb.row); if (nt.wall || nt.kind === 2 || nt.kind === 3 || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue; const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy; if (dt > bd) { bd = dt; best = nb; } }
     if (!best) return;
-    const drop = tAt(tgt.col, tgt.row).z - tAt(best.col, best.row).z;
-    tgt.col = best.col; tgt.row = best.row; invalidateReach();
-    if (drop >= 1) damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b");
+    const drop = tAt(tgt.col, tgt.row).z - tAt(best.col, best.row).z; tgt.col = best.col; tgt.row = best.row; invalidateReach();
+    if (drop >= 1) { if (simActive) { simActive.row.falls++; simActive.stats.totals.falls++; } damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b"); }
     else addFloat(tgt.col, tgt.row, "SHOVED!", "#ff9b3b");
     if (tAt(tgt.col, tgt.row).kind === 4) damageUnit(tgt, 4, "Acid Pool", "Burn", "#52ff96");
   }
-  function damageUnit(u, dmg, srcName, wepName, col) {
+  function damageUnit(u, dmg, srcName, wepName, col, srcUnit) {
     if (!u || (u.hp <= 0 && u.downed <= 0)) return;
     const p = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z);
     if (u.downed > 0) { u.downed = 0; u.hp = 0; invalidateReach(); addSparks(p.cx, p.cy - 8, "#d82d22", 12); pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return; }
     u.hp = Math.max(0, u.hp - dmg);
+    const attacker = srcUnit || units.find((x) => x.name === srcName);
+    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantXp(attacker, 12); }
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
-      u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth");
-      pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
-      const k = units.find((x) => x.name === srcName); if (k) k.kills = (k.kills || 0) + 1;
+      u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
+      if (attacker) {
+        attacker.kills = (attacker.kills || 0) + 1; attacker._simDowns = (attacker._simDowns || 0) + 1;
+        grantXp(attacker, 35); simRecWeapon(wepName, "kills", 1);
+        if (!simActive && mode === "crawl" && attacker.side === 0 && crawl?.goal?.id === "violent") {
+          pushFeed(W.violentAffirmation(1, false), "#d82d22");
+        }
+      }
     } else { beep(210, 0.07, "square"); pushFeed(`${srcName} hit ${u.name} -${dmg} (${wepName})`, col || "#d9ff3b"); }
     markDirty();
   }
   function detonateBarrel(cc, cr, depth) {
     if (depth > 3) return;
-    const p = hexCenterWorld(cc, cr, tAt(cc, cr).z);
-    shake = Math.max(shake, 10); beep(75, 0.25, "sawtooth");
+    if (simActive) { simActive.row.booms++; simActive.stats.totals.booms++; }
+    const p = hexCenterWorld(cc, cr, tAt(cc, cr).z); shake = Math.max(shake, 10); beep(75, 0.25, "sawtooth");
     addSparks(p.cx, p.cy - 8, "#d9ff3b", 18); addFloat(cc, cr, "BOOM!", "#d9ff3b");
     for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
-      const t = tAt(h.col, h.row); t.hz = 1; t.scorch = true;
+      const t = tAt(h.col, h.row); t.hz = 1; t.hzTurns = 4; t.scorch = true;
       if (t.kind === 3) { t.kind = 8; t.coverHp = 0; rebakePatch(h.col, h.row); detonateBarrel(h.col, h.row, depth + 1); }
       else if (t.kind === 2) { t.kind = 8; t.coverHp = 0; t.ov = ""; }
-      const v = unitAt(h.col, h.row);
-      if (v) { damageUnit(v, 16, "Fuel Barrel", "Blast", "#ff7744"); if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr); }
+      const v = unitAt(h.col, h.row); if (v) { damageUnit(v, 16, "Fuel Barrel", "Blast", "#ff7744"); if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr); }
     }
     rebakePatch(cc, cr); invalidateReach();
+  }
+  function doBark(u, broadcast) {
+    if (!u.isFeral || u.barkUsed || !u.canMoveOrNade) return;
+    u.canMoveOrNade = false; u.barkUsed = true; u._simBarks = (u._simBarks || 0) + 1;
+    const rad = 7 + (u.level >= 4 ? 1 : 0); beep(155, 0.22, "sawtooth"); addRing(u.col, u.row, rad * COL_STEP, u.colHex);
+    let hits = 0;
+    for (const f of units) if (f.side !== u.side && f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= rad) {
+      f.acDebuff = Math.min(4, (f.acDebuff || 0) + u.barkPower); f.aimDebuff = Math.min(2, (f.aimDebuff || 0) + 1);
+      addFloat(f.col, f.row, `-${u.barkPower} AC`, "#ff9b3b"); hits++;
+    }
+    addFloat(u.col, u.row, `${u.vocal}!`, u.colHex); pushFeed(`${u.name} lets out a ${u.vocal}! (${hits} rattled)`, u.colHex);
+    if (hits > 0) grantXp(u, 10);
+    if (broadcast) sendNet({ t: "nade", id: u.id, cx: u.col, cy: u.row });
+    refreshMaybe(); markDirty();
   }
   function detonateNade(u, cc, cr, nade, broadcast) {
-    u.canMoveOrNade = false; u.nadeUses = Math.max(0, u.nadeUses - 1);
+    if (u.isFeral) { doBark(u, broadcast); return; }
+    if (!nade || u.nadeUses <= 0 || !u.canMoveOrNade) return;
+    if (nade.color === "blue" && tAt(cc, cr).wall) { addFloat(cc, cr, "WALL!", "#d82d22"); return; }
+    u.canMoveOrNade = false; u.nadeUses--; simRecGrenade(nade.name, "uses", 1);
     const p = hexCenterWorld(cc, cr, tAt(cc, cr).z);
-    shake = Math.max(shake, 8); beep(85, 0.22, "sawtooth"); addSparks(p.cx, p.cy - 6, nade.hex, 16);
-    let dealt = 0;
-    for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
-      const t = tAt(h.col, h.row);
-      if (nade.color === "yellow") { t.hz = 1; t.scorch = true; }
-      if (nade.color === "black") t.hz = 2;
-      if (nade.color === "blue") t.scorch = true;
-      if (t.kind === 2 || t.kind === 3) damageTileProp(h.col, h.row, 20);
-      const v = unitAt(h.col, h.row);
-      if (v) {
-        if (nade.color === "green" && v.side === u.side) { v.acBuff = Math.max(v.acBuff, 4); addFloat(h.col, h.row, "+4 AC", "#52ff96"); }
-        else if (v.side !== u.side) { damageUnit(v, nade.dmg, u.name, nade.name, nade.hex); dealt += nade.dmg; if (nade.color === "black") v.poison = 3; if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr); }
+    shake = Math.max(shake, nade.color === "green" ? 4 : 8);
+    beep(nade.color === "blue" ? 640 : 85, 0.22, nade.color === "blue" ? "sine" : "sawtooth"); addSparks(p.cx, p.cy - 6, nade.hex, 16);
+    if (nade.color === "blue") {
+      const orig = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z); addSparks(orig.cx, orig.cy - 10, "#21cbc2", 14);
+      const t = tAt(cc, cr); if (t.kind === 2 || t.kind === 3) damageTileProp(cc, cr, 14);
+      const v = unitAt(cc, cr); if (v && v.id !== u.id) { damageUnit(v, 10, u.name, nade.name, "#21cbc2", u); simRecGrenade(nade.name, "dmg", 10); simRecGrenade(nade.name, "hits", 1); }
+      let land = (!t.wall && t.kind !== 2 && t.kind !== 3 && (!unitAt(cc, cr) || unitAt(cc, cr).hp <= 0)) ? { col: cc, row: cr } : hexNeighbors(cc, cr).find((n) => { const nt = tAt(n.col, n.row); return !nt.wall && nt.kind !== 2 && nt.kind !== 3 && !unitAt(n.col, n.row); });
+      if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; checkCorpseLoot(u); }
+      u.aimBuff += 1; addFloat(u.col, u.row, "BLINK +1 AIM", "#21cbc2"); addRing(u.col, u.row, 48, "#21cbc2"); focusTile(u.col, u.row);
+    } else if (nade.color === "green") {
+      for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
+        const t = tAt(h.col, h.row); if (!t.wall) { t.hz = 3; t.hzTurns = 4; t.hzSide = u.side; }
+        const v = unitAt(h.col, h.row); if (v && v.side !== u.side) { damageUnit(v, nade.dmg, u.name, nade.name, nade.hex, u); simRecGrenade(nade.name, "dmg", nade.dmg); simRecGrenade(nade.name, "hits", 1); }
       }
+      addFloat(cc, cr, "VINE TRAP 4T", "#52ff96");
+    } else {
+      let dealt = 0;
+      for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
+        const t = tAt(h.col, h.row);
+        if (nade.color === "yellow") { t.hz = 1; t.hzTurns = 4; t.scorch = true; }
+        if (nade.color === "black") { t.hz = 2; t.hzTurns = 4; }
+        if (t.kind === 2 || t.kind === 3) damageTileProp(h.col, h.row, 20);
+        const v = unitAt(h.col, h.row);
+        if (v && v.side !== u.side) {
+          damageUnit(v, nade.dmg, u.name, nade.name, nade.hex, u); dealt += nade.dmg; simRecGrenade(nade.name, "dmg", nade.dmg); simRecGrenade(nade.name, "hits", 1);
+          if (nade.color === "black") v.poison = 3; if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr);
+        }
+      }
+      if (nade.color === "red" && dealt > 0) { const hl = Math.ceil(dealt * 0.5); u.hp = Math.min(u.maxHp, u.hp + hl); addFloat(u.col, u.row, `+${hl} BLOOD`, "#ff5e52"); }
+      addFloat(cc, cr, nade.name.toUpperCase(), nade.hex);
     }
     rebakePatch(cc, cr); invalidateReach();
-    if (nade.color === "red" && dealt > 0) { const hl = Math.ceil(dealt * 0.5); u.hp = Math.min(u.maxHp, u.hp + hl); addFloat(u.col, u.row, `+${hl} BLOOD`, "#ff5e52"); }
-    if (nade.color === "blue") { u.aimBuff += 3; addFloat(u.col, u.row, "+15% AIM", "#21cbc2"); }
-    addFloat(cc, cr, nade.name.toUpperCase(), nade.hex);
     if (tutStep === 2) setTutStep(3);
     if (broadcast) sendNet({ t: "nade", id: u.id, cx: cc, cy: cr });
-    checkWin(); refreshUI();
+    checkWin(); refreshMaybe();
   }
-  function doMove(u, tc, tr, broadcast) {
-    u.col = tc; u.row = tr; u.canMoveOrNade = false; u.movedThisTurn = true; beep(310, 0.05, "triangle");
-    invalidateReach();
+  function doMove(u, tc, tr, broadcast, isDash) {
+    u.col = tc; u.row = tr;
+    if (isDash) { u.canAttack = false; u._simDashes = (u._simDashes || 0) + 1; } else { u.canMoveOrNade = false; u.movedThisTurn = true; }
+    beep(isDash ? 390 : 310, 0.05, "triangle"); invalidateReach();
     const t = tAt(tc, tr);
     if (t.kind === 4) damageUnit(u, 4, "Acid Pool", "Burn", "#52ff96");
     if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
     if (t.hz === 2) { u.poison = Math.max(u.poison, 2); addFloat(tc, tr, "POISONED", "#8c44cc"); }
-    if (t.kind === 6) {
-      t.kind = 0; u.ammo = u.maxAmmo; u.nadeUses++; u.itemUses++; rebakePatch(tc, tr);
-      if (mode === "crawl" && crawl) { crawl.creds += 18; pushFeed(`${u.name} looted cache (+18 V, +Nade, +Item)!`, "#d9ff3b"); }
-      else pushFeed(`${u.name} looted cache (+Ammo, +Nade, +Item)!`, "#d9ff3b");
-      beep(620, 0.1, "sine");
-    }
+    if (t.kind === 6) { t.kind = 0; u.ammo = u.maxAmmo; if (!u.isFeral && u.nade) u.nadeUses++; for (let i = 0; i < 3; i++) if (u.items[i]) u.itemUses[i]++; rebakePatch(tc, tr); if (!simActive && mode === "crawl" && crawl) crawl.creds += 18; pushFeed(`${u.name} looted cache!`, "#d9ff3b"); beep(620, 0.1, "sine"); }
+    checkCorpseLoot(u);
     if (tutStep === 0) setTutStep(1);
-    focusTile(tc, tr);
-    if (broadcast) sendNet({ t: "move", id: u.id, x: tc, y: tr });
-    checkWin(); refreshUI(); markDirty();
+    focusTile(tc, tr); if (broadcast) sendNet({ t: "move", id: u.id, x: tc, y: tr });
+    checkWin(); refreshMaybe(); markDirty();
   }
   function fireTracer(sc, sr, tc, tr, col, onImpact) {
+    if (simActive) { onImpact(); return; }
     const a = hexCenterWorld(sc, sr, tAt(sc, sr).z), b = hexCenterWorld(tc, tr, tAt(tc, tr).z);
-    tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: 0.12, onImpact });
-    markDirty();
+    tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: 0.12, onImpact }); markDirty();
   }
   function doAttack(u, tc, tr, broadcast, forcedRoll) {
     if (!u.canAttack) return;
     const tgt = unitAt(tc, tr), d = hexDist(u.col, u.row, tc, tr);
     if (d <= 1 && tgt && tgt.side !== u.side) {
-      u.canAttack = false;
-      damageUnit(tgt, u.melee.damage, u.name, u.melee.display_name, u.colHex);
-      if (u.melee.knockback) applyKnockback(tgt, u.col, u.row);
-      if (tutStep === 1) setTutStep(2);
-      if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: 20 });
-      checkWin(); refreshUI(); return;
+      const m = activeMelee(u); u.canAttack = false; simRecWeapon(m.display_name, "shots", 1); simRecWeapon(m.display_name, "hits", 1); simRecWeapon(m.display_name, "dmg", m.damage);
+      if (simActive) { simActive.row.shots++; simActive.row.hits++; }
+      damageUnit(tgt, m.damage, u.name, m.display_name, u.colHex, u);
+      if (m.knockback) applyKnockback(tgt, u.col, u.row);
+      if (tutStep === 1) setTutStep(2); if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: 20 });
+      checkWin(); refreshMaybe(); return;
     }
-    if (d > calcEffectiveMaxRange(u, tAt(tc, tr).z) || !hasLoS(u.col, u.row, tc, tr)) return;
+    if (u.isFeral || !u.weapon) {
+      const dr = Math.max(5, Math.round(u.baseMove * 0.65));
+      if (u.isFeral && getReach(u, dr).dist[tr * cols + tc] <= dr && !tgt && !tAt(tc, tr).wall) doMove(u, tc, tr, broadcast, true);
+      return;
+    }
+    if (d > calcEffMaxRange(u, tAt(tc, tr).z) || !hasLoS(u.col, u.row, tc, tr)) return;
     u.canAttack = false; if (u.ammo > 0) u.ammo--;
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
-
+    if (simActive) simActive.row.shots++;
+    simRecWeapon(u.weapon.display_name, "shots", 1);
     if (!tgt) {
-      fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
-        if (!damageTileProp(tc, tr, u.weapon.damage)) { const p = hexCenterWorld(tc, tr, tAt(tc, tr).z); addSparks(p.cx, p.cy - 4, "#ccc", 5); }
-        checkWin(); refreshUI();
-      });
+      fireTracer(u.col, u.row, tc, tr, u.colHex, () => { if (!damageTileProp(tc, tr, u.weapon.damage)) { const p = hexCenterWorld(tc, tr, tAt(tc, tr).z); addSparks(p.cx, p.cy - 4, "#ccc", 5); } checkWin(); refreshMaybe(); });
     } else if (tgt.side !== u.side) {
-      const odds = calcShotOdds(u, tgt);
-      if (rolled + odds.mod >= odds.dc) {
+      const o = calcShotOdds(u, tgt);
+      if (rolled + o.mod >= o.dc) {
+        if (simActive) simActive.row.hits++;
+        simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", u.weapon.damage);
         fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
-          damageUnit(tgt, u.weapon.damage, u.name, u.weapon.display_name, u.colHex);
+          damageUnit(tgt, u.weapon.damage, u.name, u.weapon.display_name, u.colHex, u);
           if (u.weapon.knockback) applyKnockback(tgt, u.col, u.row);
-          if (u.ammo === 0) { u.ammo = u.maxAmmo; pushFeed(`${u.name} reloaded.`, "#21cbc2"); }
-          checkWin(); refreshUI();
+          if (u.ammo === 0) u.ammo = u.maxAmmo;
+          checkWin(); refreshMaybe();
         });
       } else {
         const line = hexLine(u.col, u.row, tc, tr);
         const stray = (line.length >= 4 && (rolled % 2 === 0)) ? line[clamp(1 + (rolled % (line.length - 2)), 1, line.length - 2)] : (hexNeighbors(tc, tr)[rolled % hexNeighbors(tc, tr).length] || { col: tc, row: tr });
         fireTracer(u.col, u.row, stray.col, stray.row, "#ff9b3b", () => {
           const by = unitAt(stray.col, stray.row);
-          if (by && by.id !== u.id) { damageUnit(by, Math.max(5, Math.round(u.weapon.damage * 0.7)), u.name, "Stray Shot", "#ff9b3b"); addFloat(stray.col, stray.row, "STRAY!", "#ff9b3b"); }
-          else if (damageTileProp(stray.col, stray.row, u.weapon.damage)) pushFeed(`${u.name} missed ${tgt.name} and smashed cover!`, "#c5b66e");
-          else {
-            const p = hexCenterWorld(stray.col, stray.row, tAt(stray.col, stray.row).z);
-            addSparks(p.cx, p.cy - 4, "#aaa", 6); tAt(stray.col, stray.row).scorch = true; rebakePatch(stray.col, stray.row);
-            pushFeed(`${u.name} missed ${tgt.name} (${odds.pct}% shot)`, "#999"); addFloat(tc, tr, "MISS", "#f2ede2");
-          }
-          if (u.ammo === 0) { u.ammo = u.maxAmmo; pushFeed(`${u.name} reloaded.`, "#21cbc2"); }
-          checkWin(); refreshUI();
+          if (by && by.id !== u.id) {
+            if (simActive) { simActive.row.strays++; simActive.stats.totals.strays++; }
+            simRecWeapon(u.weapon.display_name, "strays", 1);
+            const sd = Math.max(5, Math.round(u.weapon.damage * 0.7)); simRecWeapon(u.weapon.display_name, "dmg", sd);
+            damageUnit(by, sd, u.name, "Stray Shot", "#ff9b3b", u); addFloat(stray.col, stray.row, "STRAY!", "#ff9b3b");
+          } else if (damageTileProp(stray.col, stray.row, u.weapon.damage)) pushFeed(`${u.name} missed and smashed cover!`, "#c5b66e");
+          else { const p = hexCenterWorld(stray.col, stray.row, tAt(stray.col, stray.row).z); addSparks(p.cx, p.cy - 4, "#aaa", 6); tAt(stray.col, stray.row).scorch = true; rebakePatch(stray.col, stray.row); pushFeed(`${u.name} missed ${tgt.name} (${o.pct}%)`, "#999"); addFloat(tc, tr, "MISS", "#f2ede2"); }
+          if (u.ammo === 0) u.ammo = u.maxAmmo;
+          checkWin(); refreshMaybe();
         });
       }
     }
     if (tutStep === 1) setTutStep(2);
     if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: rolled });
-    focusTile(tc, tr); refreshUI();
+    focusTile(tc, tr); refreshMaybe();
   }
   function doItemOrRevive(u, tc, tr, broadcast) {
-    if (!u.canItem || u.itemUses <= 0) return;
-    const adj = unitAt(tc, tr); beep(540, 0.12, "sine");
-    if (adj && adj.side === u.side && adj.downed > 0 && hexDist(u.col, u.row, tc, tr) <= 1) {
-      u.canItem = false; u.itemUses--; adj.downed = 0; adj.hp = u.item.role === "heal" ? 10 : 4;
-      pushFeed(`${u.name} revived ${adj.name} (${adj.hp} HP)!`, "#52ff96"); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
-    } else {
-      u.canItem = false; u.itemUses--;
-      if (u.item.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${u.item.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
-      else { u.aimBuff += 3; u.moveRange += 3; invalidateReach(); pushFeed(`${u.name} popped ${u.item.display_name} (+15% Aim, +3 Move)`, "#21cbc2"); addFloat(u.col, u.row, "SURGE!", "#21cbc2"); }
-    }
-    if (tutStep === 3) setTutStep(-1);
-    if (broadcast) sendNet({ t: "itm", id: u.id, tx: tc, ty: tr });
-    refreshUI(); markDirty();
+    if (!u.canItem) return;
+    const adj = unitAt(tc, tr), idx = (u.items[selItemIdx] && u.itemUses[selItemIdx] > 0) ? selItemIdx : u.itemUses.findIndex((cnt, i) => u.items[i] && cnt > 0);
+    if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && hexDist(u.col, u.row, tc, tr) <= 1) {
+      if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
+      u._simRevives = (u._simRevives || 0) + 1; grantXp(u, 20); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
+    } else if (idx >= 0) {
+      const it = u.items[idx]; u.canItem = false; u.itemUses[idx]--; beep(540, 0.12, "sine");
+      if (it.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${it.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
+      else { u.aimBuff += 3; u.moveRange += 3; invalidateReach(); pushFeed(`${u.name} popped ${it.display_name} (+15% Aim, +3 Move)`, "#21cbc2"); addFloat(u.col, u.row, "SURGE!", "#21cbc2"); }
+    } else return;
+    if (tutStep === 3) setTutStep(-1); if (broadcast) sendNet({ t: "itm", id: u.id, tx: tc, ty: tr }); refreshMaybe(); markDirty();
   }
 
-  // Turn engine & fast sampled 1d6s AI brain
+  // Turn timer (MP) + hazards
+  function startMpTimer() {
+    if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
+    const pill = document.getElementById("mp-timer-pill");
+    if (simActive || mode !== "net" || !mpTurnTimerSec || gameOver) { pill.classList.remove("show"); return; }
+    mpTurnEnd = performance.now() + mpTurnTimerSec * 1000; pill.classList.add("show");
+    mpTimerInterval = setInterval(() => {
+      if (gameOver || mode !== "net") { clearInterval(mpTimerInterval); pill.classList.remove("show"); return; }
+      const rem = Math.max(0, Math.ceil((mpTurnEnd - performance.now()) / 1000));
+      pill.textContent = `TIMER ${rem}s`; pill.classList.toggle("low", rem <= 10);
+      if (rem === 0 && activeSide === mySlot) { pushFeed("Time up! Turn ended.", "#d82d22"); endTurn(true); }
+    }, 250);
+  }
   function clearTimers() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     if (screenLoopTimer) { clearTimeout(screenLoopTimer); screenLoopTimer = null; }
-    aiThinkEnd = 0; document.getElementById("think-pill").classList.remove("show");
+    aiThinkEnd = 0; if (!simActive) document.getElementById("think-pill").classList.remove("show");
   }
-  function spreadFireTick() {
-    const ignite = [];
+  function tickHazardsRound() {
+    const ignite = [], dirty = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      if (tAt(c, r).hz === 1 && Math.random() < 0.08) {
-        const dry = hexNeighbors(c, r).filter((n) => { const nt = tAt(n.col, n.row); return nt.hz === 0 && !nt.wall && nt.kind !== 7 && nt.kind !== 4 && nt.ov; });
-        if (dry.length) ignite.push(pick(dry));
-      }
+      const t = tAt(c, r); if (t.hz > 0 && t.hzTurns > 0 && --t.hzTurns === 0) { t.hz = 0; dirty.push([c, r]); continue; }
+      if (t.hz === 1 && Math.random() < 0.08) { const dry = hexNeighbors(c, r).filter((n) => { const nt = tAt(n.col, n.row); return nt.hz === 0 && !nt.wall && nt.kind !== 7 && nt.kind !== 4 && nt.ov; }); if (dry.length) ignite.push(pick(dry)); }
     }
-    ignite.forEach((n) => { const nt = tAt(n.col, n.row); nt.hz = 1; nt.scorch = true; rebakePatch(n.col, n.row); });
+    ignite.forEach((n) => { const nt = tAt(n.col, n.row); nt.hz = 1; nt.hzTurns = 4; nt.scorch = true; dirty.push([n.col, n.row]); });
+    dirty.forEach(([c, r]) => rebakePatch(c, r));
   }
   function endTurn(broadcast) {
     if (gameOver) return;
     clearTimers(); invalidateReach();
-    activeSide = (activeSide + 1) % nFactions;
-    if (activeSide === 0) { turn++; spreadFireTick(); }
+    activeSide = (activeSide + 1) % nFactions; if (activeSide === 0) { turn++; tickHazardsRound(); }
     units.filter((u) => u.side === activeSide).forEach((u) => {
       if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
       if (u.hp <= 0) return;
+      const t = tAt(u.col, u.row);
       if (u.poison > 0) { u.poison--; damageUnit(u, 3, "Sump Tar", "Poison", "#8c44cc"); }
-      if (tAt(u.col, u.row).hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
-      u.canMoveOrNade = true; u.canAttack = true; u.canItem = true;
-      u.movedThisTurn = false; u.moveRange = 8; u.acBuff = Math.max(0, u.acBuff - 2);
+      if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
+      if (t.hz === 3) {
+        if (u.side === t.hzSide) { u.hp = Math.min(u.maxHp, u.hp + 3); u.acBuff = Math.max(u.acBuff, 2); addFloat(u.col, u.row, "+3 VINE", "#52ff96"); }
+        else { damageUnit(u, 3, "Vine Trap", "Thorns", "#52ff96"); u.acDebuff = Math.max(u.acDebuff, 2); u.aimDebuff = Math.max(u.aimDebuff, 2); }
+      }
+      u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
+      u.movedThisTurn = false; u.moveRange = u.baseMove;
+      u.acBuff = Math.max(0, u.acBuff - 2); u.acDebuff = Math.max(0, u.acDebuff - 1); u.aimDebuff = Math.max(0, u.aimDebuff - 1);
     });
     const first = units.find((u) => u.side === activeSide && u.hp > 0);
-    selId = first ? first.id : null; if (first) focusTile(first.col, first.row);
+    selId = first ? first.id : null; selItemIdx = 0; if (first) focusTile(first.col, first.row);
     if (broadcast) sendNet({ t: "end" });
-    checkWin(); refreshUI(); markDirty();
-    if (!gameOver && (mode === "screen" || ((mode === "solo" || mode === "tut" || mode === "crawl") && activeSide > 0))) queueNextAiUnit(0);
+    checkWin(); refreshMaybe(); markDirty(); startMpTimer();
+    if (!simActive && !gameOver && (isSpectating() || ((mode === "solo" || mode === "tut" || mode === "crawl") && activeSide > 0))) queueNextAiUnit(0);
   }
+
   function queueNextAiUnit(idx) {
-    if (gameOver) return;
+    if (gameOver || simActive) return;
     const myMatch = matchId, aiUnits = units.filter((u) => u.side === activeSide && u.hp > 0);
     if (idx >= aiUnits.length) { endTurn(false); return; }
     const u = aiUnits[idx]; selId = u.id; focusTile(u.col, u.row);
     aiRoll = d6();
-    const waitMs = mode === "screen" ? aiRoll * 1000 : 350 + aiRoll * 50;
+    const waitMs = isSpectating() ? aiRoll * 1000 : 320 + aiRoll * 50;
     aiThinkEnd = performance.now() + waitMs;
-    if (mode === "screen") document.getElementById("bot-msg").textContent = `${u.name} rolling d6=${aiRoll} (${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"})...`;
+    if (isSpectating()) document.getElementById("bot-msg").textContent = `${u.name} rolling d6=${aiRoll} (${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"})...`;
     refreshUI(); markDirty();
     aiTimer = setTimeout(() => {
       if (matchId !== myMatch || gameOver) return;
       aiThinkEnd = 0; document.getElementById("think-pill").classList.remove("show");
       executeAiUnit(u, aiRoll);
-      aiTimer = setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx + 1); }, mode === "screen" ? 850 : 320);
+      aiTimer = setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx + 1); }, isSpectating() ? 780 : 300);
     }, waitMs);
   }
   function executeAiUnit(u, iqRoll) {
     if (!u || u.hp <= 0 || gameOver) return;
-    const foes = units.filter((f) => f.side !== u.side && f.hp > 0);
-    if (!foes.length) return;
+    const foes = units.filter((f) => f.side !== u.side && f.hp > 0); if (!foes.length) return;
     foes.sort((a, b) => hexDist(u.col, u.row, a.col, a.row) - hexDist(u.col, u.row, b.col, b.row));
     const impulsive = iqRoll <= 2, smart = iqRoll >= 5;
     const tgt = impulsive ? pick(foes) : (smart ? foes.slice().sort((a, b) => a.hp - b.hp)[0] : foes[0]);
-    const downedAlly = units.find((a) => a.side === u.side && a.downed > 0);
-
-    if (!impulsive && u.hp <= 12 && u.canItem && u.itemUses > 0 && u.item.role === "heal") doItemOrRevive(u, u.col, u.row, false);
-    const reach = getReach(u);
-    if (smart && downedAlly && u.canMoveOrNade && u.canItem && u.itemUses > 0) {
-      const rev = hexNeighbors(downedAlly.col, downedAlly.row).find((n) => reach.dist[n.row * cols + n.col] <= u.moveRange);
-      if (rev) { doMove(u, rev.col, rev.row, false); doItemOrRevive(u, downedAlly.col, downedAlly.row, false); }
+    if (!impulsive && u.hp <= 12 && u.canItem && u.items.some((x, i) => x && x.role === "heal" && u.itemUses[i] > 0)) doItemOrRevive(u, u.col, u.row, false);
+    const reach = getReach(u), dTgt = hexDist(u.col, u.row, tgt.col, tgt.row);
+    if (u.isFeral) {
+      if (!u.barkUsed && dTgt <= 7 && (impulsive || smart || Math.random() < 0.55)) doBark(u, false);
+      else if (u.canMoveOrNade && reach.list.length) {
+        let best = null, bd = 999; for (const nd of reach.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < bd) { bd = df; best = nd; } }
+        if (best && (best.col !== u.col || best.row !== u.row)) doMove(u, best.col, best.row, false, false);
+      }
+      if (u.canAttack) {
+        const adj = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1);
+        if (adj) doAttack(u, adj.col, adj.row, false);
+        else { const dr = Math.max(5, Math.round(u.baseMove * 0.65)), dashR = getReach(u, dr); let db = null, dd = hexDist(u.col, u.row, tgt.col, tgt.row); for (const nd of dashR.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < dd) { dd = df; db = nd; } } if (db) doMove(u, db.col, db.row, false, true); }
+      }
+      return;
     }
-    const dTgt = hexDist(u.col, u.row, tgt.col, tgt.row);
-    const wantNade = u.canMoveOrNade && u.nadeUses > 0 && dTgt <= 12 && (
-      (impulsive && Math.random() < 0.5) ||
-      (smart && foes.some((f) => f.id !== tgt.id && hexDist(f.col, f.row, tgt.col, tgt.row) <= 1) && !units.some((a) => a.side === u.side && a.hp > 0 && hexDist(a.col, a.row, tgt.col, tgt.row) <= 1)) ||
-      (!impulsive && !smart && Math.random() < 0.3)
+    const wantNade = u.canMoveOrNade && u.nade && u.nadeUses > 0 && dTgt <= 12 && (
+      (impulsive && Math.random() < 0.45) ||
+      (smart && (u.nade.color === "green" || u.nade.color === "blue" || foes.some((f) => f.id !== tgt.id && hexDist(f.col, f.row, tgt.col, tgt.row) <= 1))) ||
+      (!impulsive && !smart && Math.random() < 0.25)
     );
-    if (wantNade) detonateNade(u, tgt.col, tgt.row, u.nade, false);
+    if (wantNade && !(u.nade.color === "blue" && tAt(tgt.col, tgt.row).wall)) detonateNade(u, tgt.col, tgt.row, u.nade, false);
     else if (u.canMoveOrNade && reach.list.length) {
-      // Sample reachable hexes only (fast even on 76x52 maps!)
-      const cap = impulsive ? 14 : smart ? 64 : 30;
-      const pool = reach.list;
+      const cap = impulsive ? 14 : smart ? 60 : 28, pool = reach.list, gId = (u.side === 0 && crawl?.goal?.id) || "";
       let bc = u.col, br = u.row, best = -9999;
       for (let i = 0; i < Math.min(cap, pool.length); i++) {
-        const node = pool.length <= cap ? pool[i] : pick(pool);
-        const t = tAt(node.col, node.row), df = hexDist(node.col, node.row, tgt.col, tgt.row);
-        const opt = Math.round((u.weapon.opt_range || 7) * RANGE_MULT);
-        let sc = impulsive ? -df + Math.random() * 8 : -Math.abs(df - opt) * 1.1 + t.z * (smart ? 3 : 1) + coverBonus(node.col, node.row, tgt.col, tgt.row) * (smart ? 3.2 : 1.2) + (t.kind === 6 ? 8 : 0) - ((t.hz > 0 || t.kind === 4) ? (smart ? 40 : 12) : 0) + (smart && hasLoS(node.col, node.row, tgt.col, tgt.row) ? 5 : 0) + Math.random() * (smart ? 0.5 : 3);
-        if (sc > best) { best = sc; bc = node.col; br = node.row; }
+        const nd = pool.length <= cap ? pool[i] : pick(pool), t = tAt(nd.col, nd.row);
+        const sc = W.scoreCombatTile({
+          t: { z: t.z, kind: t.kind, hz: t.hz, sameSide: t.hzSide === u.side },
+          distToFoe: hexDist(nd.col, nd.row, tgt.col, tgt.row),
+          optRange: Math.round(((u.weapon?.opt_range) || 7) * RANGE_MULT),
+          cover: coverBonus(nd.col, nd.row, tgt.col, tgt.row),
+          hasLoS: hasLoS(nd.col, nd.row, tgt.col, tgt.row),
+          impulsive, smart, personality: u.personality, goalId: gId,
+        });
+        if (sc > best) { best = sc; bc = nd.col; br = nd.row; }
       }
       if (bc !== u.col || br !== u.row) doMove(u, bc, br, false);
     }
-    if (smart && u.canAttack) {
-      const barrel = hexNeighbors(tgt.col, tgt.row).find((h) => tAt(h.col, h.row).kind === 3 && hexDist(u.col, u.row, h.col, h.row) <= calcEffectiveMaxRange(u, tAt(h.col, h.row).z) && hasLoS(u.col, u.row, h.col, h.row));
-      if (barrel) { doAttack(u, barrel.col, barrel.row, false); return; }
-    }
     if (u.canAttack) {
-      const shot = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffectiveMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
+      const shot = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
       if (shot) doAttack(u, shot.col, shot.row, false);
     }
   }
@@ -906,13 +828,16 @@
     if (gameOver) return;
     const aliveSides = new Set(units.filter((u) => u.hp > 0).map((u) => u.side));
     if (aliveSides.size > 1) return;
-    gameOver = true; clearTimers();
+    gameOver = true; if (simActive) return;
+    clearTimers(); if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
     const winSide = Array.from(aliveSides)[0], winner = units.find((u) => u.side === winSide);
     const msg = winner ? `${winner.facName} holds the Cone!` : "Mutual wipeout!";
     pushFeed(msg, "#d9ff3b");
-    if (mode === "screen") {
-      document.getElementById("bot-msg").textContent = `${msg} Next AI skirmish in 4s...`;
-      screenLoopTimer = setTimeout(() => { if (mode === "screen") startScreensaver(); }, 4200);
+    if (mode === "screen") { document.getElementById("bot-msg").textContent = `${msg} Next skirmish in 4s...`; screenLoopTimer = setTimeout(() => { if (mode === "screen") startScreensaver(); }, 4200); return; }
+    if (mode === "crawl" && autoCrawl) {
+      if (winSide === 0 && crawl?.goal?.id === "violent") pushFeed(W.violentAffirmation(1, true), "#d82d22");
+      document.getElementById("bot-msg").textContent = `${msg} Auto-Runner returning to map...`;
+      screenLoopTimer = setTimeout(() => { if (autoCrawl) finishCrawlBattle(winSide === 0); }, 2800);
       return;
     }
     const bar = document.getElementById("post-battle-bar"), btn = document.getElementById("pb-btn");
@@ -921,262 +846,262 @@
     else { btn.textContent = "Back to Menu"; btn.onclick = () => { bar.classList.remove("show"); openMenu("play"); }; }
     bar.classList.add("show");
   }
+  const refreshMaybe = () => { if (!simActive) refreshUI(); };
 
   function setTutStep(step) {
-    tutStep = step;
-    const nm = getActiveUnit()?.name || "your unit";
-    const msgs = [
-      `Tutorial 1/4: Click a teal hex to move ${nm} (drag or WASD to pan).`,
-      `Tutorial 2/4: Click a red foe to shoot, or step beside them for 100% melee.`,
-      `Tutorial 3/4: Press [2] Grenade and drop a blast ring near an enemy.`,
-      `Tutorial 4/4: Press [3] Item to heal or buff, then SPACE to end turn.`,
-    ];
+    tutStep = step; const nm = getActiveUnit()?.name || "your unit";
+    const msgs = [`Tutorial 1/4: Click a teal hex to move ${nm}.`, `Tutorial 2/4: Click a red foe to shoot, or step beside them for melee.`, `Tutorial 3/4: Press [2] Grenade (or Bark for beasts).`, `Tutorial 4/4: Press [3] Item, then E to end turn.`];
     document.getElementById("btn-skip-tut").style.display = step >= 0 ? "inline-block" : "none";
     if (step >= 0) document.getElementById("bot-msg").textContent = msgs[step];
   }
 
   function refreshUI() {
-    const sel = getActiveUnit();
-    document.getElementById("turn-banner").textContent = `TURN ${turn} · ${mode === "screen" ? "SCREENSAVER AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
+    if (simActive) return;
+    const sel = getActiveUnit(), human = isHumanTurn();
+    document.getElementById("turn-banner").textContent = `TURN ${turn} · ${isSpectating() ? "SPECTATE AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
+    document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
+    document.getElementById("btn-end").disabled = !human;
+
+    // Tab-cycle nudge toast when active unit spent all 3 pips
+    const nudge = document.getElementById("tab-nudge");
+    if (human && sel && !sel.canMoveOrNade && !sel.canAttack && !sel.canItem) {
+      const more = units.some((u) => u.side === activeSide && u.id !== sel.id && u.hp > 0 && (u.canMoveOrNade || u.canAttack || u.canItem));
+      nudge.textContent = more ? `0 actions left on ${sel.name} — press TAB for next squadmate` : `Squad spent — press E to End Turn`;
+      nudge.classList.add("show");
+    } else nudge.classList.remove("show");
+
     if (sel) {
-      const imgEl = document.getElementById("act-img");
-      imgEl.src = sel.sprite || ""; imgEl.style.display = sel.sprite ? "block" : "none";
+      const imgEl = document.getElementById("act-img"); imgEl.src = sel.sprite || ""; imgEl.style.display = sel.sprite ? "block" : "none";
       document.getElementById("act-name").textContent = sel.name;
+      document.getElementById("act-sub").textContent = `${sel.species} · LV ${sel.level || 1}${sel.isBoss ? " BOSS" : ""} · ${sel.personality}`;
       const facEl = document.getElementById("act-fac"); facEl.textContent = sel.facName; facEl.style.background = sel.colHex;
       document.getElementById("act-hp-fill").style.width = `${clamp((sel.hp / sel.maxHp) * 100, 0, 100)}%`;
       document.getElementById("act-hp-txt").textContent = `HP ${sel.hp}/${sel.maxHp}`;
       document.getElementById("act-elev").textContent = `Z${tAt(sel.col, sel.row).z}`;
+      document.getElementById("act-xp").textContent = `${sel.xp || 0}/100 XP`;
+      document.getElementById("act-stats").innerHTML = `<span class="st-tag">STR ${sel.str}</span><span class="st-tag">DEX ${sel.dex}</span><span class="st-tag">CON ${sel.con}</span><span class="st-tag">AC ${Math.max(4, sel.ac + sel.acBuff - sel.acDebuff)}</span>`;
       const tags = [];
       if (sel.aimBuff > 0) tags.push(`<span class="st-tag good">+${sel.aimBuff * 5}% AIM</span>`);
+      if (sel.aimDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.aimDebuff * 5}% AIM</span>`);
       if (sel.acBuff > 0) tags.push(`<span class="st-tag good">+${sel.acBuff} AC</span>`);
+      if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
-      if (sel.movedThisTurn) tags.push(`<span class="st-tag">MOVED</span>`);
       document.getElementById("act-status").innerHTML = tags.join("");
-      const gl = (it, x) => `<div class="gear-line">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "None")} ${x || ""}</span></div>`;
-      document.getElementById("act-gear").innerHTML = gl(sel.weapon, `(${sel.ammo}/${sel.maxAmmo})`) + gl(sel.melee, `(${sel.melee.damage} dmg)`) + gl(sel.item, `x${sel.itemUses}`);
+      const gl = (it, x) => `<div class="gear-line">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "Unarmed")} ${x || ""}</span></div>`;
+      if (sel.isFeral) {
+        document.getElementById("act-gear").innerHTML = gl(sel.naturalAtk, `(${sel.naturalAtk.damage} dmg)`) + `<div class="gear-line"><span>${esc(sel.vocal)}: -${sel.barkPower} AC (7 hex)</span></div>`;
+        document.getElementById("act-items-bar").innerHTML = "";
+      } else {
+        document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage} dmg)` : "");
+        document.getElementById("act-items-bar").innerHTML = sel.items.map((it, idx) => {
+          const ok = it && sel.itemUses[idx] > 0;
+          return `<button type="button" class="itm-slot${idx === selItemIdx ? " sel" : ""}" data-islot="${idx}" ${!ok ? "disabled" : ""}>${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it ? N.shortItemLabel(it.display_name) : "Empty")}</span></button>`;
+        }).join("");
+        document.querySelectorAll("[data-islot]").forEach((b) => { b.onclick = () => { selItemIdx = Number(b.dataset.islot); setActionMode("item"); refreshUI(); }; });
+      }
       document.getElementById("act-ap-label").textContent = `${(sel.canMoveOrNade ? 1 : 0) + (sel.canAttack ? 1 : 0) + (sel.canItem ? 1 : 0)} LEFT`;
-      const nb = document.getElementById("btn-nade"); nb.textContent = `[2] ${sel.nade.name} (${sel.nadeUses})`; nb.style.background = sel.nade.hex; nb.style.color = (sel.nade.color === "red" || sel.nade.color === "black") ? "#fff" : "#080807";
+      const bAtk = document.getElementById("btn-atk"), bNad = document.getElementById("btn-nade"), bItm = document.getElementById("btn-itm");
+      bAtk.textContent = sel.isFeral ? "[1] Bite / Dash" : "[1] Shoot / Hit"; bAtk.disabled = !human || !sel.canAttack;
+      if (sel.isFeral) { bNad.textContent = sel.barkUsed ? `[2] ${sel.vocal} (USED)` : `[2] ${sel.vocal}`; bNad.style.background = sel.colHex; bNad.style.color = "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || sel.barkUsed; }
+      else { bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black")) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0; }
+      const hasAny = sel.items.some((it, i) => it && sel.itemUses[i] > 0), adjDown = units.some((a) => a.side === sel.side && a.downed > 0 && !a.looted && hexDist(sel.col, sel.row, a.col, a.row) <= 1);
+      bItm.textContent = adjDown ? "[3] Revive Pal" : (hasAny ? "[3] Use Item" : "[3] No Items"); bItm.disabled = !human || !sel.canItem || (!hasAny && !adjDown);
     }
     document.getElementById("pip-mov").className = `pip${sel && sel.canMoveOrNade ? " on" : ""}`;
     document.getElementById("pip-atk").className = `pip${sel && sel.canAttack ? " on" : ""}`;
     document.getElementById("pip-itm").className = `pip${sel && sel.canItem ? " on" : ""}`;
     document.getElementById("alive-count").textContent = `${units.filter((u) => u.hp > 0).length} UP`;
     document.getElementById("roster").innerHTML = units.map((u) => {
-      const dead = u.hp <= 0 && u.downed <= 0;
-      const ic = u.sprite ? `<img src="${esc(u.sprite)}" alt="" />` : `<div style="width:32px;height:32px;background:${u.colHex};"></div>`;
-      return `<div class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.id === selId ? "▸ " : ""}${esc(u.name)}</div><div style="font-size:9px;color:#ccc;">${dead ? "DEAD" : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · Z${tAt(u.col, u.row).z}`}</div></div></div>`;
+      const dead = u.hp <= 0 && u.downed <= 0, ic = u.sprite ? `<img src="${esc(u.sprite)}" alt="" />` : `<div style="width:32px;height:32px;background:${u.colHex};"></div>`;
+      return `<div class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.id === selId ? "▸ " : ""}${esc(u.name)}${u.looted ? " [X]" : ""}</div><div style="font-size:9px;color:#ccc;">${dead ? (u.looted ? "LOOTED" : "DEAD") : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · LV${u.level || 1}`}</div></div></div>`;
     }).join("");
-    document.querySelectorAll("[data-uid]").forEach((r) => { r.onclick = () => { const u = units.find((x) => x.id === r.dataset.uid); if (u && (u.hp > 0 || u.downed > 0)) { if (u.side === activeSide && u.hp > 0) { selId = u.id; invalidateReach(); } focusTile(u.col, u.row); refreshUI(); markDirty(); } }; });
+    document.querySelectorAll("[data-uid]").forEach((r) => { r.onclick = () => { const u = units.find((x) => x.id === r.dataset.uid); if (u && (u.hp > 0 || u.downed > 0)) { if (u.side === activeSide && u.hp > 0) { selId = u.id; selItemIdx = 0; invalidateReach(); } focusTile(u.col, u.row); refreshUI(); markDirty(); } }; });
     document.getElementById("m-resume").style.display = tiles.length && !gameOver ? "inline-block" : "none";
     document.getElementById("btn-world-toggle").style.display = (crawl && mode === "crawl") ? "inline-block" : "none";
   }
 
-  // Ultra-fast Main Frame Loop (single terrain blit + active overlays + adaptive frame-skip)
+  // Render + Passive FPS Auto-Scaler
   function resizeCanvas() {
     const st = cv.parentElement; if (!st) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = (gfxTier >= 2 || manualLow) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     viewW = Math.max(320, st.clientWidth); viewH = Math.max(240, st.clientHeight);
-    cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr);
-    markDirty();
+    cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr); markDirty();
+  }
+  function updateFps(tNow) {
+    fpsFrames++; if (tNow - fpsTimer < 1000) return;
+    fpsAvg = Math.round(fpsAvg * 0.4 + fpsFrames * 0.6); fpsFrames = 0; fpsTimer = tNow;
+    if (!manualLow) {
+      if (fpsAvg < 28) { lowStreak++; highStreak = 0; if (lowStreak >= 2 && gfxTier < 2) { gfxTier++; lowStreak = 0; resizeCanvas(); } }
+      else if (fpsAvg > 38) { highStreak++; lowStreak = 0; if (highStreak >= 4 && gfxTier > 0) { gfxTier--; highStreak = 0; resizeCanvas(); } }
+    }
+    const pill = document.getElementById("btn-fps"), tag = manualLow ? "LOW" : gfxTier === 2 ? "PI" : gfxTier === 1 ? "MID" : "";
+    pill.textContent = `FPS ${fpsAvg}${tag ? ` ${tag}` : ""}`; pill.classList.toggle("low", manualLow || gfxTier > 0);
   }
   function drawUnit(u, tNow) {
-    const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z);
-    const dx = pos.cx - u.drawX, dy = pos.cy - u.drawY;
-    const moving = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
-    if (moving) { u.drawX += dx * 0.28; u.drawY += dy * 0.28; } else { u.drawX = pos.cx; u.drawY = pos.cy; }
-
-    const isSel = u.id === selId && u.hp > 0, bob = isSel ? Math.sin(tNow * 0.007) * 2.5 : 0;
-    const x = u.drawX, y = u.drawY;
+    const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z), dx = pos.cx - u.drawX, dy = pos.cy - u.drawY, mv = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
+    if (mv) { u.drawX += dx * (gfxTier >= 2 ? 0.5 : 0.28); u.drawY += dy * (gfxTier >= 2 ? 0.5 : 0.28); } else { u.drawX = pos.cx; u.drawY = pos.cy; }
+    const isSel = u.id === selId && u.hp > 0, bob = (isSel && gfxTier === 0 && !manualLow) ? Math.sin(tNow * 0.007) * 2.5 : 0, x = u.drawX, y = u.drawY;
     hexPath(ctx, x, y, isSel ? RX - 2 : RX - 4, isSel ? RY - 1 : RY - 3);
     if (isSel) { ctx.fillStyle = "rgba(217,255,59,0.28)"; ctx.fill(); }
-    ctx.strokeStyle = isSel ? "#d9ff3b" : u.side === activeSide ? u.colHex : "rgba(0,0,0,0.5)";
-    ctx.lineWidth = isSel ? 2.8 : 1.5; ctx.stroke();
-
+    ctx.strokeStyle = isSel ? "#d9ff3b" : u.side === activeSide ? u.colHex : "rgba(0,0,0,0.5)"; ctx.lineWidth = isSel ? 2.8 : 1.5; ctx.stroke();
     const sz = isSel ? 30 : 25, sy = y - sz + 7 + bob;
-    ctx.fillStyle = u.downed > 0 ? "#4a0b0b" : "#080807"; ctx.fillRect(x - sz / 2 - 1.5, sy - 1.5, sz + 3, sz + 3);
-    const im = getImg(u.sprite); ctx.imageSmoothingEnabled = false;
-    if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, x - sz / 2, sy, sz, sz);
+    ctx.fillStyle = u.looted ? "#262626" : u.downed > 0 ? "#4a0b0b" : "#080807"; ctx.fillRect(x - sz / 2 - 1.5, sy - 1.5, sz + 3, sz + 3);
+    const im = getImg(u.sprite, false); ctx.imageSmoothingEnabled = false;
+    if (im && im.complete && im.naturalWidth > 0) { if (u.looted) ctx.globalAlpha = 0.45; ctx.drawImage(im, x - sz / 2, sy, sz, sz); ctx.globalAlpha = 1; }
     else { ctx.fillStyle = u.colHex; ctx.fillRect(x - sz / 2, sy, sz, sz); }
     ctx.strokeStyle = isSel ? "#d9ff3b" : u.colHex; ctx.lineWidth = isSel ? 2.2 : 1.4; ctx.strokeRect(x - sz / 2 - 1.5, sy - 1.5, sz + 3, sz + 3);
-
-    if (u.downed > 0) {
-      ctx.fillStyle = "#d82d22"; ctx.fillRect(x - 14, sy - 10, 28, 8);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center"; ctx.fillText(`DN${u.downed}`, x, sy - 3); ctx.textAlign = "left";
-    } else {
-      ctx.fillStyle = "#080807"; ctx.fillRect(x - 13, sy - 6, 26, 4);
-      ctx.fillStyle = u.hp > u.maxHp * 0.45 ? "#52ff96" : "#d82d22"; ctx.fillRect(x - 12, sy - 5, Math.max(2, (24 * u.hp) / u.maxHp), 2);
-      [u.canMoveOrNade, u.canAttack, u.canItem].forEach((ok, i) => { ctx.fillStyle = ok ? "#d9ff3b" : "#3a3a35"; ctx.fillRect(x - 8 + i * 6, y + 8, 4, 3); });
-    }
-    if (isSel) {
-      const ay = sy - 15 + Math.sin(tNow * 0.01) * 2.5;
-      ctx.fillStyle = "#d9ff3b"; ctx.strokeStyle = "#080807"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x, ay + 8); ctx.lineTo(x - 6, ay); ctx.lineTo(x + 6, ay); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    return moving;
+    if (u.looted) { ctx.strokeStyle = "#d82d22"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, sy + 2); ctx.lineTo(x + 10, sy + sz - 2); ctx.stroke(); }
+    else if (u.downed > 0) { ctx.fillStyle = "#d82d22"; ctx.fillRect(x - 14, sy - 10, 28, 8); ctx.fillStyle = "#fff"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center"; ctx.fillText(`DN${u.downed}`, x, sy - 3); ctx.textAlign = "left"; }
+    else if (u.hp > 0) { ctx.fillStyle = "#080807"; ctx.fillRect(x - 13, sy - 6, 26, 4); ctx.fillStyle = u.hp > u.maxHp * 0.45 ? "#52ff96" : "#d82d22"; ctx.fillRect(x - 12, sy - 5, Math.max(2, (24 * u.hp) / u.maxHp), 2); [u.canMoveOrNade, u.canAttack, u.canItem].forEach((ok, i) => { ctx.fillStyle = ok ? "#d9ff3b" : "#3a3a35"; ctx.fillRect(x - 8 + i * 6, y + 8, 4, 3); }); }
+    if (isSel) { const ay = sy - 15 + ((gfxTier === 0 && !manualLow) ? Math.sin(tNow * 0.01) * 2.5 : 0); ctx.fillStyle = "#d9ff3b"; ctx.strokeStyle = "#080807"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, ay + 8); ctx.lineTo(x - 6, ay); ctx.lineTo(x + 6, ay); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    return mv;
   }
 
   function draw(tNow) {
-    requestAnimationFrame(draw);
-    // Adaptive skip if previous frame lagged > 30ms
-    if (slowSkip) { slowSkip = false; return; }
-    const startT = performance.now();
-
-    const panning = keys["w"] || keys["arrowup"] || keys["s"] || keys["arrowdown"] || keys["a"] || keys["arrowleft"] || keys["d"] || keys["arrowright"];
-    if (panning) {
-      const sp = 11 / zoom;
-      if (keys["w"] || keys["arrowup"]) targetCamY -= sp;
-      if (keys["s"] || keys["arrowdown"]) targetCamY += sp;
-      if (keys["a"] || keys["arrowleft"]) targetCamX -= sp;
-      if (keys["d"] || keys["arrowright"]) targetCamX += sp;
-      needsDraw = true;
-    }
-    if (Math.abs(targetCamX - camX) > 0.4 || Math.abs(targetCamY - camY) > 0.4) {
-      camX += (targetCamX - camX) * 0.18; camY += (targetCamY - camY) * 0.18; needsDraw = true;
-    }
-    if (aiThinkEnd > 0) {
-      const pill = document.getElementById("think-pill");
-      pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`;
-      pill.classList.add("show");
-    }
-    const activeAnim = tracers.length || particles.length || floats.length || shake > 0.2 || selId !== null;
-    if (!needsDraw && !activeAnim && tNow - lastFrameMs < 120) return;
-    lastFrameMs = tNow; needsDraw = false;
-
+    requestAnimationFrame(draw); updateFps(tNow);
+    const minInt = (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
+    if (minInt && tNow - lastTickMs < minInt) return; lastTickMs = tNow;
+    const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
+    if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
+    if (Math.abs(targetCamX - camX) > 0.4 || Math.abs(targetCamY - camY) > 0.4) { camX += (targetCamX - camX) * 0.18; camY += (targetCamY - camY) * 0.18; needsDraw = true; }
+    if (aiThinkEnd > 0) { const pill = document.getElementById("think-pill"); pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`; pill.classList.add("show"); }
+    const activeAnim = tracers.length || particles.length || floats.length || rings.length || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
+    if (!needsDraw && !activeAnim && tNow - lastFrameMs < 180) return; lastFrameMs = tNow; needsDraw = false;
     const bio = BIOMES[biomeId] || BIOMES.shaft;
-    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = bio.bg; ctx.fillRect(0, 0, viewW, viewH);
     if (!tiles.length) { ctx.restore(); return; }
-
-    let sxOff = 0, syOff = 0;
-    if (shake > 0.2) { sxOff = (Math.random() - 0.5) * shake; syOff = (Math.random() - 0.5) * shake; shake *= 0.84; } else shake = 0;
-    ctx.translate(viewW * 0.5 + sxOff, viewH * 0.5 + syOff); ctx.scale(zoom, zoom); ctx.translate(-camX, -camY);
-
-    // 1 single GPU blit for ALL 1,000–4,000 stacked Heroscape hexes!
+    let sxO = 0, syO = 0; if (shake > 0.2) { sxO = (Math.random() - 0.5) * shake; syO = (Math.random() - 0.5) * shake; shake *= 0.84; } else shake = 0;
+    const snapX = Math.round(camX * zoom) / zoom, snapY = Math.round(camY * zoom) / zoom;
+    ctx.translate(Math.round(viewW * 0.5 + sxO), Math.round(viewH * 0.5 + syO)); ctx.scale(zoom, zoom); ctx.translate(-snapX, -snapY);
     ctx.drawImage(terrainCv, -terrainPadX, -terrainPadY);
-
-    const sel = getActiveUnit();
-    const canAct = sel && sel.side === activeSide && !gameOver && mode !== "screen" && !((mode === "solo" || mode === "tut" || mode === "crawl") && activeSide > 0) && !(mode === "net" && activeSide !== mySlot);
+    const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
-      const reach = getReach(sel);
-      ctx.fillStyle = "rgba(33,203,194,0.28)"; ctx.strokeStyle = "rgba(33,203,194,0.75)"; ctx.lineWidth = 1.2;
-      for (let i = 1; i < reach.list.length; i++) {
-        const nd = reach.list[i], p = hexCenterWorld(nd.col, nd.row, tAt(nd.col, nd.row).z);
-        hexPath(ctx, p.cx, p.cy, RX - 1.5, RY - 1); ctx.fill(); ctx.stroke();
-      }
+      const reach = getReach(sel); ctx.fillStyle = "rgba(33,203,194,0.28)"; ctx.strokeStyle = "rgba(33,203,194,0.75)"; ctx.lineWidth = 1.2;
+      for (let i = 1; i < reach.list.length; i++) { const nd = reach.list[i], p = hexCenterWorld(nd.col, nd.row, tAt(nd.col, nd.row).z); hexPath(ctx, p.cx, p.cy, RX - 1.5, RY - 1); ctx.fill(); ctx.stroke(); }
     }
-    if (hover) {
-      const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z);
-      hexPath(ctx, hp.cx, hp.cy, RX - 1, RY - 1); ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2.2; ctx.stroke();
-    }
-
-    // Painter-sorted units (tiny list: 6–12 units max)
-    const liveUnits = units.filter((u) => u.hp > 0 || u.downed > 0).sort((a, b) => a.drawY - b.drawY);
-    let anyMoving = false;
-    for (const u of liveUnits) if (drawUnit(u, tNow)) anyMoving = true;
-    if (anyMoving) needsDraw = true;
-
+    if (hover) { const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z); hexPath(ctx, hp.cx, hp.cy, RX - 1, RY - 1); ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2.2; ctx.stroke(); }
+    const showU = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).sort((a, b) => a.drawY - b.drawY);
+    let anyMv = false; for (const u of showU) if (drawUnit(u, tNow)) anyMv = true; if (anyMv) needsDraw = true;
     if (canAct && hover) {
       const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z);
-      if (actionMode === "nade") {
-        for (const rh of [{ col: hover.col, row: hover.row }].concat(hexNeighbors(hover.col, hover.row))) {
-          const rp = hexCenterWorld(rh.col, rh.row, tAt(rh.col, rh.row).z);
-          hexPath(ctx, rp.cx, rp.cy, RX - 1, RY - 1); ctx.fillStyle = "rgba(217,255,59,0.22)"; ctx.fill(); ctx.strokeStyle = sel.nade.hex; ctx.lineWidth = 1.8; ctx.stroke();
-        }
-      } else {
+      if (actionMode === "nade" && !sel.isFeral && sel.nade) {
+        const dN = hexDist(sel.col, sel.row, hover.col, hover.row), bad = dN > 12 || (sel.nade.color === "blue" && tAt(hover.col, hover.row).wall);
+        const ring = sel.nade.color === "blue" ? [{ col: hover.col, row: hover.row }] : [{ col: hover.col, row: hover.row }].concat(hexNeighbors(hover.col, hover.row));
+        for (const rh of ring) { const rp = hexCenterWorld(rh.col, rh.row, tAt(rh.col, rh.row).z); hexPath(ctx, rp.cx, rp.cy, RX - 1, RY - 1); ctx.fillStyle = bad ? "rgba(216,45,34,0.28)" : "rgba(217,255,59,0.2)"; ctx.fill(); ctx.strokeStyle = bad ? "#d82d22" : sel.nade.hex; ctx.lineWidth = 1.8; ctx.stroke(); }
+        if (bad) { ctx.fillStyle = "#080807"; ctx.fillRect(hp.cx - 34, hp.cy - 28, 68, 13); ctx.fillStyle = "#ff5e52"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center"; ctx.fillText(dN > 12 ? "TOO FAR" : "BLOCKED", hp.cx, hp.cy - 19); ctx.textAlign = "left"; }
+      } else if (!sel.isFeral && sel.weapon) {
         const tgt = unitAt(hover.col, hover.row);
         if (tgt && tgt.side !== activeSide && tgt.hp > 0 && hasLoS(sel.col, sel.row, tgt.col, tgt.row)) {
-          const sp = hexCenterWorld(sel.col, sel.row, tAt(sel.col, sel.row).z), odds = calcShotOdds(sel, tgt);
-          const inR = odds.dist <= calcEffectiveMaxRange(sel, tAt(tgt.col, tgt.row).z);
-          ctx.strokeStyle = inR ? "#d82d22" : "#777"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(sp.cx, sp.cy - 10); ctx.lineTo(hp.cx, hp.cy - 10); ctx.stroke(); ctx.setLineDash([]);
+          const sp = hexCenterWorld(sel.col, sel.row, tAt(sel.col, sel.row).z), o = calcShotOdds(sel, tgt), inR = o.dist <= calcEffMaxRange(sel, tAt(tgt.col, tgt.row).z);
+          ctx.strokeStyle = inR ? "#d82d22" : "#777"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(sp.cx, sp.cy - 10); ctx.lineTo(hp.cx, hp.cy - 10); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = "#080807"; ctx.fillRect(hp.cx - 38, hp.cy - 52, 76, 15); ctx.strokeStyle = inR ? "#d9ff3b" : "#888"; ctx.lineWidth = 1.2; ctx.strokeRect(hp.cx - 38, hp.cy - 52, 76, 15);
-          ctx.fillStyle = inR ? "#d9ff3b" : "#aaa"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
-          ctx.fillText(!inR ? "OUT RANGE" : odds.isMelee ? "MELEE 100%" : `AIM ${odds.pct}%`, hp.cx, hp.cy - 41); ctx.textAlign = "left";
+          ctx.fillStyle = inR ? "#d9ff3b" : "#aaa"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillText(!inR ? "OUT RANGE" : o.isMelee ? "MELEE 100%" : `AIM ${o.pct}%`, hp.cx, hp.cy - 41); ctx.textAlign = "left";
         }
       }
     }
-
-    for (let i = tracers.length - 1; i >= 0; i--) {
-      const tr = tracers[i]; tr.p += tr.speed;
-      const t0 = clamp(tr.p - 0.35, 0, 1), t1 = clamp(tr.p, 0, 1);
-      ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath();
-      ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * t0, tr.y0 + (tr.y1 - tr.y0) * t0);
-      ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * t1, tr.y0 + (tr.y1 - tr.y0) * t1); ctx.stroke();
-      if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); }
-    }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--;
-      ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3); if (pt.life <= 0) particles.splice(i, 1);
-    }
-    for (let i = floats.length - 1; i >= 0; i--) {
-      const f = floats[i]; f.y -= 0.4; f.life--;
-      ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
-      ctx.fillStyle = "#080807"; ctx.fillText(f.txt, f.x + 1, f.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = "left";
-      if (f.life <= 0) floats.splice(i, 1);
-    }
+    for (let i = rings.length - 1; i >= 0; i--) { const rg = rings[i]; rg.r += (rg.maxR - rg.r) * 0.22; rg.life--; ctx.strokeStyle = rg.col; ctx.globalAlpha = rg.life / 22; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(rg.x, rg.y, rg.r, rg.r * 0.65, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; if (rg.life <= 0) rings.splice(i, 1); }
+    for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.p += tr.speed; ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * clamp(tr.p - 0.35, 0, 1), tr.y0 + (tr.y1 - tr.y0) * clamp(tr.p - 0.35, 0, 1)); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * clamp(tr.p, 0, 1), tr.y0 + (tr.y1 - tr.y0) * clamp(tr.p, 0, 1)); ctx.stroke(); if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); } }
+    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--; ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3); if (pt.life <= 0) particles.splice(i, 1); }
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 0.4; f.life--; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#080807"; ctx.fillText(f.txt, f.x + 1, f.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = "left"; if (f.life <= 0) floats.splice(i, 1); }
     ctx.restore();
-    if (performance.now() - startT > 30) slowSkip = true;
   }
 
   function clickHex(col, row) {
-    if (gameOver || mode === "screen" || ((mode === "solo" || mode === "tut" || mode === "crawl") && activeSide > 0) || (mode === "net" && activeSide !== mySlot)) return;
+    if (!isHumanTurn()) return;
     const u = unitAt(col, row), sel = getActiveUnit();
-    if (u && u.side === activeSide && u.hp > 0 && actionMode === "primary") { selId = u.id; invalidateReach(); focusTile(u.col, u.row); refreshUI(); markDirty(); return; }
+    if (u && u.side === activeSide && u.hp > 0 && actionMode === "primary") { selId = u.id; selItemIdx = 0; invalidateReach(); focusTile(u.col, u.row); refreshUI(); markDirty(); return; }
     if (!sel || sel.side !== activeSide) return;
     if (actionMode === "item") { doItemOrRevive(sel, col, row, mode === "net"); setActionMode("primary"); return; }
-    if (actionMode === "nade") { if (sel.canMoveOrNade && sel.nadeUses > 0 && hexDist(sel.col, sel.row, col, row) <= 12) detonateNade(sel, col, row, sel.nade, mode === "net"); setActionMode("primary"); return; }
-    if (u && u.side === activeSide && u.downed > 0 && hexDist(sel.col, sel.row, col, row) <= 1) { doItemOrRevive(sel, col, row, mode === "net"); return; }
-    const t = tAt(col, row);
-    if ((u && u.side !== activeSide) || t.kind === 2 || t.kind === 3) { doAttack(sel, col, row, mode === "net"); return; }
-    if (sel.canMoveOrNade && getReach(sel).dist[row * cols + col] <= sel.moveRange) doMove(sel, col, row, mode === "net");
+    if (actionMode === "nade") { if (sel.isFeral) doBark(sel, mode === "net"); else if (sel.canMoveOrNade && sel.nade && sel.nadeUses > 0 && hexDist(sel.col, sel.row, col, row) <= 12) detonateNade(sel, col, row, sel.nade, mode === "net"); setActionMode("primary"); return; }
+    if (u && u.side === activeSide && u.downed > 0 && !u.looted && hexDist(sel.col, sel.row, col, row) <= 1) { doItemOrRevive(sel, col, row, mode === "net"); return; }
+    const t = tAt(col, row); if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3) { doAttack(sel, col, row, mode === "net"); return; }
+    if (sel.canMoveOrNade && getReach(sel).dist[row * cols + col] <= sel.moveRange) doMove(sel, col, row, mode === "net", false);
+    else if (sel.isFeral && sel.canAttack) doAttack(sel, col, row, mode === "net");
   }
-  const setActionMode = (am) => { actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
+  const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && sel.canMoveOrNade && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
   function updateHoverMsg() {
-    if (tutStep >= 0 || !hover || mode === "screen" || !tiles.length) return;
+    if (tutStep >= 0 || !hover || isSpectating() || !tiles.length) return;
     const t = tAt(hover.col, hover.row), names = ["Ground", "Wall", "Crate Cover", "Fuel Barrel", "Acid Pool", "Ramp", "Loot Cache", "Water", "Rubble"];
-    let msg = `(${hover.col},${hover.row}) ${names[t.kind] || "Ground"} · Height Z${t.z}${t.hz === 1 ? " · FIRE" : t.hz === 2 ? " · SUMP TAR" : ""}`;
+    let msg = `(${hover.col},${hover.row}) ${names[t.kind] || "Ground"} · Z${t.z}${t.hz === 1 ? " · FIRE" : t.hz === 2 ? " · SUMP TAR" : t.hz === 3 ? " · VINE TRAP" : ""}`;
     const sel = getActiveUnit(), tgt = unitAt(hover.col, hover.row);
-    if (sel && tgt && tgt.side !== activeSide && tgt.hp > 0) {
-      const o = calcShotOdds(sel, tgt), inR = o.dist <= calcEffectiveMaxRange(sel, t.z);
-      msg += inR ? (o.isMelee ? " · Melee 100%" : ` · Aim ${o.pct}% (${o.dist} hex)`) : ` · Out of range (${o.dist} hex)`;
-    }
+    if (sel && tgt && tgt.side !== activeSide && tgt.hp > 0) { const o = calcShotOdds(sel, tgt), inR = sel.isFeral ? o.dist <= 1 : o.dist <= calcEffMaxRange(sel, t.z); msg += inR ? (o.isMelee ? " · Melee 100%" : ` · Aim ${o.pct}% (${o.dist} hex)`) : ` · Out of range (${o.dist} hex)`; }
     document.getElementById("bot-msg").textContent = msg;
   }
 
+  // Crisp Pan (Space+Drag, Middle-Mouse, Left-Drag) & Pinch-Zoom (Android/Touch!)
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
-  cv.addEventListener("pointerdown", (e) => { pointerDown = true; isDragging = false; dragBtn = e.button; lastPtr = downPtr = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
+  cv.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.button === 1) e.preventDefault();
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePtrs.size === 2) {
+      const pts = Array.from(activePtrs.values()); pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      isDragging = true; return;
+    }
+    dragBtn = e.button; isDragging = false; lastPtr = downPtr = { x: e.clientX, y: e.clientY };
+    if (spaceHeld || dragBtn === 1 || dragBtn === 2) cv.classList.add("panning");
+    cv.setPointerCapture(e.pointerId);
+  });
   cv.addEventListener("pointermove", (e) => {
+    if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePtrs.size === 2) {
+      const pts = Array.from(activePtrs.values()), d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      setZoom(zoom * (d / pinchDist0)); pinchDist0 = d; return;
+    }
     const r = cv.getBoundingClientRect();
-    if (pointerDown && (Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) > 7 || dragBtn === 2 || dragBtn === 1)) {
-      isDragging = true; targetCamX -= (e.clientX - lastPtr.x) / zoom; targetCamY -= (e.clientY - lastPtr.y) / zoom; camX = targetCamX; camY = targetCamY; markDirty();
+    if (activePtrs.size === 1 && (spaceHeld || dragBtn === 1 || dragBtn === 2 || Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) > 7)) {
+      isDragging = true; cv.classList.add("panning");
+      targetCamX -= (e.clientX - lastPtr.x) / zoom; targetCamY -= (e.clientY - lastPtr.y) / zoom; camX = targetCamX; camY = targetCamY; markDirty();
     }
     lastPtr = { x: e.clientX, y: e.clientY };
     const nh = pickHexAtScreen(e.clientX - r.left, e.clientY - r.top);
     if ((nh?.col !== hover?.col) || (nh?.row !== hover?.row)) { hover = nh; updateHoverMsg(); markDirty(); }
   });
-  cv.addEventListener("pointerup", (e) => {
-    if (pointerDown && !isDragging && dragBtn === 0) { const r = cv.getBoundingClientRect(); hover = pickHexAtScreen(e.clientX - r.left, e.clientY - r.top); if (hover) clickHex(hover.col, hover.row); }
-    pointerDown = false;
-  });
-  cv.addEventListener("wheel", (e) => { e.preventDefault(); zoom = clamp(zoom * (e.deltaY > 0 ? 0.9 : 1.1), 0.45, 2.5); markDirty(); }, { passive: false });
+  const endPtr = (e) => {
+    activePtrs.delete(e.pointerId);
+    if (!activePtrs.size) {
+      if (!isDragging && dragBtn === 0 && !spaceHeld) { const r = cv.getBoundingClientRect(); hover = pickHexAtScreen(e.clientX - r.left, e.clientY - r.top); if (hover) clickHex(hover.col, hover.row); }
+      dragBtn = -1; isDragging = false; cv.classList.remove("panning");
+    }
+  };
+  cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY > 0 ? 0.9 : 1.1)); }, { passive: false });
+
+  // Double-Confirm Possess Squad Takeover
+  function openPossessPrompt() {
+    const u = getActiveUnit();
+    document.getElementById("pos1-msg").textContent = `Take manual control of ${u ? u.facName : (crawl?.facName || "this squad")}?`;
+    document.getElementById("possess-ov-1").classList.remove("hidden");
+  }
+  function executePossession() {
+    clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
+    autoCrawl = false;
+    if (mode === "screen") mode = "solo";
+    document.getElementById("possess-ov-1").classList.add("hidden");
+    document.getElementById("possess-ov-2").classList.add("hidden");
+    document.getElementById("wc-btn-auto").textContent = "Auto: OFF";
+    document.getElementById("wc-btn-possess").style.display = "none";
+    const f = units.find((u) => u.side === activeSide && u.hp > 0);
+    if (f) { selId = f.id; focusTile(f.col, f.row); }
+    pushFeed("Squad possessed! You are in command.", "#21cbc2");
+    refreshUI(); if (crawl) refreshWorldUI(); markDirty();
+  }
 
   // Server browser
   const defaultRelayUrl = () => (location.protocol === "https:" || location.hostname.endsWith("gritandpigment.com")) ? "wss://lobby.gritandpigment.com" : `ws://${location.hostname || "localhost"}:8916`;
   const sendNet = (obj) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
-  const sendSyncState = () => sendNet({ t: "sync", biomeId, sizeIdx, cols, rows, nFactions, turn, activeSide, selId, gameOver, tiles, units });
+  const sendSyncState = () => sendNet({ t: "sync", biomeId, sizeIdx, cols, rows, nFactions, turn, activeSide, selId, gameOver, mpTurnTimerSec, tiles, units });
   function renderServerTable() {
     const tb = document.getElementById("srv-list"), openOnly = document.getElementById("srv-filter-open").value === "open", hidePw = document.getElementById("srv-hide-pw").checked;
-    const rowsData = cachedRooms.filter((r) => (!openOnly || r.players < r.max_players) && (!hidePw || !r.has_pw));
-    tb.innerHTML = rowsData.length ? rowsData.map((r) => {
-      const full = r.players >= r.max_players;
-      return `<tr><td>${r.has_pw ? "LOCK" : "OPEN"}</td><td><strong>${esc(r.name)}</strong></td><td style="color:var(--ochre);">${esc(r.code)}</td><td>${r.players} / ${r.max_players}</td><td style="color:${full ? "#d82d22" : "#52ff96"};">${full ? "FULL" : "JOINABLE"}</td><td><button class="act" data-jcode="${esc(r.code)}" data-pw="${r.has_pw ? 1 : 0}" ${full ? "disabled" : ""} type="button">Join</button></td></tr>`;
-    }).join("") : '<tr><td colspan="6" style="color:#888;text-align:center;padding:18px;">No open rooms yet. Host one from Host Room!</td></tr>';
+    const rd = cachedRooms.filter((r) => (!openOnly || r.players < r.max_players) && (!hidePw || !r.has_pw));
+    tb.innerHTML = rd.length ? rd.map((r) => { const full = r.players >= r.max_players; return `<tr><td>${r.has_pw ? "LOCK" : "OPEN"}</td><td><strong>${esc(r.name)}</strong></td><td style="color:var(--ochre);">${esc(r.code)}</td><td>${r.players} / ${r.max_players}</td><td style="color:${full ? "#d82d22" : "#52ff96"};">${full ? "FULL" : "JOINABLE"}</td><td><button class="act" data-jcode="${esc(r.code)}" data-pw="${r.has_pw ? 1 : 0}" ${full ? "disabled" : ""} type="button">Join</button></td></tr>`; }).join("") : '<tr><td colspan="6" style="color:#888;text-align:center;padding:18px;">No open rooms yet. Host one!</td></tr>';
     tb.querySelectorAll("[data-jcode]").forEach((b) => { b.onclick = () => { const pw = b.dataset.pw === "1" ? (prompt("Room Password:") || "") : ""; ensureWs(() => ws.send(JSON.stringify({ t: "join", code: b.dataset.jcode, password: pw }))); }; });
   }
   function ensureWs(cb) {
     const url = document.getElementById("ws-url").value.trim();
-    if (ws && ws.readyState === 1) { cb(); return; }
-    if (ws) ws.close();
+    if (ws && ws.readyState === 1) { cb(); return; } if (ws) ws.close();
     document.getElementById("net-stat").textContent = "Connecting...";
     try { ws = new WebSocket(url); } catch (_) { document.getElementById("net-stat").textContent = "Invalid relay address"; return; }
     ws.onopen = () => { document.getElementById("net-stat").textContent = "Connected to relay"; cb(); };
@@ -1184,17 +1109,10 @@
     ws.onmessage = (ev) => {
       const m = JSON.parse(ev.data);
       if (m.t === "rooms") { cachedRooms = m.rooms || []; renderServerTable(); document.getElementById("net-stat").textContent = `${cachedRooms.length} room(s) listed`; }
-      if (m.t === "room") { mySlot = m.slot; nFactions = m.max_players; mode = "net"; closeAllOverlays(); if (mySlot === 0) startMatch("net", document.getElementById("host-biome").value, Number(document.getElementById("host-size").value), nFactions); }
+      if (m.t === "room") { mySlot = m.slot; nFactions = m.max_players; mode = "net"; closeAllOverlays(); if (mySlot === 0) { mpTurnTimerSec = Number(document.getElementById("host-timer").value) || 0; startMatch("net", document.getElementById("host-biome").value, Number(document.getElementById("host-size").value), nFactions); } }
       if (m.t === "peer_join") { pushFeed(`${m.peer} joined! Syncing...`, "#d9ff3b"); if (mySlot === 0) sendSyncState(); }
-      if (m.t === "sync") {
-        biomeId = m.biomeId || "shaft"; sizeIdx = m.sizeIdx || 0; cols = m.cols; rows = m.rows; tiles = m.tiles; units = m.units;
-        tiles.forEach((t) => { getImg(t.base, true); if (t.ov) getImg(t.ov, true); }); units.forEach((u) => getImg(u.sprite, false));
-        terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2);
-        bakeAllTerrain(); invalidateReach();
-        nFactions = m.nFactions; turn = m.turn; activeSide = m.activeSide; selId = m.selId; gameOver = m.gameOver;
-        closeAllOverlays(); const f = getActiveUnit(); if (f) focusTile(f.col, f.row); pushFeed("Map synced from host.", "#21cbc2"); refreshUI(); markDirty();
-      }
-      if (m.t === "move") { const u = units.find((x) => x.id === m.id); if (u) doMove(u, m.x, m.y, false); }
+      if (m.t === "sync") { biomeId = m.biomeId || "shaft"; sizeIdx = m.sizeIdx || 0; cols = m.cols; rows = m.rows; tiles = m.tiles; units = m.units; mpTurnTimerSec = Number(m.mpTurnTimerSec) || 0; tiles.forEach((t) => { getImg(t.base, true); if (t.ov) getImg(t.ov, true); }); units.forEach((u) => getImg(u.sprite, false)); terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); invalidateReach(); nFactions = m.nFactions; turn = m.turn; activeSide = m.activeSide; selId = m.selId; gameOver = m.gameOver; closeAllOverlays(); const f = getActiveUnit(); if (f) focusTile(f.col, f.row); pushFeed("Map synced from host.", "#21cbc2"); refreshUI(); markDirty(); startMpTimer(); }
+      if (m.t === "move") { const u = units.find((x) => x.id === m.id); if (u) doMove(u, m.x, m.y, false, false); }
       if (m.t === "atk") { const u = units.find((x) => x.id === m.id); if (u) doAttack(u, m.tx, m.ty, false, m.roll); }
       if (m.t === "nade") { const u = units.find((x) => x.id === m.id); if (u) detonateNade(u, m.cx, m.cy, u.nade, false); }
       if (m.t === "itm") { const u = units.find((x) => x.id === m.id); if (u) doItemOrRevive(u, m.tx, m.ty, false); }
@@ -1203,20 +1121,17 @@
     };
   }
 
-  // World Crawl
+  // World Crawl + Auto-Runner Continuum
   const WC_COLS = 18, WC_ROWS = 12, WC_RX = 34, WC_RY = 24, WC_COL_STEP = WC_RX * 1.5 - 0.5, WC_ROW_STEP = WC_RY * 2 - 0.5;
   const NODE_NAMES = ["Sector 04", "Rust Basin", "Orcott Lock", "Cold Mile", "Slag Dock", "Highrise 12", "Salt Flat", "Ash Camp", "Pipe Junction", "Sump Gate", "Dune Spire", "Frost Bridge"];
   const saveCrawl = () => { if (!crawl) return; try { localStorage.setItem(WORLD_SAVE_KEY, JSON.stringify(crawl)); updateCrawlSaveInfo(); } catch (_) {} };
-  const loadCrawl = () => { try { const raw = localStorage.getItem(WORLD_SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } };
+  const loadCrawl = () => { try { const r = localStorage.getItem(WORLD_SAVE_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } };
   const wcTile = (c, r) => crawl.tiles[r * WC_COLS + c];
-  function updateCrawlSaveInfo() {
-    const s = loadCrawl();
-    document.getElementById("wc-cont").disabled = !(s && s.party?.length);
-    document.getElementById("wc-save-info").textContent = s?.party?.length ? `Saved: Day ${s.day}, ${s.party.length} fighters, ${s.creds} V, Fuel ${s.fuel}.` : "No local crawl save yet.";
-  }
-  function newCrawl(facId) {
-    const fac = FACTIONS.find((f) => f.id === facId) || FACTIONS[0], pool = (ROSTER[fac.id] && ROSTER[fac.id].length) ? ROSTER[fac.id] : [{ name: fac.name, img: "" }];
-    const party = [0, 1, 2].map((i) => ({ name: pool[i % pool.length].name, sprite: pool[i % pool.length].img, hp: 28, maxHp: 28, skill: 4, kills: 0, weapon: pickItem(["sniper", "gun"]), melee: pickItem(["melee"]), item: pickItem(["heal", "vice"]), nade: cloneObj(pick(COLOR_NADES)) }));
+  function updateCrawlSaveInfo() { const s = loadCrawl(); document.getElementById("wc-cont").disabled = !(s && s.party?.length); document.getElementById("wc-save-info").textContent = s?.party?.length ? `Saved: Day ${s.day}, ${s.party.length} fighters, ${s.creds} V, Goal: ${s.goal?.label || "Survive"}.` : "No local crawl save yet."; }
+
+  function newCrawl(facId, startAuto) {
+    const fac = FACTIONS.find((f) => f.id === facId) || FACTIONS[0], pool = N.cleanRosterPool(ROSTER, fac.id), usedN = new Set();
+    const party = [0, 1, 2].map((i) => buildMemberProfile(fac.id, pool[i % pool.length], 1, 105, usedN));
     const wTiles = [];
     for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
       const bioKey = r <= 2 ? "frozen" : r >= WC_ROWS - 3 ? "silt" : (c % 5 === 0 ? "cargo" : Math.random() < 0.32 ? "marsh" : "shaft");
@@ -1231,41 +1146,78 @@
       wTiles.push({ col: c, row: r, biome: bioKey, nodeType, name, danger, base, ov, visited: false, cleared: false });
     }
     const st = wTiles[5 * WC_COLS + 2]; st.nodeType = "highrise"; st.name = "Start Highrise"; st.danger = 0; st.ov = hexFromCat("city"); st.visited = true;
-    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, day: 1, hour: 8, fuel: 12, food: 12, creds: 65, pos: { col: 2, row: 5 }, tiles: wTiles, party };
-    saveCrawl(); openWorldMap();
+    const goal = W.rollSquadGoal(fac.id, party);
+    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 12, food: 12, creds: 65, battlesFought: 0, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))] };
+    autoCrawl = !!startAuto; saveCrawl(); openWorldMap();
   }
-  function openWorldMap() { clearTimers(); mode = "crawl"; closeAllOverlays(); document.getElementById("world-ov").classList.remove("hidden"); refreshWorldUI(); setTimeout(drawWorldMap, 30); }
+  function openWorldMap() {
+    clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
+    mode = "crawl"; closeAllOverlays(); document.getElementById("world-ov").classList.remove("hidden");
+    refreshWorldUI(); setTimeout(drawWorldMap, 30);
+    if (autoCrawl) scheduleAutoCrawlStep();
+  }
+  function scheduleAutoCrawlStep() {
+    if (!autoCrawl || !crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
+    autoCrawlTimer = setTimeout(() => {
+      if (!autoCrawl || !crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
+      const cur = wcTile(crawl.pos.col, crawl.pos.row);
+      const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
+      const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal);
+      document.getElementById("wc-msg").textContent = `[AI ${crawl.goal?.label || "Survive"}] ${dec.reason}`;
+      if (dec.type === "sell_scrap") {
+        let sold = 0, gain = 0;
+        crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { sold++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
+        crawl.creds += gain; document.getElementById("wc-msg").textContent = `[AI ${crawl.goal.label}] Sold ${sold} scrap (+${gain} V)`;
+      } else if (dec.type === "auto_equip") {
+        for (let i = crawl.stash.length - 1; i >= 0; i--) {
+          const it = crawl.stash[i]; if (it.role === "resource") continue;
+          const mem = crawl.party.find((p) => !p.isFeral);
+          if (!mem) break;
+          if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); }
+          else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); }
+        }
+      } else if (dec.type === "rest" && crawl.food >= 2) { crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); }
+      else if (dec.type === "buy_sup" && crawl.creds >= 18) { crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; }
+      else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) { const pool = N.cleanRosterPool(ROSTER, crawl.facId), usedN = new Set(crawl.party.map((x) => x.name)); const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, usedN); crawl.creds -= 35; crawl.party.push(pr); }
+      else if (dec.type === "trade_feral" && crawl.creds >= 35) {
+        const fi = crawl.party.findIndex((p) => p.isFeral);
+        if (fi >= 0) { const old = crawl.party[fi]; if (old.lootDrop) crawl.stash.push(cloneObj(old.lootDrop)); const hums = N.cleanRosterPool(ROSTER, crawl.facId).filter((s) => !N.resolveSpriteMeta(s).isFeral); const pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : N.cleanRosterPool(ROSTER, crawl.facId)), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; document.getElementById("wc-msg").textContent = `[AI Lustful] Traded out ${old.name} for ${pr.name}!`; }
+      } else if (dec.type === "buy_gear" && crawl.creds >= 48) { const g = pickBudgetItem(["sniper", "gun"], Math.min(130, crawl.creds)); crawl.creds -= clamp(Math.round(itemVal(g) * 0.8), 18, 95); crawl.stash.push(g); }
+      else if (dec.type === "enter_skirmish") { launchCrawlBattle(cur); return; }
+      else if (dec.type === "travel") { travelWcTo(dec.col, dec.row, true); return; }
+      saveCrawl(); refreshWorldUI(); drawWorldMap(); scheduleAutoCrawlStep();
+    }, 1250);
+  }
   function refreshWorldUI() {
     if (!crawl) return;
     const cur = wcTile(crawl.pos.col, crawl.pos.row), safe = ["highrise", "outpost", "dock"].includes(cur.nodeType);
+    document.getElementById("wc-goal-pill").textContent = `Goal: ${crawl.goal?.label || "Survive"} (d4=${crawl.goal?.die || 4})`;
     document.getElementById("wc-day").textContent = `Day ${crawl.day} ${String(crawl.hour).padStart(2, "0")}:00`;
     document.getElementById("wc-fuel").textContent = `Fuel ${crawl.fuel}`; document.getElementById("wc-food").textContent = `Food ${crawl.food}`;
     document.getElementById("wc-creds").textContent = `${crawl.creds} V`; document.getElementById("wc-biome").textContent = BIOMES[cur.biome].name;
+    document.getElementById("wc-btn-auto").textContent = autoCrawl ? "Auto: ON" : "Auto: OFF";
+    document.getElementById("wc-btn-possess").style.display = autoCrawl ? "inline-block" : "none";
     document.getElementById("wc-node-name").textContent = cur.name || (cur.cleared ? "Cleared Ground" : BIOMES[cur.biome].name);
     document.getElementById("wc-node-tag").textContent = safe ? "SAFE" : cur.cleared ? "CLEAR" : cur.nodeType === "ruin" ? "HOT" : "WILD";
-    document.getElementById("wc-node-info").textContent = safe ? "Safe stop. Trade gear, buy supplies, recruit up to 6, rest, or take a contract." : cur.cleared ? "Picked clean. Click a glowing neighbor hex to move." : cur.nodeType === "ruin" ? "Ruined sprawl. High ambush odds, heavier loot." : "Open stretch. Click a neighbor hex to travel or sweep here.";
-    document.getElementById("wc-btn-shop").disabled = !safe;
-    document.getElementById("wc-btn-recruit").disabled = !safe || crawl.party.length >= 6 || crawl.creds < 35;
-    document.getElementById("wc-btn-buy-sup").disabled = !safe || crawl.creds < 18;
-    document.getElementById("wc-btn-rest").disabled = crawl.food < 2;
+    document.getElementById("wc-node-info").textContent = safe ? "Safe stop. Trade from stash, recruit up to 6, adjust loadouts, rest, or take a contract." : cur.cleared ? "Picked clean. Click a glowing neighbor hex." : cur.nodeType === "ruin" ? "Ruined sprawl. High ambush odds, heavier loot." : "Open stretch. Click a neighbor hex or sweep here.";
+    document.getElementById("wc-btn-shop").disabled = !safe; document.getElementById("wc-btn-recruit").disabled = !safe || crawl.party.length >= 6 || crawl.creds < 35;
+    document.getElementById("wc-btn-buy-sup").disabled = !safe || crawl.creds < 18; document.getElementById("wc-btn-rest").disabled = crawl.food < 2;
     document.getElementById("wc-btn-enter").textContent = safe ? "Take Contract Skirmish" : "Sweep This Hex";
     document.getElementById("wc-party-count").textContent = `${crawl.party.length}/6`;
-    document.getElementById("wc-party").innerHTML = crawl.party.map((p) => `<div class="unit-row" style="cursor:default;">${p.sprite ? `<img src="${esc(p.sprite)}" alt="" />` : `<div style="width:32px;height:32px;background:${crawl.facCol};"></div>`}<div style="min-width:0;flex:1;"><div style="color:${crawl.facCol};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div><div style="font-size:9px;color:#ccc;">HP ${p.hp}/${p.maxHp} · ${esc(p.weapon.display_name)}</div></div></div>`).join("");
+    document.getElementById("wc-party").innerHTML = crawl.party.map((p) => `<div class="unit-row" style="cursor:default;">${p.sprite ? `<img src="${esc(p.sprite)}" alt="" />` : ""}<div style="min-width:0;flex:1;"><div style="color:${crawl.facCol};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div><div style="font-size:9px;color:#ccc;">${esc(p.species)} LV${p.level || 1} · HP ${p.hp}/${p.maxHp}</div></div></div>`).join("");
   }
   function drawWorldMap() {
     if (!crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
     const rect = wcCv.parentElement.getBoundingClientRect(), wDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = Math.max(300, rect.width - (window.innerWidth > 860 ? 270 : 0)), h = Math.max(220, window.innerWidth > 860 ? rect.height : rect.height - 220);
+    const w = Math.max(300, rect.width - (window.innerWidth > 860 ? 278 : 0)), h = Math.max(220, window.innerWidth > 860 ? rect.height : rect.height - 220);
     if (wcCv.width !== Math.round(w * wDpr) || wcCv.height !== Math.round(h * wDpr)) { wcCv.width = Math.round(w * wDpr); wcCv.height = Math.round(h * wDpr); }
-    wcCtx.setTransform(wDpr, 0, 0, wDpr, 0, 0); wcCtx.fillStyle = "#121310"; wcCtx.fillRect(0, 0, w, h);
+    wcCtx.setTransform(wDpr, 0, 0, wDpr, 0, 0); wcCtx.imageSmoothingEnabled = false; wcCtx.fillStyle = "#121310"; wcCtx.fillRect(0, 0, w, h);
     const gW = WC_COLS * WC_COL_STEP + WC_RX, gH = WC_ROWS * WC_ROW_STEP + WC_RY;
-    wcScale = Math.min((w - 24) / gW, (h - 24) / gH);
-    wcOffX = (w - gW * wcScale) * 0.5 + WC_RX * wcScale; wcOffY = (h - gH * wcScale) * 0.5 + WC_RY * wcScale;
+    wcScale = Math.min((w - 24) / gW, (h - 24) / gH); wcOffX = (w - gW * wcScale) * 0.5 + WC_RX * wcScale; wcOffY = (h - gH * wcScale) * 0.5 + WC_RY * wcScale;
     const adj = new Set(neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => `${n.col},${n.row}`));
     wcCtx.save(); wcCtx.translate(wcOffX, wcOffY); wcCtx.scale(wcScale, wcScale);
     for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
-      const t = wcTile(c, r), cx = c * WC_COL_STEP, cy = r * WC_ROW_STEP + ((c & 1) ? WC_ROW_STEP * 0.5 : 0);
-      const im = getImg(t.base, false);
+      const t = wcTile(c, r), cx = c * WC_COL_STEP, cy = r * WC_ROW_STEP + ((c & 1) ? WC_ROW_STEP * 0.5 : 0), im = getImg(t.base, false);
       if (im && im.complete && im.naturalWidth > 0) wcCtx.drawImage(im, cx - WC_RX, cy - WC_RY, WC_RX * 2, WC_RY * 2);
       else { hexPath(wcCtx, cx, cy, WC_RX, WC_RY); wcCtx.fillStyle = t.biome === "frozen" ? "#6c8799" : t.biome === "silt" ? "#a67d46" : t.biome === "marsh" ? "#3c5434" : "#4f4a3c"; wcCtx.fill(); wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 1.5; wcCtx.stroke(); }
       if (t.ov) { const oi = getImg(t.ov, false); if (oi && oi.complete && oi.naturalWidth > 0) wcCtx.drawImage(oi, cx - WC_RX, cy - WC_RY, WC_RX * 2, WC_RY * 2); }
@@ -1273,29 +1225,19 @@
       if (adj.has(`${c},${r}`)) { hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "rgba(33,203,194,0.85)"; wcCtx.lineWidth = 2.5; wcCtx.stroke(); }
       if (wcHover && wcHover.col === c && wcHover.row === r) { hexPath(wcCtx, cx, cy, WC_RX - 1, WC_RY - 1); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 3; wcCtx.stroke(); }
       wcCtx.textAlign = "center";
-      if (["highrise", "outpost", "dock"].includes(t.nodeType)) {
-        wcCtx.fillStyle = t.nodeType === "highrise" ? "#d9ff3b" : "#21cbc2"; wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 2;
-        wcCtx.fillRect(cx - 10, cy - 10, 20, 12); wcCtx.strokeRect(cx - 10, cy - 10, 20, 12);
-        wcCtx.fillStyle = "#080807"; wcCtx.font = "bold 8px monospace"; wcCtx.fillText(t.nodeType === "highrise" ? "HR" : t.nodeType === "dock" ? "DK" : "OP", cx, cy - 1);
-      } else if (t.nodeType === "ruin" && !t.cleared) { wcCtx.fillStyle = "#ff9b3b"; wcCtx.font = "bold 10px monospace"; wcCtx.fillText("!", cx, cy + 3); }
+      if (["highrise", "outpost", "dock"].includes(t.nodeType)) { wcCtx.fillStyle = t.nodeType === "highrise" ? "#d9ff3b" : "#21cbc2"; wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 2; wcCtx.fillRect(cx - 10, cy - 10, 20, 12); wcCtx.strokeRect(cx - 10, cy - 10, 20, 12); wcCtx.fillStyle = "#080807"; wcCtx.font = "bold 8px monospace"; wcCtx.fillText(t.nodeType === "highrise" ? "HR" : t.nodeType === "dock" ? "DK" : "OP", cx, cy - 1); }
+      else if (t.nodeType === "ruin" && !t.cleared) { wcCtx.fillStyle = "#ff9b3b"; wcCtx.font = "bold 10px monospace"; wcCtx.fillText("!", cx, cy + 3); }
       wcCtx.textAlign = "left";
-      if (c === crawl.pos.col && r === crawl.pos.row) {
-        hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 4; wcCtx.stroke();
-        const li = crawl.party[0] ? getImg(crawl.party[0].sprite, false) : null;
-        if (li && li.complete && li.naturalWidth > 0) { wcCtx.imageSmoothingEnabled = false; wcCtx.drawImage(li, cx - 16, cy - 22, 32, 32); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 2; wcCtx.strokeRect(cx - 16, cy - 22, 32, 32); }
-        else { wcCtx.fillStyle = "#d9ff3b"; wcCtx.fillRect(cx - 8, cy - 8, 16, 16); }
-      }
+      if (c === crawl.pos.col && r === crawl.pos.row) { hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 4; wcCtx.stroke(); const li = crawl.party[0] ? getImg(crawl.party[0].sprite, false) : null; if (li && li.complete && li.naturalWidth > 0) { wcCtx.drawImage(li, cx - 16, cy - 22, 32, 32); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 2; wcCtx.strokeRect(cx - 16, cy - 22, 32, 32); } }
     }
     wcCtx.restore();
   }
   function pickWcHex(sx, sy) {
     const wx = (sx - wcOffX) / wcScale, wy = (sy - wcOffY) / wcScale;
-    for (let r = WC_ROWS - 1; r >= 0; r--) for (let c = WC_COLS - 1; c >= 0; c--) {
-      if (pointInHex(wx, wy, c * WC_COL_STEP, r * WC_ROW_STEP + ((c & 1) ? WC_ROW_STEP * 0.5 : 0), WC_RX, WC_RY)) return { col: c, row: r };
-    }
+    for (let r = WC_ROWS - 1; r >= 0; r--) for (let c = WC_COLS - 1; c >= 0; c--) if (pointInHex(wx, wy, c * WC_COL_STEP, r * WC_ROW_STEP + ((c & 1) ? WC_ROW_STEP * 0.5 : 0), WC_RX, WC_RY)) return { col: c, row: r };
     return null;
   }
-  function travelWcTo(col, row) {
+  function travelWcTo(col, row, fromAuto) {
     if (!crawl || hexDist(crawl.pos.col, crawl.pos.row, col, row) !== 1) return;
     crawl.pos = { col, row }; crawl.hour += 3; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
     if (crawl.fuel > 0) crawl.fuel--;
@@ -1303,137 +1245,202 @@
     else { crawl.party.forEach((p) => { p.hp = Math.max(2, p.hp - 4); }); document.getElementById("wc-msg").textContent = "Out of fuel and food! Party hurting."; }
     const t = wcTile(col, row); t.visited = true; saveCrawl(); refreshWorldUI(); drawWorldMap();
     if (!["highrise", "outpost", "dock"].includes(t.nodeType) && !t.cleared) {
-      if (Math.random() < (t.nodeType === "ruin" ? 0.7 : 0.38)) launchCrawlBattle(t);
-      else { const f = 6 + ((Math.random() * 10) | 0); crawl.creds += f; document.getElementById("wc-msg").textContent = `Quiet stretch. Salvaged ${f} V.`; saveCrawl(); refreshWorldUI(); }
+      if (Math.random() < (t.nodeType === "ruin" ? 0.7 : 0.38)) { if (fromAuto) launchCrawlBattle(t); else promptBattleLaunch(t); return; }
+      const f = 6 + ((Math.random() * 10) | 0); crawl.creds += f; document.getElementById("wc-msg").textContent = `Quiet stretch. Salvaged ${f} V.`; saveCrawl(); refreshWorldUI();
     }
+    if (fromAuto) scheduleAutoCrawlStep();
+  }
+  function promptBattleLaunch(tile) {
+    pendingLaunchTile = tile;
+    if ((crawl.battlesFought || 0) >= 1) {
+      document.getElementById("pb-confirm-title").textContent = tile.name || "Encounter Ahead";
+      document.getElementById("pb-confirm-info").textContent = `Dropping into ${BIOMES[tile.biome].name}. Want to adjust your squad loadouts before starting?`;
+      document.getElementById("prebattle-ov").classList.remove("hidden");
+    } else launchCrawlBattle(tile);
   }
   function launchCrawlBattle(tile) {
     const safe = ["highrise", "outpost", "dock"].includes(tile.nodeType);
-    pendingEncounter = { col: tile.col, row: tile.row, reward: safe ? 38 : (tile.nodeType === "ruin" ? 45 : 28) };
-    closeAllOverlays();
-    startMatch("crawl", tile.biome, tile.nodeType === "highrise" ? 1 : (Math.random() < 0.5 ? 0 : 1), tile.danger >= 2 && Math.random() < 0.45 ? 3 : 2, crawl.party);
+    const totalVal = partyLoadoutValue(crawl.party), avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+    const avgBudget = clamp(Math.round(totalVal / Math.max(1, crawl.party.length)), 90, 220), roll = Math.random();
+    let eCount = 3, nf = 2, label = "Patrol";
+    if (roll < 0.14) { eCount = 1; label = "Lone Veteran"; } else if (roll < 0.30) { eCount = 2; label = "Hit Pair"; } else if (roll < 0.50) { eCount = clamp(crawl.party.length + 1, 4, 6); label = "Pack Swarm"; } else if (roll < 0.72) { nf = 3; eCount = 3; label = "3-Way Crossfire"; } else eCount = clamp(crawl.party.length, 3, 5);
+    pendingEncounter = { col: tile.col, row: tile.row, reward: (safe ? 38 : tile.nodeType === "ruin" ? 48 : 30) + Math.round((avgBudget - 95) * 0.2), eCount, avgLv, avgBudget, label };
+    crawl.battlesFought = (crawl.battlesFought || 0) + 1; closeAllOverlays();
+    startMatch("crawl", tile.biome, tile.nodeType === "highrise" ? 1 : (Math.random() < 0.5 ? 0 : 1), nf, crawl.party, pendingEncounter);
   }
   function finishCrawlBattle(won) {
-    document.getElementById("post-battle-bar").classList.remove("show");
-    if (!crawl) { openMenu("world"); return; }
+    document.getElementById("post-battle-bar").classList.remove("show"); if (!crawl) { openMenu("world"); return; }
     const nextP = [];
     for (let i = 0; i < crawl.party.length; i++) {
       const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
-      if (!u) nextP.push(orig);
-      else if (u.hp > 0) { orig.hp = Math.min(orig.maxHp, u.hp + (won ? 4 : 0)); orig.kills = u.kills || 0; nextP.push(orig); }
-      else if (u.downed > 0 && won) { orig.hp = 6; nextP.push(orig); }
+      if (!u) { nextP.push(orig); continue; }
+      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
     }
-    if (!nextP.length) { const fb = crawl.party[0]; fb.hp = 12; nextP.push(fb); crawl.creds = Math.max(0, crawl.creds - 20); crawl.pos = { col: 2, row: 5 }; document.getElementById("wc-msg").textContent = "Dragged back to Start Highrise (-20 V)."; }
+    if (!nextP.length) { const fb = crawl.party[0]; fb.hp = 12; nextP.push(fb); crawl.creds = Math.max(0, crawl.creds - 20); crawl.pos = { col: 2, row: 5 }; }
     crawl.party = nextP;
     if (won && pendingEncounter) { wcTile(pendingEncounter.col, pendingEncounter.row).cleared = true; crawl.creds += pendingEncounter.reward; crawl.food += 2; crawl.fuel += 1; document.getElementById("wc-msg").textContent = `Cleared! +${pendingEncounter.reward} V, +2 Food, +1 Fuel.`; }
     pendingEncounter = null; saveCrawl(); openWorldMap();
   }
 
-  // Trader Shop
+  // Headless 10-Battle Simulator Hook (uses real hex rules!)
+  function runOneHeadlessBattle(num, stats) {
+    const snap = { cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide, selId, gameOver, mode, matchId, reachCache };
+    simActive = { stats, row: { num, biome: "", size: "", factions: "", winner: "Draw", turns: 0, alive: 0, total: 0, shots: 0, hits: 0, strays: 0, booms: 0, falls: 0, loots: 0 } };
+    const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
+    buildMap(b, sz); simActive.row.biome = BIOMES[b].name; simActive.row.size = `${cols}x${rows}`;
+    const facs = FACTIONS.slice().sort(() => Math.random() - 0.5).slice(0, nf);
+    const cnts = [2, 3, 4, 5]; nFactions = nf; turn = 1; activeSide = 0; gameOver = false;
+    units = facs.flatMap((f, i) => spawnSquad(i, f, null, pick(cnts), 1 + ((Math.random() * 2) | 0), 100 + ((Math.random() * 40) | 0)));
+    simActive.row.factions = facs.map((f) => f.name.split(" ")[0]).join(" vs "); simActive.row.total = units.length;
+    while (!gameOver && turn <= 40) {
+      const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
+      for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
+      endTurn(false);
+    }
+    const alive = units.filter((u) => u.hp > 0);
+    simActive.row.turns = turn; simActive.row.alive = alive.length;
+    simActive.row.winner = alive.length ? alive[0].facName : "Draw";
+    const result = { row: simActive.row, units: units.slice(), factionNames: facs.map((f) => f.name) };
+    // Restore live game state untouched
+    simActive = null; Object.assign({ cols, rows }, snap);
+    cols = snap.cols; rows = snap.rows; biomeId = snap.biomeId; sizeIdx = snap.sizeIdx; tiles = snap.tiles; units = snap.units;
+    nFactions = snap.nFactions; turn = snap.turn; activeSide = snap.activeSide; selId = snap.selId; gameOver = snap.gameOver;
+    mode = snap.mode; matchId = snap.matchId; reachCache = snap.reachCache;
+    return result;
+  }
+
+  function launchSimModal() {
+    closeAllOverlays();
+    document.getElementById("sim-ov").classList.remove("hidden");
+    document.getElementById("sim-copy").disabled = true;
+    document.getElementById("sim-download").disabled = true;
+    document.getElementById("sim-md").value = "";
+    document.getElementById("sim-progress-fill").style.width = "0%";
+    document.getElementById("sim-status").textContent = "Running 10 headless battles...";
+    S.runBatch(10, { runOneHeadlessBattle }, (done, total, row) => {
+      document.getElementById("sim-progress-fill").style.width = `${Math.round((done / total) * 100)}%`;
+      document.getElementById("sim-status").textContent = `Finished battle ${done}/${total}: ${row.winner} (${row.turns}t, ${row.strays} strays, ${row.booms} booms)`;
+    }, (md) => {
+      lastSimMd = md;
+      document.getElementById("sim-md").value = md;
+      document.getElementById("sim-copy").disabled = false;
+      document.getElementById("sim-download").disabled = false;
+      document.getElementById("sim-status").textContent = "Done! Copy Markdown or click Download .md (never auto-downloads).";
+    });
+  }
+
+  // Trader & Loadout Modals
   function openShop() {
     if (!crawl) return;
-    shopStock = [...Array(4)].map(() => pickItem(["sniper", "gun"])).concat([...Array(2)].map(() => pickItem(["melee"])), [...Array(2)].map(() => pickItem(["heal", "vice"])));
+    shopStock = [...Array(4)].map(() => pickBudgetItem(["sniper", "gun"], 160)).concat([...Array(2)].map(() => pickBudgetItem(["melee"], 90)), [cloneObj(pick(COLOR_NADES))], [...Array(2)].map(() => pickBudgetItem(["heal", "vice"], 60)));
     document.getElementById("shop-ov").classList.remove("hidden"); renderShop();
   }
   function renderShop() {
     document.getElementById("shop-creds").textContent = `${crawl.creds} V`;
-    const selEl = document.getElementById("shop-party-sel"), keep = Number(selEl.value) || 0;
-    selEl.innerHTML = crawl.party.map((p, i) => `<option value="${i}">${esc(p.name)} (HP ${p.hp}/${p.maxHp})</option>`).join("");
-    selEl.value = String(clamp(keep, 0, Math.max(0, crawl.party.length - 1)));
-    const mem = crawl.party[Number(selEl.value) || 0];
     document.getElementById("shop-buy").innerHTML = shopStock.map((it, i) => {
-      const cost = clamp(Math.round((it.value || 30) * 0.65), 12, 85);
-      return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.role)}${it.damage ? ` · ${it.damage} dmg` : ""}</div></div><button class="act" data-buy="${i}" data-cost="${cost}" ${crawl.creds < cost ? "disabled" : ""} type="button">${cost} V</button></div>`;
+      const cost = clamp(Math.round(itemVal(it) * 0.8), 10, 120);
+      return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}${it.damage ? ` · ${it.damage} dmg` : ""}</div></div><button class="act" data-buy="${i}" data-cost="${cost}" ${crawl.creds < cost ? "disabled" : ""} type="button">${cost} V</button></div>`;
     }).join("") || '<div style="color:#888;padding:8px;">Sold out!</div>';
-    document.querySelectorAll("[data-buy]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.buy), cost = Number(b.dataset.cost), it = shopStock[i]; if (!it || !mem || crawl.creds < cost) return; crawl.creds -= cost; if (it.role === "sniper" || it.role === "gun") mem.weapon = it; else if (it.role === "melee") mem.melee = it; else mem.item = it; shopStock.splice(i, 1); beep(520, 0.08, "sine"); saveCrawl(); refreshWorldUI(); renderShop(); }; });
-    const slots = mem ? [{ k: "weapon", l: "Primary", it: mem.weapon }, { k: "melee", l: "Melee", it: mem.melee }, { k: "item", l: "Item", it: mem.item }] : [];
-    document.getElementById("shop-sell").innerHTML = slots.map((s) => {
-      const val = clamp(Math.round((s.it?.value || 15) * 0.35), 6, 40);
-      return `<div class="shop-row">${s.it?.icon ? `<img src="${esc(s.it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(s.it?.display_name || "Empty")}</strong><div style="font-size:9px;color:#bbb;">${s.l}</div></div><button data-sell="${s.k}" data-val="${val}" type="button">Sell +${val} V</button></div>`;
-    }).join("");
-    document.querySelectorAll("[data-sell]").forEach((b) => { b.onclick = () => { const k = b.dataset.sell; crawl.creds += Number(b.dataset.val); if (k === "weapon") mem.weapon = cloneObj(FALLBACK_ITEMS[3]); else if (k === "melee") mem.melee = cloneObj(FALLBACK_ITEMS[5]); else mem.item = cloneObj(FALLBACK_ITEMS[7]); saveCrawl(); refreshWorldUI(); renderShop(); }; });
+    document.querySelectorAll("[data-buy]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.buy), cost = Number(b.dataset.cost), it = shopStock[i]; if (!it || crawl.creds < cost) return; crawl.creds -= cost; crawl.stash.push(cloneObj(it)); shopStock.splice(i, 1); beep(520, 0.08, "sine"); saveCrawl(); refreshWorldUI(); renderShop(); if (it.role !== "resource") { document.getElementById("be-msg").textContent = `You bought ${it.display_name || it.name}. Equip it in Squad Loadout now?`; document.getElementById("buy-equip-ov").classList.remove("hidden"); } }; });
+    document.getElementById("shop-stash-sell").innerHTML = crawl.stash.map((it, i) => { const val = Math.max(5, Math.round(itemVal(it) * 0.5)); return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}</div></div><button data-sell="${i}" data-val="${val}" type="button">Sell +${val} V</button></div>`; }).join("") || '<div style="color:#888;padding:8px;">Stash empty. Unequip gear in Loadout to sell.</div>';
+    document.querySelectorAll("[data-sell]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.sell); crawl.creds += Number(b.dataset.val); crawl.stash.splice(i, 1); saveCrawl(); refreshWorldUI(); renderShop(); }; });
+  }
+  function openLoadout(forBattle) { loReturnBattle = !!forBattle; loSelIdx = clamp(loSelIdx, 0, crawl.party.length - 1); document.getElementById("lo-done").style.display = loReturnBattle ? "inline-block" : "none"; document.getElementById("loadout-ov").classList.remove("hidden"); renderLoadout(); }
+  function renderLoadout() {
+    const p = crawl.party[loSelIdx];
+    document.getElementById("lo-unit-list").innerHTML = crawl.party.map((m, i) => `<div class="unit-row${i === loSelIdx ? " sel" : ""}" data-lou="${i}">${m.sprite ? `<img src="${esc(m.sprite)}" alt="" />` : ""}<div style="min-width:0;"><div>${esc(m.name)}</div><div style="font-size:9px;color:#bbb;">${esc(m.species)} LV${m.level || 1}</div></div></div>`).join("");
+    document.querySelectorAll("[data-lou]").forEach((el) => { el.onclick = () => { loSelIdx = Number(el.dataset.lou); renderLoadout(); }; });
+    if (p.isFeral) { document.getElementById("lo-detail").innerHTML = `<p style="font-size:10px;color:#c5b66e;line-height:1.5;">${esc(p.name)} is a feral ${esc(p.species)} — natural ${esc(p.naturalAtk.display_name)} (${p.naturalAtk.damage} dmg), Dash move, and ${esc(p.vocal)} (-${p.barkPower} AC).</p>`; document.getElementById("lo-stash").innerHTML = '<div style="color:#888;padding:8px;">Pick a sentient unit to swap gear.</div>'; return; }
+    const row = (lbl, item, k, sub) => `<div class="lo-slot-row"><span><strong>${lbl}:</strong> ${esc(item ? (item.display_name || item.name) : "Empty")}</span>${item ? `<button type="button" data-unq="${k}" data-sub="${sub ?? ""}">Unequip</button>` : ""}</div>`;
+    document.getElementById("lo-detail").innerHTML = row("Gun", p.weapon, "weapon") + row("Melee", p.melee, "melee") + row("Grenade", p.nade, "nade") + row("Item 1", p.items[0], "item", 0) + row("Item 2", p.items[1], "item", 1) + row("Item 3", p.items[2], "item", 2);
+    document.querySelectorAll("[data-unq]").forEach((b) => { b.onclick = () => { const k = b.dataset.unq, s = Number(b.dataset.sub); if (k === "item") { if (p.items[s]) { crawl.stash.push(p.items[s]); p.items[s] = null; } } else if (p[k]) { crawl.stash.push(p[k]); p[k] = null; } saveCrawl(); renderLoadout(); }; });
+    document.getElementById("lo-stash").innerHTML = crawl.stash.map((it, i) => { const ok = it.role !== "resource"; return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}</div></div><button class="act" data-eq="${i}" ${!ok ? "disabled" : ""} type="button">${ok ? "Equip" : "Scrap"}</button></div>`; }).join("") || '<div style="color:#888;padding:8px;">Stash empty.</div>';
+    document.querySelectorAll("[data-eq]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.eq), it = crawl.stash[i]; if (!it) return; let old = null; if (it.color) { old = p.nade; p.nade = it; } else if (it.role === "sniper" || it.role === "gun") { old = p.weapon; p.weapon = it; } else if (it.role === "melee") { old = p.melee; p.melee = it; } else if (it.role === "heal" || it.role === "vice") { const e = p.items.indexOf(null); if (e >= 0) p.items[e] = it; else { old = p.items[0]; p.items[0] = it; } } else return; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); beep(480, 0.06, "sine"); saveCrawl(); renderLoadout(); }; });
   }
 
-  // Overlays & Boot
-  function closeAllOverlays() {
-    document.getElementById("menu-ov").classList.add("hidden"); document.getElementById("world-ov").classList.add("hidden");
-    document.getElementById("shop-ov").classList.add("hidden"); document.getElementById("post-battle-bar").classList.remove("show");
-  }
+  function closeAllOverlays() { ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov"].forEach((id) => document.getElementById(id).classList.add("hidden")); document.getElementById("post-battle-bar").classList.remove("show"); }
   function openMenu(tabName) {
-    clearTimers();
-    document.getElementById("menu-ov").classList.remove("hidden"); document.getElementById("world-ov").classList.add("hidden"); document.getElementById("shop-ov").classList.add("hidden");
-    if (tabName) {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
-    }
+    clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
+    closeAllOverlays(); document.getElementById("menu-ov").classList.remove("hidden");
+    if (tabName) { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`)); }
     updateCrawlSaveInfo(); refreshUI();
   }
-  function startMatch(newMode, bId, sIdx, nf, customParty) {
-    matchId++; clearTimers(); mode = newMode; tracers = []; particles = []; floats = [];
-    gameOver = false; turn = 1; activeSide = 0; actionMode = "primary";
-    nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4);
-    buildMap(bId, sIdx);
-    const chosenId = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
-    const baseFac = FACTIONS.find((f) => f.id === chosenId) || FACTIONS[0];
-    const ordered = [baseFac].concat(FACTIONS.filter((f) => f.id !== baseFac.id).sort(() => Math.random() - 0.5)).slice(0, nFactions);
-    units = ordered.flatMap((f, idx) => spawnSquad(idx, f, (idx === 0 && customParty) ? customParty : null));
-    selId = units[0]?.id || null;
-    zoom = MAP_SIZES[sizeIdx].zoom;
-    closeAllOverlays();
-    document.getElementById("kill-feed").innerHTML = "";
-    pushFeed(`${ordered.map((f) => f.name).join(" vs ")} — ${BIOMES[biomeId].name} (${MAP_SIZES[sizeIdx].label} ${cols}x${rows})`, "#21cbc2");
+  function startMatch(newMode, bId, sIdx, nf, customParty, encCfg) {
+    matchId++; clearTimers(); mode = newMode; tracers = []; particles = []; floats = []; rings = [];
+    gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
+    nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
+    const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
+    const baseFac = FACTIONS.find((f) => f.id === cid) || FACTIONS[0], ordered = [baseFac].concat(FACTIONS.filter((f) => f.id !== baseFac.id).sort(() => Math.random() - 0.5)).slice(0, nFactions);
+    units = ordered.flatMap((f, idx) => (idx === 0 && customParty) ? spawnSquad(idx, f, customParty) : (mode === "crawl" && encCfg) ? spawnSquad(idx, f, null, encCfg.eCount, encCfg.avgLv, encCfg.avgBudget) : spawnSquad(idx, f, null, 3, 1, 105));
+    selId = units[0]?.id || null; setZoom(MAP_SIZES[sizeIdx].zoom); closeAllOverlays();
+    document.getElementById("kill-feed").innerHTML = ""; pushFeed(`${encCfg?.label ? `${encCfg.label}: ` : ""}${ordered.map((f) => f.name).join(" vs ")} — ${BIOMES[biomeId].name}`, "#21cbc2");
     setTutStep(mode === "tut" ? 0 : -1);
     if (units[0]) { const p = hexCenterWorld(units[0].col, units[0].row, tAt(units[0].col, units[0].row).z); camX = targetCamX = p.cx; camY = targetCamY = p.cy; }
-    refreshUI(); markDirty();
-    if (mode === "screen") queueNextAiUnit(0);
+    refreshUI(); markDirty(); startMpTimer();
+    if (isSpectating()) queueNextAiUnit(0);
     if (mode === "net" && mySlot === 0) sendSyncState();
   }
-  function startScreensaver() {
-    startMatch("screen", pick(Object.keys(BIOMES)), Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2), 2 + ((Math.random() * 3) | 0), null);
-  }
+  const startScreensaver = () => startMatch("screen", pick(Object.keys(BIOMES)), Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2), 2 + ((Math.random() * 3) | 0), null, null);
 
-  // Controls
+  // Event Wiring
   const facHtml = FACTIONS.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join("");
-  document.getElementById("sel-fac").innerHTML = facHtml;
-  document.getElementById("wc-fac").innerHTML = facHtml;
+  document.getElementById("sel-fac").innerHTML = facHtml; document.getElementById("wc-fac").innerHTML = facHtml;
   document.getElementById("ws-url").value = defaultRelayUrl();
+  document.querySelectorAll(".tab-btn").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`)); if (btn.dataset.tab === "world") updateCrawlSaveInfo(); }; });
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => { btn.onclick = () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`));
-    if (btn.dataset.tab === "world") updateCrawlSaveInfo();
-  }; });
+  document.getElementById("btn-fps").onclick = () => { manualLow = !manualLow; gfxTier = manualLow ? 2 : 0; resizeCanvas(); markDirty(); };
   document.getElementById("btn-menu").onclick = () => openMenu();
-  document.getElementById("m-resume").onclick = () => { closeAllOverlays(); markDirty(); if (mode === "screen") queueNextAiUnit(0); };
+  document.getElementById("m-resume").onclick = () => { closeAllOverlays(); markDirty(); if (isSpectating()) queueNextAiUnit(0); };
   document.getElementById("btn-world-toggle").onclick = () => openWorldMap();
+  document.getElementById("btn-possess").onclick = openPossessPrompt;
+  document.getElementById("wc-btn-possess").onclick = openPossessPrompt;
+  document.getElementById("pos1-no").onclick = () => document.getElementById("possess-ov-1").classList.add("hidden");
+  document.getElementById("pos1-yes").onclick = () => { document.getElementById("possess-ov-1").classList.add("hidden"); document.getElementById("possess-ov-2").classList.remove("hidden"); };
+  document.getElementById("pos2-no").onclick = () => document.getElementById("possess-ov-2").classList.add("hidden");
+  document.getElementById("pos2-yes").onclick = executePossession;
+
   document.getElementById("btn-side-toggle").onclick = () => document.getElementById("side-panel").classList.toggle("open");
   document.getElementById("btn-cam-center").onclick = () => { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); };
-  document.getElementById("btn-zoom-in").onclick = () => { zoom = clamp(zoom * 1.18, 0.45, 2.5); markDirty(); };
-  document.getElementById("btn-zoom-out").onclick = () => { zoom = clamp(zoom * 0.85, 0.45, 2.5); markDirty(); };
+  document.getElementById("btn-zoom-in").onclick = () => setZoom(zoom * 1.18);
+  document.getElementById("btn-zoom-out").onclick = () => setZoom(zoom * 0.85);
+  document.getElementById("btn-zoom-reset").onclick = () => setZoom(1.0);
   document.getElementById("btn-skip-tut").onclick = () => { mode = "solo"; setTutStep(-1); };
+
   document.getElementById("m-solo").onclick = () => startMatch("solo", document.getElementById("sel-biome").value, document.getElementById("sel-size").value, document.getElementById("sel-nf").value);
   document.getElementById("m-hotseat").onclick = () => startMatch("hotseat", document.getElementById("sel-biome").value, document.getElementById("sel-size").value, document.getElementById("sel-nf").value);
-  document.getElementById("m-screen").onclick = () => startScreensaver();
+  document.getElementById("m-screen").onclick = startScreensaver;
   document.getElementById("m-tut").onclick = () => startMatch("tut", "shaft", 0, 2);
 
-  document.getElementById("wc-new").onclick = () => newCrawl(document.getElementById("wc-fac").value);
-  document.getElementById("wc-cont").onclick = () => { const s = loadCrawl(); if (s) { crawl = s; crawl.tiles.forEach((t) => { getImg(t.base, false); if (t.ov) getImg(t.ov, false); }); openWorldMap(); } };
+  document.getElementById("wc-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, false);
+  document.getElementById("wc-auto-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, true);
+  document.getElementById("btn-sim-autorun").onclick = () => newCrawl(pick(FACTIONS).id, true);
+  document.getElementById("wc-cont").onclick = () => { const s = loadCrawl(); if (s) { crawl = s; if (!crawl.stash) crawl.stash = []; if (!crawl.goal) crawl.goal = W.rollSquadGoal(crawl.facId, crawl.party); autoCrawl = false; crawl.tiles.forEach((t) => { getImg(t.base, false); if (t.ov) getImg(t.ov, false); }); openWorldMap(); } };
+  document.getElementById("wc-btn-auto").onclick = () => { autoCrawl = !autoCrawl; if (!autoCrawl && autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } refreshWorldUI(); if (autoCrawl) scheduleAutoCrawlStep(); };
   document.getElementById("wc-btn-menu").onclick = () => openMenu("world");
   document.getElementById("wc-btn-save").onclick = () => { saveCrawl(); document.getElementById("wc-msg").textContent = "Crawl saved in this browser."; };
-  document.getElementById("wc-btn-enter").onclick = () => { if (crawl) launchCrawlBattle(wcTile(crawl.pos.col, crawl.pos.row)); };
-  document.getElementById("wc-btn-shop").onclick = () => openShop();
-  document.getElementById("wc-btn-recruit").onclick = () => {
-    if (!crawl || crawl.party.length >= 6 || crawl.creds < 35) return;
-    const pool = (ROSTER[crawl.facId] && ROSTER[crawl.facId].length) ? ROSTER[crawl.facId] : [{ name: "Scav", img: "" }], sp = pick(pool);
-    crawl.creds -= 35; crawl.party.push({ name: sp.name, sprite: sp.img, hp: 28, maxHp: 28, skill: 4, kills: 0, weapon: pickItem(["sniper", "gun"]), melee: pickItem(["melee"]), item: pickItem(["heal", "vice"]), nade: cloneObj(pick(COLOR_NADES)) });
-    beep(580, 0.1, "sine"); document.getElementById("wc-msg").textContent = `Recruited ${sp.name}!`; saveCrawl(); refreshWorldUI(); drawWorldMap();
-  };
+  document.getElementById("wc-btn-enter").onclick = () => { if (crawl) promptBattleLaunch(wcTile(crawl.pos.col, crawl.pos.row)); };
+  document.getElementById("wc-btn-loadout").onclick = () => openLoadout(false);
+  document.getElementById("wc-btn-shop").onclick = openShop;
+  document.getElementById("wc-btn-recruit").onclick = () => { if (!crawl || crawl.party.length >= 6 || crawl.creds < 35) return; const pr = buildMemberProfile(crawl.facId, pick(N.cleanRosterPool(ROSTER, crawl.facId)), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); beep(580, 0.1, "sine"); document.getElementById("wc-msg").textContent = `Recruited ${pr.name} (${pr.species})!`; saveCrawl(); refreshWorldUI(); drawWorldMap(); };
   document.getElementById("wc-btn-buy-sup").onclick = () => { if (!crawl || crawl.creds < 18) return; crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; beep(490, 0.08, "sine"); document.getElementById("wc-msg").textContent = "Bought +4 Fuel and +4 Food."; saveCrawl(); refreshWorldUI(); };
   document.getElementById("wc-btn-rest").onclick = () => { if (!crawl || crawl.food < 2) return; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); document.getElementById("wc-msg").textContent = "Rested 8h (+10 HP each)."; saveCrawl(); refreshWorldUI(); };
+
   document.getElementById("shop-close").onclick = () => document.getElementById("shop-ov").classList.add("hidden");
-  document.getElementById("shop-party-sel").onchange = () => renderShop();
+  document.getElementById("be-stash").onclick = () => document.getElementById("buy-equip-ov").classList.add("hidden");
+  document.getElementById("be-equip").onclick = () => { document.getElementById("buy-equip-ov").classList.add("hidden"); document.getElementById("shop-ov").classList.add("hidden"); openLoadout(false); };
+  document.getElementById("lo-close").onclick = () => document.getElementById("loadout-ov").classList.add("hidden");
+  document.getElementById("lo-done").onclick = () => { document.getElementById("loadout-ov").classList.add("hidden"); if (pendingLaunchTile) { launchCrawlBattle(pendingLaunchTile); pendingLaunchTile = null; } };
+  document.getElementById("pb-btn-edit").onclick = () => { document.getElementById("prebattle-ov").classList.add("hidden"); openLoadout(true); };
+  document.getElementById("pb-btn-go").onclick = () => { document.getElementById("prebattle-ov").classList.add("hidden"); if (pendingLaunchTile) { launchCrawlBattle(pendingLaunchTile); pendingLaunchTile = null; } };
+  document.getElementById("pb-btn-cancel").onclick = () => document.getElementById("prebattle-ov").classList.add("hidden");
+
+  document.getElementById("btn-run-sim").onclick = launchSimModal;
+  document.getElementById("sim-close").onclick = () => openMenu("sim");
+  document.getElementById("sim-copy").onclick = () => S.copyMarkdown(lastSimMd, (ok) => { document.getElementById("sim-status").textContent = ok ? "Copied Markdown to clipboard!" : "Copy failed — select text manually."; });
+  document.getElementById("sim-download").onclick = () => S.downloadMarkdown(lastSimMd, "radiopunk-tactics-10-battle-sim.md");
+
   wcCv.addEventListener("pointermove", (e) => { const r = wcCv.getBoundingClientRect(); wcHover = pickWcHex(e.clientX - r.left, e.clientY - r.top); drawWorldMap(); });
-  wcCv.addEventListener("pointerup", (e) => { const r = wcCv.getBoundingClientRect(); const h = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (h) travelWcTo(h.col, h.row); });
+  wcCv.addEventListener("pointerup", (e) => { if (autoCrawl) return; const r = wcCv.getBoundingClientRect(); const h = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (h) travelWcTo(h.col, h.row, false); });
 
   document.getElementById("btn-relay-toggle").onclick = () => { const b = document.getElementById("relay-box"); b.style.display = b.style.display === "none" ? "block" : "none"; };
   document.getElementById("srv-filter-open").onchange = renderServerTable;
@@ -1442,27 +1449,35 @@
   document.getElementById("btn-host").onclick = () => ensureWs(() => ws.send(JSON.stringify({ t: "host", name: document.getElementById("host-name").value.trim() || "ConeRoom", password: document.getElementById("host-pw").value, max_players: Number(document.getElementById("host-max").value), public: document.getElementById("host-pub").checked, map_idx: 0 })));
   document.getElementById("btn-join").onclick = () => ensureWs(() => ws.send(JSON.stringify({ t: "join", code: document.getElementById("join-code").value.trim().toUpperCase(), password: document.getElementById("join-pw").value })));
 
-  document.getElementById("btn-end").onclick = () => { if (mode !== "screen" && (mode !== "net" || activeSide === mySlot)) endTurn(mode === "net"); };
-  document.getElementById("btn-tab").onclick = () => { const mine = units.filter((u) => u.side === activeSide && u.hp > 0); if (!mine.length) return; const n = mine[(mine.findIndex((u) => u.id === selId) + 1) % mine.length]; selId = n.id; invalidateReach(); focusTile(n.col, n.row); refreshUI(); markDirty(); };
+  document.getElementById("btn-end").onclick = () => { if (isHumanTurn()) endTurn(mode === "net"); };
+  document.getElementById("mob-end").onclick = () => { if (isHumanTurn()) endTurn(mode === "net"); };
+  document.getElementById("btn-tab").onclick = () => { const mine = units.filter((u) => u.side === activeSide && u.hp > 0); if (!mine.length) return; const n = mine[(mine.findIndex((u) => u.id === selId) + 1) % mine.length]; selId = n.id; selItemIdx = 0; invalidateReach(); focusTile(n.col, n.row); refreshUI(); markDirty(); };
+  document.getElementById("mob-tab").onclick = () => document.getElementById("btn-tab").click();
   document.querySelectorAll("[data-act]").forEach((b) => { b.onclick = () => setActionMode(b.dataset.act); });
 
   window.addEventListener("keydown", (e) => {
-    keys[e.key.toLowerCase()] = true;
-    const mO = !document.getElementById("menu-ov").classList.contains("hidden");
-    const wO = !document.getElementById("world-ov").classList.contains("hidden");
-    const sO = !document.getElementById("shop-ov").classList.contains("hidden");
-    if (e.key === "Escape") { if (sO) document.getElementById("shop-ov").classList.add("hidden"); else if (mode === "screen") openMenu("play"); else if (!mO && !wO) openMenu(); return; }
-    if (mO || wO || sO) return;
-    if (e.key === " ") { e.preventDefault(); document.getElementById("btn-end").click(); }
+    const k = e.key.toLowerCase(); keys[k] = true;
+    const anyOv = ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov"].some((id) => !document.getElementById(id).classList.contains("hidden"));
+    if (e.key === "Escape") {
+      if (anyOv) { if (!document.getElementById("menu-ov").classList.contains("hidden")) return; ["shop-ov", "loadout-ov", "buy-equip-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2"].forEach((id) => document.getElementById(id).classList.add("hidden")); }
+      else if (mode === "screen") openMenu("play"); else openMenu(); return;
+    }
+    if (anyOv) return;
+    if (e.code === "Space") { e.preventDefault(); spaceHeld = true; cv.classList.add("pan-ready"); return; }
+    if (k === "e" && isHumanTurn()) endTurn(mode === "net");
     if (e.key === "Tab") { e.preventDefault(); document.getElementById("btn-tab").click(); }
-    if (e.key.toLowerCase() === "c") { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); }
-    if (e.key === "+" || e.key === "=") { zoom = clamp(zoom * 1.18, 0.45, 2.5); markDirty(); }
-    if (e.key === "-") { zoom = clamp(zoom * 0.85, 0.45, 2.5); markDirty(); }
-    if (e.key === "1") setActionMode("primary");
-    if (e.key === "2") setActionMode("nade");
-    if (e.key === "3") setActionMode("item");
+    if (k === "c") { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); }
+    if (e.key === "+" || e.key === "=") setZoom(zoom * 1.18);
+    if (e.key === "-") setZoom(zoom * 0.85);
+    if (e.key === "0") setZoom(1.0);
+    if (e.key === "1" && !document.getElementById("btn-atk").disabled) setActionMode("primary");
+    if (e.key === "2" && !document.getElementById("btn-nade").disabled) setActionMode("nade");
+    if (e.key === "3" && !document.getElementById("btn-itm").disabled) setActionMode("item");
   });
-  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+    if (e.code === "Space") { spaceHeld = false; cv.classList.remove("pan-ready", "panning"); }
+  });
   window.addEventListener("resize", () => { resizeCanvas(); drawWorldMap(); });
 
   resizeCanvas(); buildMap("shaft", 1);
@@ -1476,9 +1491,6 @@
   ]).then(([ir, rr, hr]) => {
     if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value;
     if (rr.status === "fulfilled" && rr.value) ROSTER = rr.value;
-    if (hr.status === "fulfilled" && hr.value?.categories) {
-      HEX_CATS = sanitizeHexCats(hr.value.categories);
-      if (!units.length) buildMap("shaft", 1);
-    }
+    if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length) buildMap("shaft", 1); }
   });
 })();
