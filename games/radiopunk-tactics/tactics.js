@@ -422,7 +422,7 @@
     return { col: clamp(bc, 1, cols - 2), row: clamp(br, 1, rows - 2) };
   }
   function applyChiBalance(u, cnt) {
-    if (cnt === 1) { u.maxHp = Math.round(u.maxHp * 2.15); u.hp = u.maxHp; u.skill += 3; u.ac += 2; u.baseMove += 2; u.moveRange = u.baseMove; if (u.isFeral) u.naturalAtk.damage += 4; else { if (u.weapon) u.weapon.damage += 3; if (u.nadeUses === 1) u.nadeUses = 2; } u.isBoss = true; }
+    if (cnt === 1) { u.maxHp = Math.round(u.maxHp * 1.75); u.hp = u.maxHp; u.skill += 2; u.ac += 1; u.baseMove += 2; u.moveRange = u.baseMove; if (u.isFeral) u.naturalAtk.damage += 4; else { if (u.weapon) u.weapon.damage += 3; if (u.nadeUses === 1) u.nadeUses = 2; } u.isBoss = true; }
     else if (cnt === 2) { u.maxHp = Math.round(u.maxHp * 1.4); u.hp = u.maxHp; u.skill += 1; if (u.isFeral) u.naturalAtk.damage += 2; else if (u.weapon) u.weapon.damage += 1; }
     else if (cnt >= 5) { u.maxHp = Math.max(12, Math.round(u.maxHp * 0.72)); u.hp = u.maxHp; u.skill -= 1; }
   }
@@ -455,7 +455,15 @@
         aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
-      if (!customList) applyChiBalance(u, count);
+      if (!customList) {
+        applyChiBalance(u, count);
+        /* crawl enemy pacing */
+        if (mode === "crawl" && crawl && !activeGauntlet && side > 0) {
+          const dm = crawl.day <= 3 ? 0.76 : 0.88;
+          u.maxHp = Math.max(12, Math.round(u.maxHp * dm));
+          u.hp = u.maxHp;
+        }
+      }
       return u;
     });
   }
@@ -1630,12 +1638,34 @@
 
 
   // ---------- CONQUEST, GARRISON, SIEGES, GAME OVER & WORLD JSON ----------
+  let goAutoTimer = null;
+  function clearGoTimer() {
+    if (goAutoTimer) { clearTimeout(goAutoTimer); goAutoTimer = null; }
+  }
   function triggerGameOver(msg) {
-    autoCrawl = false; clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    closeAllOverlays();
+    clearTimers(); clearGoTimer();
+    if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
     logWorld(`GAME OVER: ${msg}`);
-    document.getElementById("go-msg").textContent = msg;
+    if (autoCrawl) {
+      document.getElementById("wc-msg").textContent = `${msg} Rolling fresh AI squad in 3s...`;
+      pushFeed(`Auto-Runner wiped — rolling new squad...`, "#d82d22");
+      closeAllOverlays();
+      document.getElementById("world-ov").classList.remove("hidden");
+      autoCrawlTimer = setTimeout(() => {
+        if (autoCrawl) newCrawl(pick(FACTIONS).id, true);
+      }, 3200);
+      return;
+    }
+    closeAllOverlays();
+    document.getElementById("go-msg").textContent = `${msg} Returning to Screensaver in 60s if idle.`;
     document.getElementById("gameover-ov").classList.remove("hidden");
+    goAutoTimer = setTimeout(() => {
+      const stillOpen = !document.getElementById("gameover-ov").classList.contains("hidden");
+      if (stillOpen) {
+        pushFeed("Idle on Game Over 60s — throwing squads into the Cone.", "#c5b66e");
+        startScreensaver();
+      }
+    }, 60000);
   }
   function tickConquestDay() {
     if (!crawl) return;
@@ -1723,10 +1753,30 @@
     const rd = new FileReader(); rd.onload = () => { try { crawl = JSON.parse(rd.result); if (ST) ST.initSettlements(crawl, FACTIONS); saveCrawl(); openWorldMap(); } catch (_) { alert("Invalid world JSON."); } };
     rd.readAsText(f);
   });
-  document.getElementById("go-new")?.addEventListener("click", () => newCrawl(document.getElementById("wc-fac").value, false));
-  document.getElementById("go-load")?.addEventListener("click", () => { const s = loadCrawl(); if (s && s.party?.length) { crawl = s; if (ST) ST.initSettlements(crawl, FACTIONS); openWorldMap(); } else openMenu("world"); });
+  document.getElementById("go-new")?.addEventListener("click", () => { clearGoTimer(); newCrawl(document.getElementById("wc-fac").value, false); });
+  document.getElementById("go-load")?.addEventListener("click", () => { clearGoTimer(); const s = loadCrawl(); if (s && s.party?.length) { crawl = s; if (ST) ST.initSettlements(crawl, FACTIONS); openWorldMap(); } else openMenu("world"); });
 
   // Preload WebGL 1.0 PBR broken car assets cleanly at boot
+
+  // ---------- 3-MINUTE AFK SCREENSAVER HIJACK ----------
+  let lastUserInputMs = performance.now();
+  const markUserActive = () => { lastUserInputMs = performance.now(); };
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((ev) => {
+    window.addEventListener(ev, markUserActive, { passive: true });
+  });
+  setInterval(() => {
+    if (simActive || liveSim) return;
+    if (mode === "net" || mode === "screen" || (mode === "crawl" && autoCrawl)) return;
+    const simOpen = !document.getElementById("sim-ov").classList.contains("hidden");
+    if (simOpen) return;
+    if (performance.now() - lastUserInputMs >= 180000) {
+      lastUserInputMs = performance.now();
+      clearGoTimer();
+      pushFeed("AFK 3m detected — running Screensaver AI battle.", "#c5b66e");
+      startScreensaver();
+    }
+  }, 5000);
+
   if (P) P.preloadPropAssets(() => { markDirty(); });
 
   // ---------- WORLD LOG COPY / PREVIEW + REAL FAST 10-CAMPAIGN WORLD SIM ----------

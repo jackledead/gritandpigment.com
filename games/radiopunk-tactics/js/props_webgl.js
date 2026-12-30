@@ -20,7 +20,7 @@
       // 2x2 contiguous flat-top odd-q footprint offsets relative to anchor (dc, dr)
       footprintOffsets: [[0, 0], [1, 0], [0, 1], [1, 1]],
       destructible: true,
-      hp: 28,
+      hp: 18,
       explodesAtZero: true,
       coverAc: 3,
       drawScale: 1.08,
