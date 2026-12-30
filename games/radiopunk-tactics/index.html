@@ -318,6 +318,8 @@
         <span id="wc-food" class="wc-stat">Food 12</span>
         <span id="wc-creds" class="wc-stat" style="color:var(--acid);">65 V</span>
         <span id="wc-biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
+        <span id="wc-inside-pill" class="wc-stat">OUTSIDE</span>
+        <span id="wc-fac-pill" class="wc-stat" style="color:var(--ochre);">Independent</span>
         <button id="wc-btn-auto" type="button" style="background:var(--ochre);">Auto: OFF</button>
         <button id="wc-btn-possess" type="button" style="display:none;background:var(--cyan);">Possess Squad</button>
         <button id="wc-btn-menu" type="button" style="margin-left:auto;">Menu</button>
@@ -332,6 +334,8 @@
               <button id="wc-btn-enter" class="act" type="button">Take Contract Skirmish</button>
               <button id="wc-btn-loadout" type="button" style="background:var(--cyan);">Squad Loadout &amp; Stash</button>
               <button id="wc-btn-shop" type="button">Trade Gear &amp; Scrap</button>
+              <button id="wc-btn-hub" type="button" style="background:var(--ochre);">Fief / Garrison / Siege</button>
+              <button id="wc-btn-walls" type="button">Step Inside Walls</button>
               <button id="wc-btn-recruit" type="button">Recruit Fighter (35 V)</button>
               <button id="wc-btn-buy-sup" type="button">Buy +4 Fuel &amp; +4 Food (18 V)</button>
               <button id="wc-btn-rest" type="button">Rest Party (2 Food, +10 HP)</button>
@@ -345,6 +349,9 @@
       </div>
       <div class="wc-foot">
         <span id="wc-msg" style="font-size:10px;color:var(--paper);flex:1;">Click an adjacent hex on the map to move your party.</span>
+        <button id="wc-btn-export" type="button">Export World .json</button>
+        <button id="wc-btn-import" type="button">Import .json</button>
+        <input id="wc-import-file" type="file" accept=".json" hidden />
         <button id="wc-btn-save" type="button" style="background:var(--ochre);">Save Crawl</button>
       </div>
     </div>
@@ -464,9 +471,57 @@
     </div>
   </div>
 
+
+  <!-- SETTLEMENT / GARRISON / FACTION / SIEGE MODAL -->
+  <div id="hub-ov" class="ov hidden" style="z-index:62;">
+    <div class="ov-card" style="width:min(880px,100%);">
+      <div class="ov-head">
+        <h1 id="hub-title">Settlement</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="hub-owner" style="font-size:10px;color:var(--ochre);">Owner</span>
+          <button id="hub-join-fac" type="button" style="background:var(--cyan);">Join Faction</button>
+          <button id="hub-close" type="button">Close</button>
+        </div>
+      </div>
+      <div class="ov-body">
+        <div id="hub-siege-box" class="box" style="display:none;border-color:var(--vermilion);margin-bottom:10px;"></div>
+        <div class="two-col">
+          <div class="box">
+            <div class="box-head"><span>INVESTMENT (1 TYPE, TIERS 1-3)</span><button id="hub-collect" class="act" type="button">Collect Profits</button></div>
+            <div id="hub-invest-list" class="shop-list"></div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span>GARRISON / WARDENS (HEALS &amp; DEFENDS)</span></div>
+            <div style="font-size:9px;color:#ccc;margin-bottom:6px;">Stationed units heal +6 HP/day and fight sieges. Pull out free anytime.</div>
+            <div id="hub-gar-list" class="shop-list" style="max-height:130px;margin-bottom:8px;"></div>
+            <div class="box-head"><span>STATION FROM PARTY</span></div>
+            <div id="hub-party-list" class="shop-list" style="max-height:130px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUE PERMADEATH GAME OVER -->
+  <div id="gameover-ov" class="ov hidden" style="z-index:90;">
+    <div class="ov-card" style="width:min(480px,100%);border-color:var(--vermilion);">
+      <div class="ov-head"><h1 style="color:var(--vermilion);">SQUAD WIPED</h1></div>
+      <div class="ov-body">
+        <p id="go-msg" style="font-size:11px;line-height:1.55;margin-bottom:16px;">Every fighter fell in the waste. No miracle respawn.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button id="go-load" type="button" style="background:var(--cyan);">Load Last Save</button>
+          <button id="go-new" class="warn" type="button">Start Fresh Crawl</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/names.js"></script>
   <script src="js/ai_weights.js"></script>
   <script src="js/sim_runner.js"></script>
+  <script src="js/props_webgl.js"></script>
+  <script src="js/settlements.js"></script>
+  <script src="js/warbands.js"></script>
   <script src="tactics.js"></script>
 </body>
 </html>
