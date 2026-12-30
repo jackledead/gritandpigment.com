@@ -8,7 +8,8 @@
   function createWarband(facObj, col, row, squadCount, avgLv, avgBudget, isRival, N, buildMemberFn, rosterObj) {
     const pool = N.cleanRosterPool(rosterObj, facObj.id);
     const usedN = new Set();
-    const leaderProf = buildMemberFn(facObj.id, pick(pool), avgLv + 1, Math.min(240, avgBudget + 35), usedN);
+    const sentPool = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral);
+    const leaderProf = buildMemberFn(facObj.id, pick(sentPool.length ? sentPool : pool), avgLv + 1, Math.min(240, avgBudget + 35), usedN);
     const squads = [];
     for (let s = 0; s < squadCount; s++) {
       const isLeaderWave = s === squadCount - 1;

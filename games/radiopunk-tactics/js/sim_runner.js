@@ -16,10 +16,10 @@
     lines.push("");
 
     lines.push("## 1. Battle-by-Battle Summary");
-    lines.push("| # | Biome | Size | Factions | Winner | Turns | Alive | Shots | Hits | Strays | Booms | Falls | Loots |");
-    lines.push("|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");
+    lines.push("| # | Biome | Size | Factions | Winner | Turns | Alive | Shots | Hits | Strays | Booms | Cars | Props | Falls | Loots |");
+    lines.push("|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
     for (const b of stats.battles) {
-      lines.push(`| ${b.num} | ${b.biome} | ${b.size} | ${b.factions} | ${b.winner} | ${b.turns} | ${b.alive}/${b.total} | ${b.shots} | ${b.hits} | ${b.strays} | ${b.booms} | ${b.falls} | ${b.loots} |`);
+      lines.push(`| ${b.num} | ${b.biome} | ${b.size} | ${b.factions} | ${b.winner} | ${b.turns} | ${b.alive}/${b.total} | ${b.shots} | ${b.hits} | ${b.strays} | ${b.booms} | ${b.carBooms || 0} | ${b.propsHit || 0} | ${b.falls} | ${b.loots} |`);
     }
     lines.push("");
 
@@ -50,10 +50,10 @@
     lines.push("");
 
     lines.push("## 5. Grenades & Traps");
-    lines.push("| Grenade | Uses | Total Dmg | Hits |");
-    lines.push("|---|---:|---:|---:|");
+    lines.push("| Grenade | Uses | Total Dmg | Hits | Kills |");
+    lines.push("|---|---:|---:|---:|---:|");
     for (const g of Object.values(stats.grenades).sort((a, b) => b.uses - a.uses)) {
-      lines.push(`| ${g.name} | ${g.uses} | ${g.dmg} | ${g.hits} |`);
+      lines.push(`| ${g.name} | ${g.uses} | ${g.dmg} | ${g.hits} | ${g.kills || 0} |`);
     }
     lines.push("");
 
@@ -66,7 +66,7 @@
     }
     lines.push("");
     lines.push("## Notes");
-    lines.push(`- Total Stray Hits: ${stats.totals.strays}  |  Barrel Chains: ${stats.totals.booms}  |  Cliff Falls: ${stats.totals.falls}  |  Corpse/Dogtag Loots: ${stats.totals.loots}`);
+    lines.push(`- Total Stray Hits: ${stats.totals.strays}  |  Barrel Chains: ${stats.totals.booms}  |  Car Wrecks Blown: ${stats.totals.carBooms || 0}  |  Props Smashed: ${stats.totals.propsHit || 0}  |  Cliff Falls: ${stats.totals.falls}  |  Corpse/Dogtag Loots: ${stats.totals.loots}`);
     return lines.join("\n");
   }
 
@@ -78,7 +78,7 @@
         sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 },
         feral:    { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 },
       },
-      totals: { strays: 0, booms: 0, falls: 0, loots: 0 },
+      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
     };
     let idx = 0;
 

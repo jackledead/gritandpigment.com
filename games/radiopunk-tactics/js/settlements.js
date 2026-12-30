@@ -74,13 +74,13 @@
           ownerFacId: owner.id, ownerFacName: owner.name,
           improvement: null,
           garrison: [],   // Stationed player wardens healing & defending
-          militia: t.nodeType === "highrise" ? 28 : 18,
+          militia: t.nodeType === "highrise" ? 70 : 48,
           siege: null,    // { wbId, attackerName, facId, facName, strength, daysLeft, maxDays }
         };
       } else {
         const s = crawl.settlements[k];
         if (!Array.isArray(s.garrison)) s.garrison = [];
-        if (typeof s.militia !== "number") s.militia = t.nodeType === "highrise" ? 28 : 18;
+        if (typeof s.militia !== "number") s.militia = t.nodeType === "highrise" ? 70 : 48;
       }
     }
   }
@@ -201,7 +201,7 @@
       const defRoll = garrisonPower(st) * (0.7 + Math.random() * 0.7);
       sg.daysLeft--;
       if (atkRoll > defRoll) {
-        const loss = Math.max(4, Math.round((atkRoll - defRoll) * 0.6));
+        const loss = Math.min(12, Math.max(4, Math.round((atkRoll - defRoll) * 0.45)));
         st.militia = Math.max(0, st.militia - loss);
         for (const g of st.garrison) g.hp = Math.max(1, g.hp - Math.round(loss * 0.5));
         logs.push(`Siege @ ${st.name}: ${sg.attackerName} pushed in (-${loss} militia).`);
@@ -217,7 +217,7 @@
       } else if (sg.daysLeft <= 0 || st.militia <= 0) {
         st.ownerFacId = sg.facId;
         st.ownerFacName = sg.facName;
-        st.militia = st.nodeType === "highrise" ? 20 : 14;
+        st.militia = st.nodeType === "highrise" ? 48 : 34;
         // Garrison knocked out or captured
         if (st.garrison.length) {
           logs.push(`${st.name} fell to ${sg.facName}! ${st.garrison.length} warden(s) scattered.`);

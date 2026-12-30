@@ -184,6 +184,8 @@
                 Runs 10 real battles headless in true turn order using your current items, hex terrain, stray bullets, feral barks, and grenades. Outputs full Markdown spreadsheets you can copy or download when finished.
               </p>
               <button id="btn-run-sim" class="act" type="button">Run 10-Battle Sim (High Speed)</button>
+              <button id="btn-run-sim-live" style="background:var(--cyan);" type="button">Watch 10 Fast Live Matches</button>
+              <button id="btn-run-world-sim" style="background:var(--ochre);" type="button">Run 10-Campaign World Sim</button>
               <p style="font-size:9px;color:#999;">Never auto-downloads. Opens the report window with Copy &amp; Download .md buttons.</p>
             </div>
             <div class="box form-grid" style="align-content:start;">
@@ -349,6 +351,7 @@
       </div>
       <div class="wc-foot">
         <span id="wc-msg" style="font-size:10px;color:var(--paper);flex:1;">Click an adjacent hex on the map to move your party.</span>
+        <button id="wc-btn-log" type="button" style="background:var(--cyan);">Copy World Log</button>
         <button id="wc-btn-export" type="button">Export World .json</button>
         <button id="wc-btn-import" type="button">Import .json</button>
         <input id="wc-import-file" type="file" accept=".json" hidden />
@@ -520,6 +523,8 @@
   <script src="js/ai_weights.js"></script>
   <script src="js/sim_runner.js"></script>
   <script src="js/props_webgl.js"></script>
+  <script src="js/single_props.js"></script>
+  <script src="js/campaign_sim.js"></script>
   <script src="js/settlements.js"></script>
   <script src="js/warbands.js"></script>
   <script src="tactics.js"></script>

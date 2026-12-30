@@ -7,6 +7,8 @@
   const P = window.RPTProps;
   const ST = window.RPTSettlements;
   const WB = window.RPTWarbands;
+  const SP = window.RPTSingleProps;
+  const CS = window.RPTCampaignSim;
 
   const DRAW_W = 42, DRAW_H = 26, RX = 21, RY = 13;
   const COL_STEP = 30.5, ROW_STEP = 25, LAYER_H = 8;
@@ -141,6 +143,7 @@
   let wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, shopStock = [];
   let simActive = null; // Non-null only during headless 10-battle simulation
   let lastSimMd = "";
+  let liveSim = null;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
@@ -248,6 +251,12 @@
     tc.lineTo(cx - rx, cy); tc.lineTo(cx - rx * 0.5, cy - ry); tc.lineTo(cx + rx * 0.5, cy - ry); tc.closePath();
   }
 
+  function logWorld(msg) {
+    if (!crawl) return;
+    if (!Array.isArray(crawl.worldLog)) crawl.worldLog = [];
+    crawl.worldLog.push(`[D${crawl.day} ${String(crawl.hour).padStart(2, "0")}:00] ${msg}`);
+    if (crawl.worldLog.length > 350) crawl.worldLog.shift();
+  }
   function pushFeed(txt, col) {
     if (simActive) return;
     const kf = document.getElementById("kill-feed"), div = document.createElement("div");
@@ -322,7 +331,24 @@
     for (let i = 0; i < (sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11); i++) stampBendingWall(5 + ((Math.random() * (cols - 10)) | 0), 4 + ((Math.random() * (rows - 8)) | 0), 5 + ((Math.random() * 5) | 0), tWa, tFB);
     for (let i = 0; i < (sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34); i++) { const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0), t = tAt(pc, pr); if (t.kind !== 0 || t.wall) continue; if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; } else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; } }
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t = tAt(c, r); if (t.kind === 0 && !t.wall && hexNeighbors(c, r).some((n) => !tAt(n.col, n.row).wall && tAt(n.col, n.row).z >= t.z + 2)) { t.kind = 5; t.ov = tDirt; } }
-    mapProps = (!simActive && P) ? P.placePropsOnMap(sizeIdx === 0 ? 1 : sizeIdx === 1 ? 2 : 4, cols, rows, tAt, "broken_car_1") : [];
+    mapProps = P ? P.placePropsOnMap(sizeIdx === 0 ? 2 : sizeIdx === 1 ? 3 : 5, cols, rows, tAt, "broken_car_1") : [];
+    // Assign real full-color single_tile sprites + 6 biome-themed variants + tall 2.5D card trees
+    if (SP) {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const tt = tAt(c, r);
+        tt.spVar = (Math.random() * 6) | 0;
+        if (tt.kind === 2) { tt.spKey = SP.pickForRole(biomeId, "cover"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
+        else if (tt.kind === 3) { tt.spKey = SP.pickForRole(biomeId, "explosive"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
+        else if (tt.kind === 6) { tt.spKey = SP.pickForRole(biomeId, "loot"); }
+        else if (tt.kind === 0 && !tt.wall && Math.random() < 0.045) {
+          const inCorner = (c < 7 || c > cols - 8) && (r < 7 || r > rows - 8);
+          if (!inCorner) {
+            if (Math.random() < 0.48) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
+            else { tt.spKey = SP.pickForRole(biomeId, "foliage"); }
+          }
+        }
+      }
+    }
     invalidateReach();
     if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); markDirty(); }
   }
@@ -342,9 +368,11 @@
     else if (t.hz === 2) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(140,68,204,0.4)"; tc.fill(); }
     else if (t.hz === 3) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(82,255,150,0.26)"; tc.fill(); tc.strokeStyle = "#2b8a4e"; tc.lineWidth = 1.8; tc.beginPath(); tc.moveTo(ox - 12, oy + 4); tc.quadraticCurveTo(ox - 2, oy - 7, ox + 12, oy + 3); tc.moveTo(ox - 9, oy - 4); tc.quadraticCurveTo(ox + 2, oy + 8, ox + 10, oy - 4); tc.stroke(); }
     if (t.kind === 4) { hexPath(tc, ox, oy, RX - 3, RY - 2); tc.fillStyle = "rgba(82,255,150,0.25)"; tc.fill(); }
-    if (t.kind === 2) { tc.fillStyle = "#8a683a"; tc.fillRect(ox - 8, oy - 9, 16, 12); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 8, oy - 9, 16, 12); }
-    else if (t.kind === 3) { tc.fillStyle = "#d82d22"; tc.fillRect(ox - 6, oy - 11, 12, 14); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 6, oy - 11, 12, 14); tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 4, oy - 7, 8, 3); }
-    else if (t.kind === 6) { tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10); }
+    if (!SP || !t.spKey) {
+      if (t.kind === 2) { tc.fillStyle = "#8a683a"; tc.fillRect(ox - 8, oy - 9, 16, 12); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 8, oy - 9, 16, 12); }
+      else if (t.kind === 3) { tc.fillStyle = "#d82d22"; tc.fillRect(ox - 6, oy - 11, 12, 14); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 6, oy - 11, 12, 14); tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 4, oy - 7, 8, 3); }
+      else if (t.kind === 6) { tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10); }
+    }
     else if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
   }
   function bakeAllTerrain() { if (simActive) return; const bio = BIOMES[biomeId] || BIOMES.shaft; terrainCtx.clearRect(0, 0, terrainCv.width, terrainCv.height); for (let r = 0; r < rows; r++) for (let p = 0; p <= 1; p++) for (let c = p; c < cols; c += 2) drawTileTo(terrainCtx, c, r, bio); markDirty(); }
@@ -365,7 +393,7 @@
       return {
         name: N.generateCharacterName(meta, {}, usedNames), species: spc.species, isFeral: true, personality: pers, sprite: sp.img || "",
         level: lv, xp: 0, str: 6 + (lv - 1), dex: 7 + (lv - 1), con: 5 + (lv - 1),
-        hp: 26 + (lv - 1) * 6, maxHp: 26 + (lv - 1) * 6, skill: 4 + Math.floor((lv - 1) / 2), baseMove: spc.move + Math.floor((lv - 1) / 2),
+        hp: 36 + (lv - 1) * 7, maxHp: 36 + (lv - 1) * 7, skill: 4 + Math.floor((lv - 1) / 2), baseMove: spc.move + Math.floor((lv - 1) / 2),
         vocal: spc.vocal, barkPower: 2 + Math.floor((lv - 1) / 3),
         naturalAtk: { id: "nat_" + spc.species, display_name: spc.atk, role: "melee", range: 1, opt_range: 1, damage: spc.dmg + (lv - 1) * 2, knockback: 1, value: 0, icon: spc.icon },
         lootDrop: { id: "res_" + spc.loot.toLowerCase().replace(/\s+/g, "_"), display_name: spc.loot, role: "resource", value: spc.lootVal, description: "Raw beast salvage.", icon: spc.icon },
@@ -420,7 +448,7 @@
         sprite: prof.sprite || "", col: spot.col, row: spot.row, drawX: p.cx, drawY: p.cy,
         level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
         hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
-        downed: 0, looted: false, ac: 11, skill: prof.skill || 4, baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8,
+        downed: 0, looted: false, ac: prof.isFeral ? 13 : 11, skill: prof.skill || 4, baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8,
         movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: 6, maxAmmo: 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
@@ -449,7 +477,7 @@
     for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if ((t.wall && t.z + 1.1 >= rz) || t.z > rz + 0.15) return false; }
     return true;
   }
-  function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.kind === 9 || at.z >= tt.z + 1) ? 3 : 0; }
+  function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.kind === 9 || at.kind === 10 || at.z >= tt.z + 1) ? 3 : 0; }
   const activeMelee = (u) => u.isFeral ? u.naturalAtk : (u.melee || FISTS);
   const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3;
   function calcShotOdds(u, tgt) {
@@ -471,7 +499,7 @@
       list.push(cur); const ct = tAt(cur.col, cur.row);
       for (const nb of hexNeighbors(cur.col, cur.row)) {
         const nt = tAt(nb.col, nb.row), occ = unitAt(nb.col, nb.row);
-        if (nt.wall || nt.kind === 2 || nt.kind === 3 || nt.kind === 9 || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
+        if (nt.wall || nt.kind === 2 || nt.kind === 3 || nt.kind === 9 || nt.kind === 10 || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
         const dz = nt.z - ct.z; if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
         const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1), ni = nb.row * cols + nb.col;
         if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; q.push({ col: nb.col, row: nb.row, c: nc }); }
@@ -481,13 +509,15 @@
   }
 
   function simRecWeapon(name, field, amt) {
-    if (!simActive) return;
-    const w = simActive.stats.weapons[name] || (simActive.stats.weapons[name] = { name, shots: 0, hits: 0, strays: 0, kills: 0, dmg: 0 });
+    const _sc = simActive || liveSim;
+    if (!_sc) return;
+    const w = _sc.stats.weapons[name] || (_sc.stats.weapons[name] = { name, shots: 0, hits: 0, strays: 0, kills: 0, dmg: 0 });
     w[field] += amt || 1;
   }
   function simRecGrenade(name, field, amt) {
-    if (!simActive) return;
-    const g = simActive.stats.grenades[name] || (simActive.stats.grenades[name] = { name, uses: 0, dmg: 0, hits: 0 });
+    const _sc = simActive || liveSim;
+    if (!_sc) return;
+    const g = _sc.stats.grenades[name] || (_sc.stats.grenades[name] = { name, uses: 0, dmg: 0, hits: 0, kills: 0 });
     g[field] += amt || 1;
   }
 
@@ -497,7 +527,7 @@
       if (c.side === looter.side || c.looted || c.hp > 0) continue;
       if (hexDist(looter.col, looter.row, c.col, c.row) <= 1) {
         c.looted = true; c.downed = 0; c.hp = 0; looter._simLoots = (looter._simLoots || 0) + 1;
-        if (simActive) { simActive.row.loots++; simActive.stats.totals.loots++; }
+        const _rLt = simActive || liveSim; if (_rLt) { _rLt.row.loots++; _rLt.stats.totals.loots++; }
         grantXp(looter, 20); beep(640, 0.09, "triangle");
         if (c.isFeral) {
           const drop = c.lootDrop || { id: "res_raw_meat", display_name: "Raw Meat", role: "resource", value: 18, icon: "/assets/wiki/raw_mammalmeat_resource.webp" };
@@ -529,9 +559,10 @@
       } else addFloat(c, r, `WRECK -${dmg}`, "#c5b66e");
       markDirty(); return true;
     }
-    if (t.kind !== 2 && t.kind !== 3) return false;
+    if (t.kind !== 2 && t.kind !== 3 && t.kind !== 10) return false;
+    const _rPr = simActive || liveSim; if (_rPr) { _rPr.row.propsHit = (_rPr.row.propsHit || 0) + 1; _rPr.stats.totals.propsHit = (_rPr.stats.totals.propsHit || 0) + 1; }
     t.coverHp -= dmg; const p = hexCenterWorld(c, r, t.z); addSparks(p.cx, p.cy, "#c5b66e", 7);
-    if (t.coverHp <= 0) { const wasB = t.kind === 3; t.kind = 8; t.coverHp = 0; t.scorch = true; t.ov = ""; rebakePatch(c, r); invalidateReach(); if (wasB) detonateBarrel(c, r, 0); else addFloat(c, r, "SHATTER!", "#c5b66e"); }
+    if (t.coverHp <= 0) { const wasB = t.kind === 3; t.kind = 8; t.coverHp = 0; t.scorch = true; t.ov = ""; t.spKey = SP ? SP.pickForRole(biomeId, "rubble") : ""; rebakePatch(c, r); invalidateReach(); if (wasB) detonateBarrel(c, r, 0); else addFloat(c, r, "SHATTER!", "#c5b66e"); }
     else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
     return true;
   }
@@ -542,7 +573,7 @@
     for (const nb of hexNeighbors(tgt.col, tgt.row)) { const nt = tAt(nb.col, nb.row); if (nt.wall || nt.kind === 2 || nt.kind === 3 || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue; const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy; if (dt > bd) { bd = dt; best = nb; } }
     if (!best) return;
     const drop = tAt(tgt.col, tgt.row).z - tAt(best.col, best.row).z; tgt.col = best.col; tgt.row = best.row; invalidateReach();
-    if (drop >= 1) { if (simActive) { simActive.row.falls++; simActive.stats.totals.falls++; } damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b"); }
+    if (drop >= 1) { const _rFl = simActive || liveSim; if (_rFl) { _rFl.row.falls++; _rFl.stats.totals.falls++; } damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b"); }
     else addFloat(tgt.col, tgt.row, "SHOVED!", "#ff9b3b");
     if (tAt(tgt.col, tgt.row).kind === 4) damageUnit(tgt, 4, "Acid Pool", "Burn", "#52ff96");
   }
@@ -558,7 +589,9 @@
       u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
       if (attacker) {
         attacker.kills = (attacker.kills || 0) + 1; attacker._simDowns = (attacker._simDowns || 0) + 1;
-        grantXp(attacker, 35); simRecWeapon(wepName, "kills", 1);
+        grantXp(attacker, 35); const _lRow = simActive ? simActive.row : liveSim?.row;
+        const isNade = COLOR_NADES.some((cn) => cn.name === wepName);
+        if (isNade) simRecGrenade(wepName, "kills", 1); else simRecWeapon(wepName, "kills", 1);
         if (!simActive && mode === "crawl" && attacker.side === 0 && crawl?.goal?.id === "violent") {
           pushFeed(W.violentAffirmation(1, false), "#d82d22");
         }
@@ -568,7 +601,7 @@
   }
   function detonateBarrel(cc, cr, depth) {
     if (depth > 3) return;
-    if (simActive) { simActive.row.booms++; simActive.stats.totals.booms++; }
+    const _rBm = simActive || liveSim; if (_rBm) { _rBm.row.booms++; _rBm.stats.totals.booms++; }
     const p = hexCenterWorld(cc, cr, tAt(cc, cr).z); shake = Math.max(shake, 10); beep(75, 0.25, "sawtooth");
     addSparks(p.cx, p.cy - 8, "#d9ff3b", 18); addFloat(cc, cr, "BOOM!", "#d9ff3b");
     for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
@@ -580,8 +613,8 @@
     rebakePatch(cc, cr); invalidateReach();
   }
   function doBark(u, broadcast) {
-    if (!u.isFeral || u.barkUsed || !u.canMoveOrNade) return;
-    u.canMoveOrNade = false; u.barkUsed = true; u._simBarks = (u._simBarks || 0) + 1;
+    if (!u.isFeral || u.barkUsed) return;
+    u.barkUsed = true; u._simBarks = (u._simBarks || 0) + 1;
     const rad = 7 + (u.level >= 4 ? 1 : 0); beep(155, 0.22, "sawtooth"); addRing(u.col, u.row, rad * COL_STEP, u.colHex);
     let hits = 0;
     for (const f of units) if (f.side !== u.side && f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= rad) {
@@ -659,7 +692,7 @@
     const tgt = unitAt(tc, tr), d = hexDist(u.col, u.row, tc, tr);
     if (d <= 1 && tgt && tgt.side !== u.side) {
       const m = activeMelee(u); u.canAttack = false; simRecWeapon(m.display_name, "shots", 1); simRecWeapon(m.display_name, "hits", 1); simRecWeapon(m.display_name, "dmg", m.damage);
-      if (simActive) { simActive.row.shots++; simActive.row.hits++; }
+      if (simActive || liveSim) { const _r = simActive || liveSim; _r.row.shots++; _r.row.hits++; }
       damageUnit(tgt, m.damage, u.name, m.display_name, u.colHex, u);
       if (m.knockback) applyKnockback(tgt, u.col, u.row);
       if (tutStep === 1) setTutStep(2); if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: 20 });
@@ -667,21 +700,30 @@
     }
     if (u.isFeral || !u.weapon) {
       const dr = Math.max(5, Math.round(u.baseMove * 0.65));
-      if (u.isFeral && getReach(u, dr).dist[tr * cols + tc] <= dr && !tgt && !tAt(tc, tr).wall) doMove(u, tc, tr, broadcast, true);
+      if (u.isFeral && getReach(u, dr).dist[tr * cols + tc] <= dr && !tgt && !tAt(tc, tr).wall) {
+        doMove(u, tc, tr, broadcast, true);
+        /* free lunge bite */
+        const adjFoe = units.find((f) => f.side !== u.side && f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1);
+        if (adjFoe) {
+          const ld = Math.max(6, Math.round(u.naturalAtk.damage * 0.85));
+          simRecWeapon(u.naturalAtk.display_name, "shots", 1); simRecWeapon(u.naturalAtk.display_name, "hits", 1); simRecWeapon(u.naturalAtk.display_name, "dmg", ld);
+          damageUnit(adjFoe, ld, u.name, u.naturalAtk.display_name, u.colHex, u);
+        }
+      }
       return;
     }
     if (d > calcEffMaxRange(u, tAt(tc, tr).z) || !hasLoS(u.col, u.row, tc, tr)) return;
     u.canAttack = false; if (u.ammo > 0) u.ammo--;
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
-    if (simActive) simActive.row.shots++;
+    const _rS = simActive || liveSim; if (_rS) _rS.row.shots++;
     simRecWeapon(u.weapon.display_name, "shots", 1);
     if (!tgt) {
       fireTracer(u.col, u.row, tc, tr, u.colHex, () => { if (!damageTileProp(tc, tr, u.weapon.damage)) { const p = hexCenterWorld(tc, tr, tAt(tc, tr).z); addSparks(p.cx, p.cy - 4, "#ccc", 5); } checkWin(); refreshMaybe(); });
     } else if (tgt.side !== u.side) {
       const o = calcShotOdds(u, tgt);
       if (rolled + o.mod >= o.dc) {
-        if (simActive) simActive.row.hits++;
+        const _rH = simActive || liveSim; if (_rH) _rH.row.hits++;
         simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", u.weapon.damage);
         fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
           damageUnit(tgt, u.weapon.damage, u.name, u.weapon.display_name, u.colHex, u);
@@ -695,7 +737,7 @@
         fireTracer(u.col, u.row, stray.col, stray.row, "#ff9b3b", () => {
           const by = unitAt(stray.col, stray.row);
           if (by && by.id !== u.id) {
-            if (simActive) { simActive.row.strays++; simActive.stats.totals.strays++; }
+            const _rSt = simActive || liveSim; if (_rSt) { _rSt.row.strays++; _rSt.stats.totals.strays++; }
             simRecWeapon(u.weapon.display_name, "strays", 1);
             const sd = Math.max(5, Math.round(u.weapon.damage * 0.7)); simRecWeapon(u.weapon.display_name, "dmg", sd);
             damageUnit(by, sd, u.name, "Stray Shot", "#ff9b3b", u); addFloat(stray.col, stray.row, "STRAY!", "#ff9b3b");
@@ -802,9 +844,14 @@
     const gIdHeal = (u.side === 0 && crawl?.goal?.id) || "";
     if (!impulsive && W.shouldUnitHealNow(u, gIdHeal) && u.canItem && u.items.some((x, i) => x && x.role === "heal" && u.itemUses[i] > 0)) doItemOrRevive(u, u.col, u.row, false);
     const reach = getReach(u), dTgt = hexDist(u.col, u.row, tgt.col, tgt.row);
+    const downedAlly = units.find((a) => a.side === u.side && a.downed > 0 && !a.looted);
+    if ((smart || u.personality === "mercy") && downedAlly && u.canMoveOrNade && u.canItem && u.items.some((x, i) => x && u.itemUses[i] > 0)) {
+      const rSpot = hexNeighbors(downedAlly.col, downedAlly.row).find((n) => reach.dist[n.row * cols + n.col] <= u.moveRange);
+      if (rSpot) { doMove(u, rSpot.col, rSpot.row, false); doItemOrRevive(u, downedAlly.col, downedAlly.row, false); }
+    }
     if (u.isFeral) {
       if (!u.barkUsed && dTgt <= 7 && (impulsive || smart || Math.random() < 0.55)) doBark(u, false);
-      else if (u.canMoveOrNade && reach.list.length) {
+      if (u.canMoveOrNade && reach.list.length) {
         let best = null, bd = 999; for (const nd of reach.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < bd) { bd = df; best = nd; } }
         if (best && (best.col !== u.col || best.row !== u.row)) doMove(u, best.col, best.row, false, false);
       }
@@ -837,6 +884,10 @@
         if (sc > best) { best = sc; bc = nd.col; br = nd.row; }
       }
       if (bc !== u.col || br !== u.row) { W.recordChoice(combatLoop, `${u.id}:${bc},${br}`); doMove(u, bc, br, false); }
+    }
+    if (smart && u.canAttack) {
+      const boom = hexNeighbors(tgt.col, tgt.row).find((h) => { const ht = tAt(h.col, h.row); return (ht.kind === 3 || ht.kind === 9) && hexDist(u.col, u.row, h.col, h.row) <= calcEffMaxRange(u, ht.z) && hasLoS(u.col, u.row, h.col, h.row); });
+      if (boom) { doAttack(u, boom.col, boom.row, false); return; }
     }
     if (u.canAttack) {
       const shot = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
@@ -921,7 +972,7 @@
       document.getElementById("act-ap-label").textContent = `${(sel.canMoveOrNade ? 1 : 0) + (sel.canAttack ? 1 : 0) + (sel.canItem ? 1 : 0)} LEFT`;
       const bAtk = document.getElementById("btn-atk"), bNad = document.getElementById("btn-nade"), bItm = document.getElementById("btn-itm");
       bAtk.textContent = sel.isFeral ? "[1] Bite / Dash" : "[1] Shoot / Hit"; bAtk.disabled = !human || !sel.canAttack;
-      if (sel.isFeral) { bNad.textContent = sel.barkUsed ? `[2] ${sel.vocal} (USED)` : `[2] ${sel.vocal}`; bNad.style.background = sel.colHex; bNad.style.color = "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || sel.barkUsed; }
+      if (sel.isFeral) { bNad.textContent = sel.barkUsed ? `[2] ${sel.vocal} (USED)` : `[2] ${sel.vocal}`; bNad.style.background = sel.colHex; bNad.style.color = "#080807"; bNad.disabled = !human || sel.barkUsed; }
       else { bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black")) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0; }
       const hasAny = sel.items.some((it, i) => it && sel.itemUses[i] > 0), adjDown = units.some((a) => a.side === sel.side && a.downed > 0 && !a.looted && hexDist(sel.col, sel.row, a.col, a.row) <= 1);
       bItm.textContent = adjDown ? "[3] Revive Pal" : (hasAny ? "[3] Use Item" : "[3] No Items"); bItm.disabled = !human || !sel.canItem || (!hasAny && !adjDown);
@@ -950,7 +1001,7 @@
     fpsFrames++; if (tNow - fpsTimer < 1000) return;
     fpsAvg = Math.round(fpsAvg * 0.4 + fpsFrames * 0.6); fpsFrames = 0; fpsTimer = tNow;
     if (!manualLow) {
-      if (fpsAvg < 28) { lowStreak++; highStreak = 0; if (lowStreak >= 2 && gfxTier < 2) { gfxTier++; lowStreak = 0; resizeCanvas(); } }
+      if (fpsAvg < 20) { lowStreak++; highStreak = 0; if (lowStreak >= 4 && gfxTier < 2) { gfxTier++; lowStreak = 0; resizeCanvas(); } }
       else if (fpsAvg > 38) { highStreak++; lowStreak = 0; if (highStreak >= 4 && gfxTier > 0) { gfxTier--; highStreak = 0; resizeCanvas(); } }
     }
     const pill = document.getElementById("btn-fps"), tag = manualLow ? "LOW" : gfxTier === 2 ? "PI" : gfxTier === 1 ? "MID" : "";
@@ -977,7 +1028,7 @@
   }
 
   function draw(tNow) {
-    requestAnimationFrame(draw); updateFps(tNow);
+    requestAnimationFrame(draw); updateFps(tNow); // true rAF rate
     const minInt = (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
     if (minInt && tNow - lastTickMs < minInt) return; lastTickMs = tNow;
     const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
@@ -1001,6 +1052,14 @@
     }
     if (hover) { const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z); hexPath(ctx, hp.cx, hp.cy, RX - 1, RY - 1); ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2.2; ctx.stroke(); }
     const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: u.drawY, u }));
+    if (SP && !simActive) {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const tt = tAt(c, r);
+        if (!tt.spKey) continue;
+        const p = hexCenterWorld(c, r, tt.z);
+        drawItems.push({ kind: "sprop", sortY: tt.kind === 8 || tt.spKey === "grasses" ? p.cy - 20 : p.cy - 1, tt, p });
+      }
+    }
     if (P && !simActive) {
       for (const pr of mapProps) {
         if (pr.destroyed) continue;
@@ -1013,6 +1072,15 @@
     let anyMv = false;
     for (const di of drawItems) {
       if (di.kind === "unit") { if (drawUnit(di.u, tNow)) anyMv = true; }
+      else if (di.kind === "sprop") {
+        const def = SP.PROPS[di.tt.spKey], st = SP.getVariantStamp(di.tt.spKey, biomeId, di.tt.spVar);
+        if (def && st) {
+          const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width));
+          // Tall 2.5D card trees anchor trunk dead-center on tile bottom; canopy rises tall above units!
+          const anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0));
+          ctx.drawImage(st, di.p.cx - dw * 0.5, anchorY, dw, dh);
+        }
+      }
       else {
         const st = P.getPropStamp(di.pr, [0.55, 0.65, 0.75]);
         const cx = di.pts.reduce((a, p) => a + p.cx, 0) / di.pts.length;
@@ -1056,11 +1124,11 @@
     if (actionMode === "item") { doItemOrRevive(sel, col, row, mode === "net"); setActionMode("primary"); return; }
     if (actionMode === "nade") { if (sel.isFeral) doBark(sel, mode === "net"); else if (sel.canMoveOrNade && sel.nade && sel.nadeUses > 0 && hexDist(sel.col, sel.row, col, row) <= 12) detonateNade(sel, col, row, sel.nade, mode === "net"); setActionMode("primary"); return; }
     if (u && u.side === activeSide && u.downed > 0 && !u.looted && hexDist(sel.col, sel.row, col, row) <= 1) { doItemOrRevive(sel, col, row, mode === "net"); return; }
-    const t = tAt(col, row); if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3 || t.kind === 9) { doAttack(sel, col, row, mode === "net"); return; }
+    const t = tAt(col, row); if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) { doAttack(sel, col, row, mode === "net"); return; }
     if (sel.canMoveOrNade && getReach(sel).dist[row * cols + col] <= sel.moveRange) doMove(sel, col, row, mode === "net", false);
     else if (sel.isFeral && sel.canAttack) doAttack(sel, col, row, mode === "net");
   }
-  const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && sel.canMoveOrNade && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
+  const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
   function updateHoverMsg() {
     if (tutStep >= 0 || !hover || isSpectating() || !tiles.length) return;
     const t = tAt(hover.col, hover.row), names = ["Ground", "Wall", "Crate Cover", "Fuel Barrel", "Acid Pool", "Ramp", "Loot Cache", "Water", "Rubble"];
@@ -1188,9 +1256,10 @@
     }
     const st = wTiles[5 * WC_COLS + 2]; st.nodeType = "highrise"; st.name = "Start Highrise"; st.danger = 0; st.ov = hexFromCat("city"); st.visited = true;
     const goal = W.rollSquadGoal(fac.id, party);
-    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 12, food: 12, creds: 65, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))] };
+    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))] };
     if (ST) ST.initSettlements(crawl, FACTIONS);
     if (WB) WB.initWarbands(crawl, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+    logWorld(`Started campaign: ${fac.name}, Goal=${goal.label} (d4=${goal.die}), Crew=[${party.map((p) => `${p.name}(${p.species})`).join(", ")}]`);
     autoCrawl = !!startAuto; saveCrawl(); openWorldMap();
   }
   function openWorldMap() {
@@ -1207,6 +1276,7 @@
       const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
       const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal);
       document.getElementById("wc-msg").textContent = `[AI ${crawl.goal?.label || "Survive"}] ${dec.reason}`;
+      logWorld(`[${crawl.goal?.label || "Survive"}] ${dec.reason}`);
       if (dec.type === "sell_scrap") {
         let sold = 0, gain = 0;
         crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { sold++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
@@ -1291,7 +1361,7 @@
       // Starvation kills outright (NO 2 HP safety floor!)
       const deadNames = [];
       crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { deadNames.push(p.name); return false; } return true; });
-      if (deadNames.length) pushFeed(`Starved to death: ${deadNames.join(", ")}`, "#d82d22");
+      if (deadNames.length) { logWorld(`Starved to death: ${deadNames.join(", ")}`); pushFeed(`Starved to death: ${deadNames.join(", ")}`, "#d82d22"); }
       if (!crawl.party.length) { saveCrawl(); triggerGameOver("Your entire squad starved to death in the wasteland."); return; }
       document.getElementById("wc-msg").textContent = `STARVING! -5 HP${deadNames.length ? ` (${deadNames.length} died)` : ""}`;
     }
@@ -1359,7 +1429,7 @@
   // Headless 10-Battle Simulator Hook (uses real hex rules!)
   function runOneHeadlessBattle(num, stats) {
     const snap = { cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide, selId, gameOver, mode, matchId, reachCache };
-    simActive = { stats, row: { num, biome: "", size: "", factions: "", winner: "Draw", turns: 0, alive: 0, total: 0, shots: 0, hits: 0, strays: 0, booms: 0, falls: 0, loots: 0 } };
+    simActive = { stats, row: { num, biome: "", size: "", factions: "", winner: "Draw", turns: 0, alive: 0, total: 0, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
     const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
     buildMap(b, sz); simActive.row.biome = BIOMES[b].name; simActive.row.size = `${cols}x${rows}`;
     const facs = FACTIONS.slice().sort(() => Math.random() - 0.5).slice(0, nf);
@@ -1563,6 +1633,7 @@
   function triggerGameOver(msg) {
     autoCrawl = false; clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
     closeAllOverlays();
+    logWorld(`GAME OVER: ${msg}`);
     document.getElementById("go-msg").textContent = msg;
     document.getElementById("gameover-ov").classList.remove("hidden");
   }
@@ -1573,6 +1644,7 @@
     if (WB) logs.push(...WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn));
     if (ST) logs.push(...ST.tickSieges(crawl));
     if (logs.length) document.getElementById("wc-msg").textContent = logs[0];
+    logs.forEach((l) => logWorld(l));
     logs.slice(0, 2).forEach((l) => pushFeed(l, "#c5b66e"));
   }
   function startGauntletWave(wb, waveIdx, bio, inside) {
@@ -1656,6 +1728,259 @@
 
   // Preload WebGL 1.0 PBR broken car assets cleanly at boot
   if (P) P.preloadPropAssets(() => { markDirty(); });
+
+  // ---------- WORLD LOG COPY / PREVIEW + REAL FAST 10-CAMPAIGN WORLD SIM ----------
+  document.getElementById("wc-btn-log")?.addEventListener("click", () => {
+    if (!crawl || !CS) return;
+    const md = CS.formatSingleWorldLog(crawl);
+    lastSimMd = md;
+    document.getElementById("sim-md").value = md;
+    document.getElementById("sim-copy").disabled = false;
+    document.getElementById("sim-download").disabled = false;
+    document.getElementById("sim-progress-fill").style.width = "100%";
+    document.getElementById("sim-status").textContent = "World Log ready! Copied to clipboard — or click Download .md.";
+    S.copyMarkdown(md, (ok) => {
+      document.getElementById("wc-msg").textContent = ok ? "Copied World Log Markdown!" : "Opened World Log viewer (copy manually).";
+    });
+    document.getElementById("sim-ov").classList.remove("hidden");
+  });
+
+  function runOneHeadlessCampaign(num, maxSteps) {
+    // Snapshot live player state so simulating 10 campaigns NEVER alters the live World Crawl!
+    const snapAll = {
+      crawl, cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide,
+      selId, gameOver, mode, matchId, reachCache, mapProps, activeGauntlet, pendingEncounter,
+    };
+    simActive = { stats: { weapons: {}, grenades: {}, totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } }, row: { num, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
+
+    const fac = pick(FACTIONS), pool = N.cleanRosterPool(ROSTER, fac.id), usedN = new Set();
+    const party = [0, 1, 2].map((i) => buildMemberProfile(fac.id, pool[i % pool.length], 1, 105, usedN));
+    const wTiles = [];
+    for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
+      const bioKey = r <= 2 ? "frozen" : r >= WC_ROWS - 3 ? "silt" : (c % 5 === 0 ? "cargo" : Math.random() < 0.32 ? "marsh" : "shaft");
+      const roll = Math.random(); let nodeType = "wild", name = "", danger = (r === 0 || r === WC_ROWS - 1) ? 2 : 1;
+      if (roll < 0.11) { nodeType = "highrise"; name = "Highrise " + pick(NODE_NAMES); danger = 0; }
+      else if (roll < 0.20) { nodeType = "outpost"; name = "Outpost " + (c + r * 3); danger = 0; }
+      else if (roll < 0.26) { nodeType = "dock"; name = "Dock " + (c + 1); danger = 0; }
+      else if (roll < 0.40) { nodeType = "ruin"; name = "Ruin Zone"; danger = 2; }
+      wTiles.push({ col: c, row: r, biome: bioKey, nodeType, name, danger, base: "", ov: "", visited: false, cleared: false });
+    }
+    const st0 = wTiles[5 * WC_COLS + 2]; st0.nodeType = "highrise"; st0.name = "Start Highrise"; st0.danger = 0; st0.visited = true;
+    const goal = W.rollSquadGoal(fac.id, party);
+    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))], worldLog: [] };
+    if (ST) ST.initSettlements(crawl, FACTIONS);
+    if (WB) WB.initWarbands(crawl, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+    logWorld(`Start: ${fac.name} (${goal.label}, d4=${goal.die}) — ${party.map((p) => `${p.name}/${p.species}`).join(", ")}`);
+
+    const loop = W.createLoopTracker(10);
+    let steps = 0, wins = 0, losses = 0, wbBeaten = 0, invests = 0, siegesBroken = 0, peakCreds = 140, outcome = "SURVIVED CAP";
+
+    function runRealSkirmish(bio, enemyList, eCount, avgLv, avgBudget) {
+      buildMap(bio, 0);
+      nFactions = 2; turn = 1; activeSide = 0; gameOver = false;
+      const foeFac = pick(FACTIONS.filter((f) => f.id !== crawl.facId));
+      units = spawnSquad(0, fac, crawl.party).concat(enemyList ? spawnSquad(1, foeFac, enemyList) : spawnSquad(1, foeFac, null, eCount, avgLv, avgBudget));
+      while (!gameOver && turn <= 35) {
+        const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
+        for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
+        endTurn(false);
+      }
+      const won = units.some((u) => u.side === 0 && u.hp > 0);
+      const nextP = [];
+      for (let i = 0; i < crawl.party.length; i++) {
+        const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
+        if (!u) continue;
+        if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) {
+          orig.hp = u.hp > 0 ? Math.min(orig.maxHp, u.hp + (won ? 4 : 0)) : 6;
+          orig.kills = u.kills || 0;
+          orig.level = u.level; orig.maxHp = u.maxHp;
+          nextP.push(orig);
+        }
+      }
+      crawl.party = nextP;
+      return won;
+    }
+
+    function simDayRoll() {
+      if (ST) ST.processDailyPayouts(crawl, pickBudgetItem).forEach((l) => logWorld(l));
+      if (WB) WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn).forEach((l) => logWorld(l));
+      if (ST) ST.tickSieges(crawl).forEach((l) => logWorld(l));
+    }
+
+    while (steps < maxSteps && crawl.party.length > 0) {
+      steps++;
+      if (crawl.creds > peakCreds) peakCreds = crawl.creds;
+      const cur = wcTile(crawl.pos.col, crawl.pos.row);
+      const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
+      const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal, loop);
+
+      if (dec.type === "sell_scrap") {
+        let gain = 0, cnt = 0;
+        crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { cnt++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
+        crawl.creds += gain; logWorld(`Sold ${cnt} scrap (+${gain} V)`);
+      } else if (dec.type === "auto_equip") {
+        for (let i = crawl.stash.length - 1; i >= 0; i--) {
+          const it = crawl.stash[i], mem = crawl.party.find((p) => !p.isFeral);
+          if (!mem || it.role === "resource") continue;
+          if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); }
+          else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); }
+        }
+      } else if (dec.type === "rest" && crawl.food >= 2) {
+        const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
+        crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); });
+        if (crawl.day > pd) simDayRoll();
+        logWorld(`Rested at ${cur.name || cur.biome} (+10 HP)`);
+      } else if (dec.type === "buy_sup" && crawl.creds >= 18) {
+        crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; logWorld("Bought +4 Fuel / +4 Food (-18 V)");
+      } else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) {
+        const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, new Set(crawl.party.map((x) => x.name)));
+        crawl.creds -= 35; crawl.party.push(pr); logWorld(`Hired ${pr.name} (${pr.species})`);
+      } else if (dec.type === "trade_feral" && crawl.creds >= 35) {
+        const fi = crawl.party.findIndex((p) => p.isFeral);
+        if (fi >= 0) { const old = crawl.party[fi]; const hums = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral); const pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : pool), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; logWorld(`Lustful swap: ${old.name} out, ${pr.name} in`); }
+      } else if (dec.type === "invest" && ST) {
+        const r = ST.investOrUpgrade(crawl, cur, dec.impId);
+        if (r.ok) { invests++; logWorld(r.msg); }
+      } else if (dec.type === "collect_here" && ST) {
+        const r = ST.collectAtSettlement(crawl, cur); if (r.v || r.food) logWorld(r.msg);
+      } else if (dec.type === "join_faction" && WB && !crawl.joinedFaction) {
+        crawl.joinedFaction = dec.facId;
+        const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+        const rwb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+        logWorld(`Joined ${dec.facId}; rival warband ${rwb.leaderName} dispatched!`);
+      } else if (dec.type === "garrison_heal" && ST) {
+        const r = ST.stationUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
+      } else if (dec.type === "pull_garrison" && ST) {
+        const r = ST.withdrawUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
+      } else if (dec.type === "defend_siege" || dec.type === "hunt_warband") {
+        const st = crawl.settlements?.[`${cur.col},${cur.row}`];
+        const wb = dec.wbId ? crawl.warbands.find((w) => w.id === dec.wbId) : (st?.siege ? crawl.warbands.find((w) => w.id === st.siege.wbId) : null);
+        if (wb && !wb.defeated) {
+          let beatAll = true;
+          for (let wi = 0; wi < wb.squads.length; wi++) {
+            const wWon = runRealSkirmish(cur.biome, wb.squads[wi].members, 0, 1, 105);
+            if (!wWon || !crawl.party.length) { beatAll = false; break; }
+          }
+          if (beatAll) { wins++; wbBeaten++; wb.defeated = true; crawl.creds += 95; if (st && st.siege?.wbId === wb.id) { st.siege = null; siegesBroken++; } logWorld(`Defeated warband ${wb.leaderName} (+95 V)`); }
+          else { losses++; outcome = "WIPED BY WARBAND"; logWorld(`Wiped by ${wb.leaderName}'s warband!`); break; }
+        }
+      } else if (dec.type === "enter_skirmish") {
+        const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+        const avgB = clamp(Math.round(partyLoadoutValue(crawl.party) / Math.max(1, crawl.party.length)), 90, 220);
+        const eCnt = Math.random() < 0.16 ? 1 : clamp(crawl.party.length, 2, 5);
+        const won = runRealSkirmish(cur.biome, null, eCnt, avgLv, avgB);
+        if (won) { wins++; cur.cleared = true; crawl.creds += 34; crawl.food += 2; crawl.fuel += 1; logWorld(`Won skirmish @ ${cur.name || cur.biome} (+34 V, +2 food)${goal.id === "violent" ? " — " + W.violentAffirmation(1, true) : ""}`); }
+        else { losses++; outcome = "WIPED IN COMBAT"; logWorld(`Wiped @ ${cur.name || cur.biome}!`); break; }
+      } else if (dec.type === "travel") {
+        const pd = crawl.day; crawl.pos = { col: dec.col, row: dec.row }; crawl.hour += 3; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
+        if (crawl.fuel > 0) crawl.fuel--;
+        else if (crawl.food > 0) { crawl.food--; crawl.party.forEach((p) => { p.hp = Math.max(1, p.hp - 2); }); }
+        else {
+          const dead = []; crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { dead.push(p.name); return false; } return true; });
+          if (dead.length) logWorld(`Starved: ${dead.join(", ")}`);
+          if (!crawl.party.length) { outcome = "STARVED"; logWorld("Entire squad starved to death."); break; }
+        }
+        if (crawl.day > pd) simDayRoll();
+        const nt = wcTile(dec.col, dec.row); nt.visited = true;
+      }
+    }
+
+    const res = {
+      num, facName: fac.name, goal: goal.label, outcome,
+      days: crawl.day, steps, wins, losses, wbBeaten, invests, siegesBroken,
+      endCrew: crawl.party.length, endCreds: crawl.creds, peakCreds, endFood: crawl.food,
+      joinedFaction: crawl.joinedFaction,
+      alliedHubs: Object.values(crawl.settlements || {}).filter((s) => s.ownerFacId === crawl.joinedFaction).length,
+      finalPartyDesc: crawl.party.length ? crawl.party.map((p) => `${p.name} (${p.hp}hp)`).join(", ") : "WIPED",
+      log: crawl.worldLog.slice(),
+    };
+
+    // Restore live player state cleanly
+    simActive = null; crawl = snapAll.crawl; cols = snapAll.cols; rows = snapAll.rows; biomeId = snapAll.biomeId; sizeIdx = snapAll.sizeIdx;
+    tiles = snapAll.tiles; units = snapAll.units; nFactions = snapAll.nFactions; turn = snapAll.turn; activeSide = snapAll.activeSide;
+    selId = snapAll.selId; gameOver = snapAll.gameOver; mode = snapAll.mode; matchId = snapAll.matchId; reachCache = snapAll.reachCache;
+    mapProps = snapAll.mapProps; activeGauntlet = snapAll.activeGauntlet; pendingEncounter = snapAll.pendingEncounter;
+    return res;
+  }
+
+  document.getElementById("btn-run-world-sim")?.addEventListener("click", () => {
+    if (!CS) return;
+    closeAllOverlays();
+    document.getElementById("sim-ov").classList.remove("hidden");
+    document.getElementById("sim-copy").disabled = true;
+    document.getElementById("sim-download").disabled = true;
+    document.getElementById("sim-md").value = "";
+    document.getElementById("sim-progress-fill").style.width = "0%";
+    document.getElementById("sim-status").textContent = "Simming 10 real campaigns with warbands, sieges & investments...";
+    CS.runBatch(10, { runOneHeadlessCampaign }, (done, total, r) => {
+      document.getElementById("sim-progress-fill").style.width = `${Math.round((done / total) * 100)}%`;
+      document.getElementById("sim-status").textContent = `Campaign ${done}/${total}: ${r.facName} (${r.goal}) -> ${r.outcome} @ Day ${r.days}`;
+    }, (md) => {
+      lastSimMd = md;
+      document.getElementById("sim-md").value = md;
+      document.getElementById("sim-copy").disabled = false;
+      document.getElementById("sim-download").disabled = false;
+      document.getElementById("sim-status").textContent = "10-Campaign Sim done! Copy Markdown or Download .md.";
+    });
+  });
+
+
+  // Load all 18 full-color single_tile props + tall 2.5D card trees
+  if (SP) SP.loadAll(() => { markDirty(); });
+
+  // Fast visual 10-match live runner (watches real turns play out at high speed, then opens Markdown report!)
+  document.getElementById("btn-run-sim-live")?.addEventListener("click", () => {
+    const stats = {
+      battles: [], factions: {}, weapons: {}, grenades: {}, mvps: [], elapsedMs: 0,
+      kinds: { sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 }, feral: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 } },
+      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
+    };
+    const t0 = performance.now();
+    let battleNum = 0;
+    function nextLive() {
+      battleNum++;
+      if (battleNum > 10) {
+        stats.elapsedMs = Math.round(performance.now() - t0);
+        liveSim = null;
+        lastSimMd = S.buildMarkdown(stats);
+        document.getElementById("sim-md").value = lastSimMd;
+        document.getElementById("sim-copy").disabled = false;
+        document.getElementById("sim-download").disabled = false;
+        document.getElementById("sim-progress-fill").style.width = "100%";
+        document.getElementById("sim-status").textContent = "Live 10x complete! Copy Markdown or click Download .md.";
+        document.getElementById("sim-ov").classList.remove("hidden");
+        return;
+      }
+      const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
+      document.getElementById("sel-fac").value = pick(FACTIONS).id;
+      startMatch("screen", b, sz, nf, null, null);
+      clearTimers();
+      liveSim = { stats, battleNum, row: { num: battleNum, biome: BIOMES[b].name, size: `${cols}x${rows}`, factions: Array.from(new Set(units.map((u) => u.facName.split(" ")[0]))).join(" vs "), winner: "Draw", turns: 0, alive: 0, total: units.length, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
+      pushFeed(`LIVE 10x [${battleNum}/10]: ${liveSim.row.factions} — ${BIOMES[b].name}`, "#21cbc2");
+      function stepFast() {
+        if (!liveSim || liveSim.battleNum !== battleNum) return;
+        if (gameOver || turn > 40) {
+          const alive = units.filter((u) => u.hp > 0);
+          liveSim.row.turns = turn; liveSim.row.alive = alive.length; liveSim.row.winner = alive.length ? alive[0].facName : "Draw";
+          stats.battles.push(liveSim.row);
+          const fNames = Array.from(new Set(units.map((u) => u.facName)));
+          for (const fn of fNames) { const f = stats.factions[fn] || (stats.factions[fn] = { name: fn, matches: 0, wins: 0, turnsSum: 0, kills: 0, downs: 0, deaths: 0 }); f.matches++; f.turnsSum += turn; if (fn === liveSim.row.winner) f.wins++; }
+          for (const u of units) { const _ft = stats.factions[u.facName]; if (_ft) { _ft.kills += u.kills || 0; _ft.downs += u._simDowns || 0; if (u.hp <= 0) _ft.deaths++; } const k = stats.kinds[u.isFeral ? "feral" : "sentient"]; k.units++; if (u.hp > 0) k.survived++; k.kills += u.kills || 0; k.barks += u._simBarks || 0; k.dashes += u._simDashes || 0; k.dmg += u._simDmg || 0; stats.mvps.push({ name: u.name, species: u.species, fac: u.facName, battle: battleNum, kills: u.kills || 0, dmg: u._simDmg || 0, revives: u._simRevives || 0, loots: u._simLoots || 0, alive: u.hp > 0 }); }
+          setTimeout(nextLive, 350);
+          return;
+        }
+        const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
+        actors.forEach((u) => { if (!gameOver) executeAiUnit(u, d6()); });
+        endTurn(false);
+        clearTimers();
+        markDirty();
+        setTimeout(stepFast, 55);
+      }
+      setTimeout(stepFast, 80);
+    }
+    nextLive();
+  });
+
 
   Promise.allSettled([
     fetch("/games/radiopunk-tactics/data/items_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : FALLBACK_ITEMS)),

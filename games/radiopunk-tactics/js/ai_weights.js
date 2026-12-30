@@ -78,9 +78,9 @@
       const tCost = impId ? window.RPTSettlements.IMPROVEMENTS[impId].tiers[nextT - 1]?.cost : 9999;
       if (impId && !criticalFood && crawl.creds >= tCost) {
         const k = `inv:${st.col},${st.row}:${impId}:${nextT}`;
-        opts.push({ type: "invest", impId, key: k, score: (58 * w.invest) + (g.id === "lustful" && impId === "brothel" ? 55 : 0) + jitter(12) - pen(k), reason: `Investing in ${window.RPTSettlements.IMPROVEMENTS[impId].name} T${nextT}` });
+        opts.push({ type: "invest", impId, key: k, score: (92 * w.invest) + (g.id === "lustful" && impId === "brothel" ? 55 : 0) + jitter(12) - pen(k), reason: `Investing in ${window.RPTSettlements.IMPROVEMENTS[impId].name} T${nextT}` });
       }
-      if (!crawl.joinedFaction && ((g.id === "greedy" && st.improvement) || (g.id === "violent" && Math.random() < 0.35))) {
+      if (!crawl.joinedFaction && (st.improvement || crawl.day >= 2 || (g.id === "violent" && Math.random() < 0.55))) {
         const k = `join:${st.ownerFacId}`;
         opts.push({ type: "join_faction", facId: st.ownerFacId, key: k, score: 62 * (g.id === "greedy" ? 1.4 : 1.1) + jitter(10) - pen(k), reason: `Joining ${st.ownerFacName} (${g.id === "greedy" ? "dodge taxes" : "start war"})` });
       }
@@ -101,8 +101,8 @@
     if (safe && scrap.length > 0) { const k = `sell:${curTile.col},${curTile.row}`; opts.push({ type: "sell_scrap", key: k, score: (55 + scrap.length * 14) * w.creds + (starvingSoon ? 35 : 0) + jitter(10) - pen(k), reason: `Cashing ${scrap.length} scrap` }); }
     if (gear.length > 0 && crawl.party.some((p) => !p.isFeral)) { const k = `equip:${curTile.col},${curTile.row}:${gear.length}`; opts.push({ type: "auto_equip", key: k, score: (52 + gear.length * 10) * w.gear + jitter(8) - pen(k), reason: "Equipping stash upgrades" }); }
 
-    const restThresh = g.id === "violent" ? 0.58 : g.id === "survive" ? 0.82 : 0.78;
-    if (crawl.food >= 2 && hpPct < restThresh) {
+    const restThresh = g.id === "violent" ? 0.65 : g.id === "survive" ? 0.72 : 0.68;
+    if (crawl.food >= 2 && hpPct < restThresh && (crawl.food >= 5 || hpPct < 0.50)) {
       const k = `rest:${curTile.col},${curTile.row}`;
       opts.push({ type: "rest", key: k, score: ((1 - hpPct) * 120 * w.survival) + (g.id === "violent" && hpPct < 0.45 ? 65 : 0) + (hpPct < 0.48 ? 50 : 0) + jitter(8) - pen(k), reason: `Resting (${Math.round(hpPct * 100)}% HP, ${crawl.food} food)` });
     }
@@ -122,7 +122,9 @@
     }
     if (!curTile.cleared && (safe ? Math.random() < 0.68 : true)) {
       const k = `fight:${curTile.col},${curTile.row}`;
-      opts.push({ type: "enter_skirmish", key: k, score: ((safe ? 30 : curTile.nodeType === "ruin" ? 62 : 42) * w.kills) + (hpPct < 0.42 ? -75 : hpPct < 0.60 ? -22 : 0) + (g.id === "survive" && hpPct >= 0.68 ? 28 : 0) + (criticalFood ? 36 : 0) + jitter(12) - pen(k), reason: safe ? "Contract skirmish" : `Sweeping ${curTile.name || "sector"}` });
+      const brokeBoost = crawl.creds < 55 ? 55 : 0;
+      const violentCool = (g.id === "violent" && hpPct < 0.68) ? -45 : 0;
+      opts.push({ type: "enter_skirmish", key: k, score: ((safe ? 42 : curTile.nodeType === "ruin" ? 62 : 42) * w.kills) + brokeBoost + violentCool + (hpPct < 0.42 ? -75 : hpPct < 0.60 ? -22 : 0) + (g.id === "survive" && hpPct >= 0.68 ? 28 : 0) + (criticalFood ? 36 : 0) + jitter(12) - pen(k), reason: safe ? "Contract skirmish" : `Sweeping ${curTile.name || "sector"}` });
     }
 
     for (const nb of neighbors) {
