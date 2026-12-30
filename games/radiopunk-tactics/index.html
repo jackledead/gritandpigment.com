@@ -331,7 +331,8 @@
         <aside class="wc-side">
           <div class="box">
             <div class="box-head"><span id="wc-node-name">Start Highrise</span><span id="wc-node-tag">SAFE</span></div>
-            <p id="wc-node-info" style="font-size:10px;line-height:1.45;color:#d6d0c1;margin-bottom:8px;">Click any glowing neighbor hex to travel.</p>
+            <p id="wc-node-info" style="font-size:10px;line-height:1.45;color:#d6d0c1;margin-bottom:6px;">Click any glowing neighbor hex to travel.</p>
+            <div id="wc-claims-box" style="font-size:9px;color:var(--acid);border:1px solid #35372e;background:#10110e;padding:5px;margin-bottom:7px;line-height:1.4;">Unclaimed Wasteland</div>
             <div style="display:grid;gap:5px;">
               <button id="wc-btn-enter" class="act" type="button">Take Contract Skirmish</button>
               <button id="wc-btn-loadout" type="button" style="background:var(--cyan);">Squad Loadout &amp; Stash</button>
@@ -519,6 +520,23 @@
     </div>
   </div>
 
+
+  <!-- PLANT A FLAG: FOUND NEW SETTLEMENT -->
+  <div id="flag-ov" class="ov hidden" style="z-index:72;">
+    <div class="ov-card" style="width:min(480px,100%);border-color:var(--acid);">
+      <div class="ov-head"><h1>Claim Wasteland Hex?</h1></div>
+      <div class="ov-body form-grid">
+        <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">You cleared this stretch. Plant your flag and leave 1 squadmate behind as Founding Warden to grow a new Outpost (unlocks investing, healing, garrisoning, and territory borders).</p>
+        <div class="form-row"><label for="flag-name">Outpost Name:</label><input id="flag-name" type="text" placeholder="New Rust" /></div>
+        <div class="form-row"><label for="flag-warden">Founding Warden:</label><select id="flag-warden"></select></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button id="flag-skip" type="button">Keep Moving</button>
+          <button id="flag-plant" class="act" type="button">Plant Flag &amp; Found</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/names.js"></script>
   <script src="js/ai_weights.js"></script>
   <script src="js/sim_runner.js"></script>
@@ -527,6 +545,7 @@
   <script src="js/campaign_sim.js"></script>
   <script src="js/settlements.js"></script>
   <script src="js/warbands.js"></script>
+  <script src="js/territory.js"></script>
   <script src="tactics.js"></script>
 </body>
 </html>

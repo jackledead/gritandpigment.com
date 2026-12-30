@@ -25,7 +25,7 @@
     return {
       id: `wb-${Date.now().toString(36)}-${(Math.random() * 9999) | 0}`,
       facId: facObj.id, facName: facObj.name, facCol: facObj.col,
-      leaderName: leaderProf.name, col, row, isRival: !!isRival,
+      leaderName: leaderProf.name, gangName: (window.RPTTerritory ? window.RPTTerritory.generateGangName() : "Raiders"), col, row, isRival: !!isRival,
       strength: squadCount * (22 + avgLv * 6),
       squads, defeated: false,
     };
@@ -87,7 +87,7 @@
           facId: wb.facId, facName: wb.facName,
           strength: wb.strength || 40, daysLeft: 3, maxDays: 3,
         };
-        logs.push(`${wb.leaderName}'s warband laid siege to ${st.name} (3 days)!`);
+        logs.push(`${wb.leaderName}'s ${wb.gangName || "warband"} laid siege to ${st.name} (3 days)!`);
       }
     }
     return logs;

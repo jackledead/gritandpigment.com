@@ -1,6 +1,90 @@
 // games/radiopunk-tactics/tactics.js
-// Core Hex Engine wired to RPTNames, RPTWeights & RPTSim
+// Hardened Hex Engine wired to RPTNames, RPTWeights, RPTSim, RPTProps, RPTSettlements, RPTWarbands, RPTSingleProps, RPTCampaignSim & RPTTerritory
 (function () {
+  // ---------- AUTO DEBUG ERROR CATCHER & VERBOSE LOG ----------
+  const debugLogs = [];
+  let debugErrCount = 0;
+  let debugBadgeEl = null, debugModalEl = null, debugPreEl = null;
+
+  function dbgStamp() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+  }
+  function dbgLog(level, msg, detail) {
+    const line = `[${dbgStamp()}] [${level}] ${msg}${detail ? "\n  " + detail : ""}`;
+    debugLogs.push(line);
+    if (debugLogs.length > 220) debugLogs.shift();
+    if (level === "ERR") {
+      debugErrCount++;
+      updateDebugBadge();
+    }
+    if (debugPreEl && debugModalEl && !debugModalEl.classList.contains("hidden")) {
+      debugPreEl.textContent = debugLogs.slice().reverse().join("\n");
+    }
+  }
+  function updateDebugBadge() {
+    if (!debugBadgeEl) return;
+    if (debugErrCount > 0) {
+      debugBadgeEl.textContent = `⚠ ERR (${debugErrCount})`;
+      debugBadgeEl.style.background = "#d82d22";
+      debugBadgeEl.style.color = "#fff";
+      debugBadgeEl.style.borderColor = "#d9ff3b";
+    } else {
+      debugBadgeEl.textContent = "LOG";
+      debugBadgeEl.style.background = "#1c1d19";
+      debugBadgeEl.style.color = "#9ba39a";
+      debugBadgeEl.style.borderColor = "#3a3c35";
+    }
+  }
+  function mountDebugUI() {
+    const top = document.querySelector(".top");
+    if (top && !document.getElementById("btn-dbg-log")) {
+      debugBadgeEl = document.createElement("button");
+      debugBadgeEl.id = "btn-dbg-log";
+      debugBadgeEl.type = "button";
+      debugBadgeEl.title = "Open verbose debug log / caught errors";
+      debugBadgeEl.style.cssText = "padding:3px 6px;font-size:9px;box-shadow:none;";
+      updateDebugBadge();
+      const sideBtn = document.getElementById("btn-side-toggle");
+      top.insertBefore(debugBadgeEl, sideBtn || null);
+      debugBadgeEl.onclick = () => {
+        if (!debugModalEl) return;
+        debugPreEl.textContent = debugLogs.slice().reverse().join("\n") || "No log entries yet.";
+        debugModalEl.classList.remove("hidden");
+      };
+    }
+    if (!document.getElementById("dbg-ov")) {
+      debugModalEl = document.createElement("div");
+      debugModalEl.id = "dbg-ov";
+      debugModalEl.className = "ov hidden";
+      debugModalEl.style.zIndex = "95";
+      debugModalEl.innerHTML = `<div class="ov-card" style="width:min(820px,100%);">
+        <div class="ov-head"><h1>Verbose Debug &amp; Error Log</h1>
+        <div style="display:flex;gap:6px;">
+          <button id="dbg-copy" class="act" type="button">Copy Log</button>
+          <button id="dbg-clear" type="button">Clear</button>
+          <button id="dbg-close" type="button">Close</button>
+        </div></div>
+        <div class="ov-body"><pre id="dbg-pre" style="background:#0c0d0a;color:#e8e4d8;border:2px solid #080807;padding:10px;max-height:58vh;overflow:auto;font-family:'Courier New',monospace;font-size:10px;white-space:pre-wrap;word-break:break-word;"></pre></div>
+      </div>`;
+      document.body.appendChild(debugModalEl);
+      debugPreEl = document.getElementById("dbg-pre");
+      document.getElementById("dbg-close").onclick = () => debugModalEl.classList.add("hidden");
+      document.getElementById("dbg-clear").onclick = () => { debugLogs.length = 0; debugErrCount = 0; updateDebugBadge(); debugPreEl.textContent = "Cleared."; };
+      document.getElementById("dbg-copy").onclick = () => {
+        const txt = debugLogs.join("\n");
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      };
+    }
+  }
+  window.addEventListener("error", (ev) => {
+    dbgLog("ERR", `${ev.message} (${(ev.filename || "").split("/").pop()}:${ev.lineno}:${ev.colno})`, ev.error?.stack || "");
+  });
+  window.addEventListener("unhandledrejection", (ev) => {
+    dbgLog("ERR", `Unhandled Promise: ${ev.reason?.message || ev.reason}`, ev.reason?.stack || "");
+  });
+  mountDebugUI();
+
   const N = window.RPTNames;
   const W = window.RPTWeights;
   const S = window.RPTSim;
@@ -9,6 +93,7 @@
   const WB = window.RPTWarbands;
   const SP = window.RPTSingleProps;
   const CS = window.RPTCampaignSim;
+  const TR = window.RPTTerritory;
 
   const DRAW_W = 42, DRAW_H = 26, RX = 21, RY = 13;
   const COL_STEP = 30.5, ROW_STEP = 25, LAYER_H = 8;
@@ -38,6 +123,7 @@
   ];
 
   const FISTS = { id: "fists", display_name: "Fists", role: "melee", range: 1, opt_range: 1, damage: 6, knockback: 1, value: 0, icon: "" };
+  const NON_WEAPON_LABELS = new Set(["Stray Shot", "Blast", "Burn", "Poison", "Thorns", "Gravity", "Fuel Barrel", "Acid Pool", "Fire", "Sump Tar", "Vine Trap"]);
 
   const HEX_BASE = "/games/radiopunk-tactics/assets/hextiles/";
   const FALLBACK_HEX_CATS = {
@@ -127,23 +213,18 @@
   let mode = "solo", gameOver = false, tutStep = -1, screenLoopTimer = null;
   let aiTimer = null, aiThinkEnd = 0, aiRoll = 3;
   let mpTurnTimerSec = 0, mpTurnEnd = 0, mpTimerInterval = null;
-  let reachCache = null;
-  let mapProps = [], activeGauntlet = null;
+  let reachCache = null, squadComms = {}, mapProps = [], activeGauntlet = null;
   let combatLoop = W.createLoopTracker(8), worldLoop = W.createLoopTracker(10);
 
-  // Input / Pan / Pinch state
   let keys = {}, spaceHeld = false, isDragging = false, dragBtn = -1, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
   const activePtrs = new Map();
   let pinchDist0 = 0;
 
-  // Network / World / Auto-Runner / Sim state
   let ws = null, mySlot = 0, cachedRooms = [];
-  let crawl = null, autoCrawl = false, autoCrawlTimer = null;
+  let crawl = null, autoCrawl = false, autoCrawlTimer = null, goAutoTimer = null;
   let pendingEncounter = null, pendingLaunchTile = null, loReturnBattle = false, loSelIdx = 0;
   let wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, shopStock = [];
-  let simActive = null; // Non-null only during headless 10-battle simulation
-  let lastSimMd = "";
-  let liveSim = null;
+  let simActive = null, liveSim = null, lastSimMd = "", _flagTargetTile = null;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
@@ -153,12 +234,19 @@
   const cloneObj = (o) => (o ? JSON.parse(JSON.stringify(o)) : null);
   const tAt = (c, r) => tiles[r * cols + c];
   const inB = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows;
+  const isBlockedTile = (t) => !t || t.wall || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10;
   const hexFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? HEX_CATS[cat][0] : "";
   const hexRandFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? pick(HEX_CATS[cat]) : "";
   const unitAt = (c, r) => units.find((u) => (u.hp > 0 || u.downed > 0) && u.col === c && u.row === r);
   const getActiveUnit = () => units.find((u) => u.id === selId && u.hp > 0) || null;
   const markDirty = () => { needsDraw = true; };
   const invalidateReach = () => { reachCache = null; };
+  const makeCommBucket = () => ({ focusId: null, reviveClaims: {}, nadeSpots: [] });
+  const getComm = (side) => {
+    const c = squadComms[side];
+    if (!c || !c.reviveClaims || !Array.isArray(c.nadeSpots)) squadComms[side] = makeCommBucket();
+    return squadComms[side];
+  };
   const itemVal = (it) => { if (!it) return 0; const raw = Number(it.value) || 20; return clamp(raw > 250 ? Math.round(60 + Math.sqrt(raw) * 3) : raw, 10, 180); };
   const pickBudgetItem = (roles, maxV) => {
     const p = ITEMS.filter((x) => roles.includes(x.role) && itemVal(x) <= maxV);
@@ -256,12 +344,16 @@
     if (!Array.isArray(crawl.worldLog)) crawl.worldLog = [];
     crawl.worldLog.push(`[D${crawl.day} ${String(crawl.hour).padStart(2, "0")}:00] ${msg}`);
     if (crawl.worldLog.length > 350) crawl.worldLog.shift();
+    if (!simActive) dbgLog("WORLD", msg);
   }
   function pushFeed(txt, col) {
     if (simActive) return;
-    const kf = document.getElementById("kill-feed"), div = document.createElement("div");
-    div.className = "kf-line"; div.style.borderLeftColor = col || "#d9ff3b"; div.textContent = txt;
-    kf.prepend(div); while (kf.children.length > 2) kf.lastChild.remove();
+    const kf = document.getElementById("kill-feed");
+    if (kf) {
+      const div = document.createElement("div");
+      div.className = "kf-line"; div.style.borderLeftColor = col || "#d9ff3b"; div.textContent = txt;
+      kf.prepend(div); while (kf.children.length > 2) kf.lastChild.remove();
+    }
   }
   function addFloat(col, row, txt, color) { if (simActive) return; const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0); floats.push({ x: p.cx, y: p.cy - 20, txt, col: color || "#f2ede2", life: 52 }); markDirty(); }
   function addRing(col, row, maxRad, color) { if (simActive || gfxTier >= 2) return; const p = hexCenterWorld(col, row, tAt(col, row).z); rings.push({ x: p.cx, y: p.cy, r: 8, maxR: maxRad, col, life: 22 }); markDirty(); }
@@ -332,20 +424,15 @@
     for (let i = 0; i < (sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34); i++) { const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0), t = tAt(pc, pr); if (t.kind !== 0 || t.wall) continue; if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; } else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; } }
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t = tAt(c, r); if (t.kind === 0 && !t.wall && hexNeighbors(c, r).some((n) => !tAt(n.col, n.row).wall && tAt(n.col, n.row).z >= t.z + 2)) { t.kind = 5; t.ov = tDirt; } }
     mapProps = P ? P.placePropsOnMap(sizeIdx === 0 ? 2 : sizeIdx === 1 ? 3 : 5, cols, rows, tAt, "broken_car_1") : [];
-    // Assign real full-color single_tile sprites + 6 biome-themed variants + tall 2.5D card trees
     if (SP) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const tt = tAt(c, r);
-        tt.spVar = (Math.random() * 6) | 0;
+        const tt = tAt(c, r); tt.spVar = (Math.random() * 6) | 0;
         if (tt.kind === 2) { tt.spKey = SP.pickForRole(biomeId, "cover"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 3) { tt.spKey = SP.pickForRole(biomeId, "explosive"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 6) { tt.spKey = SP.pickForRole(biomeId, "loot"); }
         else if (tt.kind === 0 && !tt.wall && Math.random() < 0.045) {
           const inCorner = (c < 7 || c > cols - 8) && (r < 7 || r > rows - 8);
-          if (!inCorner) {
-            if (Math.random() < 0.48) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
-            else { tt.spKey = SP.pickForRole(biomeId, "foliage"); }
-          }
+          if (!inCorner) { if (Math.random() < 0.48) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; } else { tt.spKey = SP.pickForRole(biomeId, "foliage"); } }
         }
       }
     }
@@ -373,7 +460,7 @@
       else if (t.kind === 3) { tc.fillStyle = "#d82d22"; tc.fillRect(ox - 6, oy - 11, 12, 14); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 6, oy - 11, 12, 14); tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 4, oy - 7, 8, 3); }
       else if (t.kind === 6) { tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10); }
     }
-    else if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
+    if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
   }
   function bakeAllTerrain() { if (simActive) return; const bio = BIOMES[biomeId] || BIOMES.shaft; terrainCtx.clearRect(0, 0, terrainCv.width, terrainCv.height); for (let r = 0; r < rows; r++) for (let p = 0; p <= 1; p++) for (let c = p; c < cols; c += 2) drawTileTo(terrainCtx, c, r, bio); markDirty(); }
   function rebakePatch(cc, cr) {
@@ -385,7 +472,7 @@
     terrainCtx.restore(); markDirty();
   }
 
-  // Roster builder (uses RPTNames & RPTWeights!)
+  // Roster builder
   function buildMemberProfile(facId, sp, level, budget, usedNames) {
     const meta = N.resolveSpriteMeta(sp), lv = level || 1, pers = N.rollPersonality(meta.isFeral);
     if (meta.isFeral) {
@@ -405,18 +492,16 @@
     const m = pickBudgetItem(["melee"], Math.max(20, Math.round(maxB * 0.25)));
     const n = cloneObj(pick(COLOR_NADES));
     const it0 = pickBudgetItem(["heal", "vice"], Math.max(20, maxB - itemVal(w) - itemVal(m)));
-    const name = N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames);
     return {
-      name, species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
-      level: lv, xp: 0, str: 5, dex: 5, con: 5,
-      hp: 28 + (lv - 1) * 3, maxHp: 28 + (lv - 1) * 3, skill: 4 + Math.floor((lv - 1) / 2), baseMove: 8,
+      name: N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames), species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
+      level: lv, xp: 0, str: 5, dex: 5, con: 5, hp: 28 + (lv - 1) * 3, maxHp: 28 + (lv - 1) * 3, skill: 4 + Math.floor((lv - 1) / 2), baseMove: 8,
       weapon: w, melee: m, nade: n, items: [it0, null, null], kills: 0,
     };
   }
   function findSpawnHex(bc, br, used) {
     for (let rad = 0; rad <= 12; rad++) for (let r = br - rad; r <= br + rad; r++) for (let c = bc - rad; c <= bc + rad; c++) {
       if (!inB(c, r) || used.has(`${c},${r}`)) continue; const t = tAt(c, r);
-      if (t.wall || t.kind === 2 || t.kind === 3 || t.kind === 4 || t.kind === 7) continue;
+      if (isBlockedTile(t) || t.kind === 4 || t.kind === 7) continue;
       used.add(`${c},${r}`); return { col: c, row: r };
     }
     return { col: clamp(bc, 1, cols - 2), row: clamp(br, 1, rows - 2) };
@@ -433,9 +518,8 @@
     const count = customList ? customList.length : (countOverride || 3);
     return Array.from({ length: count }, (_, i) => {
       const spot = findSpawnHex(bc, br, usedC);
-      let prof;
-      if (customList) prof = customList[i];
-      else { let sp = pick(pool); for (let k = 0; k < 12 && usedS.has(sp.img); k++) sp = pick(pool); usedS.add(sp.img); prof = buildMemberProfile(facObj.id, sp, avgLevel || 1, avgBudget || 100, usedN); }
+      let prof = customList ? customList[i] : null;
+      if (!prof) { let sp = pick(pool); for (let k = 0; k < 12 && usedS.has(sp.img); k++) sp = pick(pool); usedS.add(sp.img); prof = buildMemberProfile(facObj.id, sp, avgLevel || 1, avgBudget || 100, usedN); }
       getImg(prof.sprite, false);
       const p = hexCenterWorld(spot.col, spot.row, tAt(spot.col, spot.row).z);
       const itemSlots = (prof.items || [null, null, null]).slice(0, 3).map((it) => it ? cloneObj(it) : null);
@@ -448,20 +532,18 @@
         sprite: prof.sprite || "", col: spot.col, row: spot.row, drawX: p.cx, drawY: p.cy,
         level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
         hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
-        downed: 0, looted: false, ac: prof.isFeral ? 13 : 11, skill: prof.skill || 4, baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8,
-        movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
+        downed: 0, looted: false, ac: prof.ac || (prof.isFeral ? 13 : 11), dmgBonus: prof.dmgBonus || 0, skill: prof.skill || 4,
+        baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
-        items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: 6, maxAmmo: 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
+        items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
         aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
       if (!customList) {
         applyChiBalance(u, count);
-        /* crawl enemy pacing */
         if (mode === "crawl" && crawl && !activeGauntlet && side > 0) {
           const dm = crawl.day <= 3 ? 0.76 : 0.88;
-          u.maxHp = Math.max(12, Math.round(u.maxHp * dm));
-          u.hp = u.maxHp;
+          u.maxHp = Math.max(12, Math.round(u.maxHp * dm)); u.hp = u.maxHp;
         }
       }
       return u;
@@ -473,8 +555,16 @@
     u.xp = (u.xp || 0) + amt;
     while (u.xp >= 100) {
       u.xp -= 100; u.level = (u.level || 1) + 1;
-      if (u.isFeral) { u.maxHp += 6; u.hp = Math.min(u.maxHp, u.hp + 6); u.naturalAtk.damage += 2; if (u.level % 2 === 0) u.baseMove++; if (u.level % 3 === 0) u.barkPower++; u.str++; u.dex++; u.con++; }
-      else { u.maxHp += 3; u.hp = Math.min(u.maxHp, u.hp + 3); if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++; if (u.level % 2 === 0) u.skill++; }
+      if (u.isFeral) {
+        u.maxHp += 10; u.hp = Math.min(u.maxHp, u.hp + 10); u.naturalAtk.damage += 3; u.skill += 1;
+        if (u.level % 2 === 0) { u.baseMove++; u.ac += 1; u.barkPower += 1; }
+        u.str++; u.dex++; u.con++;
+      } else {
+        u.maxHp += 7; u.hp = Math.min(u.maxHp, u.hp + 7); u.skill += 1;
+        if (u.level % 2 === 0) u.dmgBonus = (u.dmgBonus || 0) + 2;
+        if (u.level % 3 === 0) { u.ac += 1; u.baseMove++; u.maxAmmo++; u.ammo = u.maxAmmo; }
+        if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++;
+      }
       addFloat(u.col, u.row, `LVL ${u.level}!`, "#d9ff3b"); pushFeed(`${u.name} leveled up to LV ${u.level}!`, "#d9ff3b");
     }
   }
@@ -507,7 +597,7 @@
       list.push(cur); const ct = tAt(cur.col, cur.row);
       for (const nb of hexNeighbors(cur.col, cur.row)) {
         const nt = tAt(nb.col, nb.row), occ = unitAt(nb.col, nb.row);
-        if (nt.wall || nt.kind === 2 || nt.kind === 3 || nt.kind === 9 || nt.kind === 10 || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
+        if (isBlockedTile(nt) || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
         const dz = nt.z - ct.z; if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
         const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1), ni = nb.row * cols + nb.col;
         if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; q.push({ col: nb.col, row: nb.row, c: nc }); }
@@ -518,7 +608,7 @@
 
   function simRecWeapon(name, field, amt) {
     const _sc = simActive || liveSim;
-    if (!_sc) return;
+    if (!_sc || !name || NON_WEAPON_LABELS.has(name)) return;
     const w = _sc.stats.weapons[name] || (_sc.stats.weapons[name] = { name, shots: 0, hits: 0, strays: 0, kills: 0, dmg: 0 });
     w[field] += amt || 1;
   }
@@ -563,6 +653,7 @@
         pr.destroyed = true;
         pr.cells.forEach((cl) => { const ct = tAt(cl.col, cl.row); ct.kind = 8; ct.propUid = null; ct.scorch = true; rebakePatch(cl.col, cl.row); });
         invalidateReach(); addFloat(c, r, `${pr.name.toUpperCase()} BOOM!`, "#d9ff3b");
+        const _rCb = simActive || liveSim; if (_rCb) { _rCb.row.carBooms = (_rCb.row.carBooms || 0) + 1; _rCb.stats.totals.carBooms = (_rCb.stats.totals.carBooms || 0) + 1; }
         if (pr.explodesAtZero) detonateBarrel(c, r, 1);
       } else addFloat(c, r, `WRECK -${dmg}`, "#c5b66e");
       markDirty(); return true;
@@ -578,7 +669,7 @@
     if (!tgt || tgt.hp <= 0) return;
     const sa = hexCenterWorld(sc, sr, 0), ta = hexCenterWorld(tgt.col, tgt.row, 0), dx = ta.cx - sa.cx, dy = ta.cy - sa.cy;
     let best = null, bd = -999;
-    for (const nb of hexNeighbors(tgt.col, tgt.row)) { const nt = tAt(nb.col, nb.row); if (nt.wall || nt.kind === 2 || nt.kind === 3 || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue; const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy; if (dt > bd) { bd = dt; best = nb; } }
+    for (const nb of hexNeighbors(tgt.col, tgt.row)) { const nt = tAt(nb.col, nb.row); if (isBlockedTile(nt) || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue; const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy; if (dt > bd) { bd = dt; best = nb; } }
     if (!best) return;
     const drop = tAt(tgt.col, tgt.row).z - tAt(best.col, best.row).z; tgt.col = best.col; tgt.row = best.row; invalidateReach();
     if (drop >= 1) { const _rFl = simActive || liveSim; if (_rFl) { _rFl.row.falls++; _rFl.stats.totals.falls++; } damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b"); }
@@ -597,12 +688,10 @@
       u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
       if (attacker) {
         attacker.kills = (attacker.kills || 0) + 1; attacker._simDowns = (attacker._simDowns || 0) + 1;
-        grantXp(attacker, 35); const _lRow = simActive ? simActive.row : liveSim?.row;
+        grantXp(attacker, 35);
         const isNade = COLOR_NADES.some((cn) => cn.name === wepName);
         if (isNade) simRecGrenade(wepName, "kills", 1); else simRecWeapon(wepName, "kills", 1);
-        if (!simActive && mode === "crawl" && attacker.side === 0 && crawl?.goal?.id === "violent") {
-          pushFeed(W.violentAffirmation(1, false), "#d82d22");
-        }
+        if (!simActive && mode === "crawl" && attacker.side === 0 && crawl?.goal?.id === "violent") pushFeed(W.violentAffirmation(1, false), "#d82d22");
       }
     } else { beep(210, 0.07, "square"); pushFeed(`${srcName} hit ${u.name} -${dmg} (${wepName})`, col || "#d9ff3b"); }
     markDirty();
@@ -644,9 +733,9 @@
     beep(nade.color === "blue" ? 640 : 85, 0.22, nade.color === "blue" ? "sine" : "sawtooth"); addSparks(p.cx, p.cy - 6, nade.hex, 16);
     if (nade.color === "blue") {
       const orig = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z); addSparks(orig.cx, orig.cy - 10, "#21cbc2", 14);
-      const t = tAt(cc, cr); if (t.kind === 2 || t.kind === 3) damageTileProp(cc, cr, 14);
+      const t = tAt(cc, cr); if (t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) damageTileProp(cc, cr, 14);
       const v = unitAt(cc, cr); if (v && v.id !== u.id) { damageUnit(v, 10, u.name, nade.name, "#21cbc2", u); simRecGrenade(nade.name, "dmg", 10); simRecGrenade(nade.name, "hits", 1); }
-      let land = (!t.wall && t.kind !== 2 && t.kind !== 3 && (!unitAt(cc, cr) || unitAt(cc, cr).hp <= 0)) ? { col: cc, row: cr } : hexNeighbors(cc, cr).find((n) => { const nt = tAt(n.col, n.row); return !nt.wall && nt.kind !== 2 && nt.kind !== 3 && !unitAt(n.col, n.row); });
+      let land = (!isBlockedTile(t) && (!unitAt(cc, cr) || unitAt(cc, cr).hp <= 0)) ? { col: cc, row: cr } : hexNeighbors(cc, cr).find((n) => !isBlockedTile(tAt(n.col, n.row)) && !unitAt(n.col, n.row));
       if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; checkCorpseLoot(u); }
       u.aimBuff += 1; addFloat(u.col, u.row, "BLINK +1 AIM", "#21cbc2"); addRing(u.col, u.row, 48, "#21cbc2"); focusTile(u.col, u.row);
     } else if (nade.color === "green") {
@@ -661,7 +750,7 @@
         const t = tAt(h.col, h.row);
         if (nade.color === "yellow") { t.hz = 1; t.hzTurns = 4; t.scorch = true; }
         if (nade.color === "black") { t.hz = 2; t.hzTurns = 4; }
-        if (t.kind === 2 || t.kind === 3) damageTileProp(h.col, h.row, 20);
+        if (t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) damageTileProp(h.col, h.row, 20);
         const v = unitAt(h.col, h.row);
         if (v && v.side !== u.side) {
           damageUnit(v, nade.dmg, u.name, nade.name, nade.hex, u); dealt += nade.dmg; simRecGrenade(nade.name, "dmg", nade.dmg); simRecGrenade(nade.name, "hits", 1);
@@ -684,7 +773,7 @@
     if (t.kind === 4) damageUnit(u, 4, "Acid Pool", "Burn", "#52ff96");
     if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
     if (t.hz === 2) { u.poison = Math.max(u.poison, 2); addFloat(tc, tr, "POISONED", "#8c44cc"); }
-    if (t.kind === 6) { t.kind = 0; u.ammo = u.maxAmmo; if (!u.isFeral && u.nade) u.nadeUses++; for (let i = 0; i < 3; i++) if (u.items[i]) u.itemUses[i]++; rebakePatch(tc, tr); if (!simActive && mode === "crawl" && crawl) crawl.creds += 18; pushFeed(`${u.name} looted cache!`, "#d9ff3b"); beep(620, 0.1, "sine"); }
+    if (t.kind === 6) { t.kind = 0; t.spKey = ""; u.ammo = u.maxAmmo; if (!u.isFeral && u.nade) u.nadeUses++; for (let i = 0; i < 3; i++) if (u.items[i]) u.itemUses[i]++; rebakePatch(tc, tr); if (!simActive && mode === "crawl" && crawl) crawl.creds += 18; pushFeed(`${u.name} looted cache!`, "#d9ff3b"); beep(620, 0.1, "sine"); }
     checkCorpseLoot(u);
     if (tutStep === 0) setTutStep(1);
     focusTile(tc, tr); if (broadcast) sendNet({ t: "move", id: u.id, x: tc, y: tr });
@@ -701,16 +790,15 @@
     if (d <= 1 && tgt && tgt.side !== u.side) {
       const m = activeMelee(u); u.canAttack = false; simRecWeapon(m.display_name, "shots", 1); simRecWeapon(m.display_name, "hits", 1); simRecWeapon(m.display_name, "dmg", m.damage);
       if (simActive || liveSim) { const _r = simActive || liveSim; _r.row.shots++; _r.row.hits++; }
-      damageUnit(tgt, m.damage, u.name, m.display_name, u.colHex, u);
+      damageUnit(tgt, m.damage + (u.dmgBonus || 0), u.name, m.display_name, u.colHex, u);
       if (m.knockback) applyKnockback(tgt, u.col, u.row);
       if (tutStep === 1) setTutStep(2); if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: 20 });
       checkWin(); refreshMaybe(); return;
     }
     if (u.isFeral || !u.weapon) {
       const dr = Math.max(5, Math.round(u.baseMove * 0.65));
-      if (u.isFeral && getReach(u, dr).dist[tr * cols + tc] <= dr && !tgt && !tAt(tc, tr).wall) {
+      if (u.isFeral && getReach(u, dr).dist[tr * cols + tc] <= dr && !tgt && !isBlockedTile(tAt(tc, tr))) {
         doMove(u, tc, tr, broadcast, true);
-        /* free lunge bite */
         const adjFoe = units.find((f) => f.side !== u.side && f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1);
         if (adjFoe) {
           const ld = Math.max(6, Math.round(u.naturalAtk.damage * 0.85));
@@ -734,7 +822,7 @@
         const _rH = simActive || liveSim; if (_rH) _rH.row.hits++;
         simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", u.weapon.damage);
         fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
-          damageUnit(tgt, u.weapon.damage, u.name, u.weapon.display_name, u.colHex, u);
+          damageUnit(tgt, u.weapon.damage + (u.dmgBonus || 0), u.name, u.weapon.display_name, u.colHex, u);
           if (u.weapon.knockback) applyKnockback(tgt, u.col, u.row);
           if (u.ammo === 0) u.ammo = u.maxAmmo;
           checkWin(); refreshMaybe();
@@ -790,7 +878,7 @@
   function clearTimers() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     if (screenLoopTimer) { clearTimeout(screenLoopTimer); screenLoopTimer = null; }
-    aiThinkEnd = 0; if (!simActive) document.getElementById("think-pill").classList.remove("show");
+    aiThinkEnd = 0; if (!simActive) document.getElementById("think-pill")?.classList.remove("show");
   }
   function tickHazardsRound() {
     const ignite = [], dirty = [];
@@ -804,7 +892,9 @@
   function endTurn(broadcast) {
     if (gameOver) return;
     clearTimers(); invalidateReach();
-    activeSide = (activeSide + 1) % nFactions; if (activeSide === 0) { turn++; tickHazardsRound(); }
+    activeSide = (activeSide + 1) % nFactions;
+    squadComms[activeSide] = makeCommBucket();
+    if (activeSide === 0) { turn++; tickHazardsRound(); }
     units.filter((u) => u.side === activeSide).forEach((u) => {
       if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
       if (u.hp <= 0) return;
@@ -838,29 +928,63 @@
     refreshUI(); markDirty();
     aiTimer = setTimeout(() => {
       if (matchId !== myMatch || gameOver) return;
-      aiThinkEnd = 0; document.getElementById("think-pill").classList.remove("show");
-      executeAiUnit(u, aiRoll);
+      aiThinkEnd = 0; document.getElementById("think-pill")?.classList.remove("show");
+      try { executeAiUnit(u, aiRoll); }
+      catch (err) { dbgLog("ERR", `AI error (${u.name}): ${err.message}`, err.stack || ""); }
       aiTimer = setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx + 1); }, isSpectating() ? 780 : 300);
     }, waitMs);
   }
+
   function executeAiUnit(u, iqRoll) {
     if (!u || u.hp <= 0 || gameOver) return;
     const foes = units.filter((f) => f.side !== u.side && f.hp > 0); if (!foes.length) return;
+    const comm = getComm(u.side);
+    const nearAllies = units.filter((a) => a.side === u.side && a.id !== u.id && a.hp > 0 && hexDist(u.col, u.row, a.col, a.row) <= 7);
+    const talkRatio = nearAllies.reduce((s, a) => s + clamp(1 - hexDist(u.col, u.row, a.col, a.row) / 9, 0.2, 1), 0);
+    const hpPct = u.hp / Math.max(1, u.maxHp);
+    const gId = (u.side === 0 && crawl?.goal?.id) || "";
+    const smart = iqRoll >= 4 || talkRatio >= 1.2;
+    const mildNoise = iqRoll <= 2;
+
     foes.sort((a, b) => hexDist(u.col, u.row, a.col, a.row) - hexDist(u.col, u.row, b.col, b.row));
-    const impulsive = iqRoll <= 2, smart = iqRoll >= 5;
-    const tgt = impulsive ? pick(foes) : (smart ? foes.slice().sort((a, b) => a.hp - b.hp)[0] : foes[0]);
-    const gIdHeal = (u.side === 0 && crawl?.goal?.id) || "";
-    if (!impulsive && W.shouldUnitHealNow(u, gIdHeal) && u.canItem && u.items.some((x, i) => x && x.role === "heal" && u.itemUses[i] > 0)) doItemOrRevive(u, u.col, u.row, false);
-    const reach = getReach(u), dTgt = hexDist(u.col, u.row, tgt.col, tgt.row);
-    const downedAlly = units.find((a) => a.side === u.side && a.downed > 0 && !a.looted);
-    if ((smart || u.personality === "mercy") && downedAlly && u.canMoveOrNade && u.canItem && u.items.some((x, i) => x && u.itemUses[i] > 0)) {
-      const rSpot = hexNeighbors(downedAlly.col, downedAlly.row).find((n) => reach.dist[n.row * cols + n.col] <= u.moveRange);
-      if (rSpot) { doMove(u, rSpot.col, rSpot.row, false); doItemOrRevive(u, downedAlly.col, downedAlly.row, false); }
+    let tgt = foes[0];
+    const focused = comm.focusId ? foes.find((f) => f.id === comm.focusId) : null;
+    if (focused && (talkRatio >= 0.4 || smart)) tgt = focused;
+    else if (smart) tgt = foes.slice().sort((a, b) => (a.hp - b.hp) * 1.4 + (hexDist(u.col, u.row, a.col, a.row) - hexDist(u.col, u.row, b.col, b.row)))[0];
+    comm.focusId = tgt.id;
+
+    // 1. Heal when wounded
+    const healThreshold = gId === "violent" ? 0.45 : gId === "survive" ? 0.68 : 0.56;
+    if (hpPct <= healThreshold && u.canItem && u.items.some((x, i) => x && x.role === "heal" && u.itemUses[i] > 0)) {
+      doItemOrRevive(u, u.col, u.row, false);
     }
+
+    const reach = getReach(u);
+    // 2. Priority ally revive
+    const downedAllies = units.filter((a) => a.side === u.side && a.downed > 0 && !a.looted && (!comm.reviveClaims[a.id] || comm.reviveClaims[a.id] === u.id));
+    downedAllies.sort((a, b) => a.downed - b.downed);
+    if (downedAllies.length && u.canItem && u.canMoveOrNade) {
+      const da = downedAllies[0];
+      const rSpot = hexNeighbors(da.col, da.row).find((n) => reach.dist[n.row * cols + n.col] <= u.moveRange);
+      if (rSpot) {
+        comm.reviveClaims[da.id] = u.id;
+        if (rSpot.col !== u.col || rSpot.row !== u.row) doMove(u, rSpot.col, rSpot.row, false);
+        doItemOrRevive(u, da.col, da.row, false);
+        if (!simActive && nearAllies.length && Math.random() < 0.45) addFloat(u.col, u.row, "GOT YOU!", "#52ff96");
+      } else if (!u.isFeral && u.nade?.color === "blue" && u.nadeUses > 0 && hexDist(u.col, u.row, da.col, da.row) <= 12) {
+        const land = hexNeighbors(da.col, da.row).find((n) => !isBlockedTile(tAt(n.col, n.row)));
+        if (land) { comm.reviveClaims[da.id] = u.id; detonateNade(u, land.col, land.row, u.nade, false); doItemOrRevive(u, da.col, da.row, false); }
+      }
+    }
+
+    const dTgt = hexDist(u.col, u.row, tgt.col, tgt.row);
+    // 3. Feral branch
     if (u.isFeral) {
-      if (!u.barkUsed && dTgt <= 7 && (impulsive || smart || Math.random() < 0.55)) doBark(u, false);
+      if (!u.barkUsed && dTgt <= 7) doBark(u, false);
       if (u.canMoveOrNade && reach.list.length) {
-        let best = null, bd = 999; for (const nd of reach.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < bd) { bd = df; best = nd; } }
+        const lootHex = reach.list.find((nd) => tAt(nd.col, nd.row).kind === 6 && hexDist(nd.col, nd.row, tgt.col, tgt.row) <= dTgt + 2);
+        let best = lootHex || null, bd = 999;
+        if (!best) for (const nd of reach.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < bd) { bd = df; best = nd; } }
         if (best && (best.col !== u.col || best.row !== u.row)) doMove(u, best.col, best.row, false, false);
       }
       if (u.canAttack) {
@@ -870,38 +994,67 @@
       }
       return;
     }
-    const wantNade = u.canMoveOrNade && u.nade && u.nadeUses > 0 && dTgt <= 12 && (
-      (impulsive && Math.random() < 0.45) ||
-      (smart && (u.nade.color === "green" || u.nade.color === "blue" || foes.some((f) => f.id !== tgt.id && hexDist(f.col, f.row, tgt.col, tgt.row) <= 1))) ||
-      (!impulsive && !smart && Math.random() < 0.25)
-    );
-    if (wantNade && !(u.nade.color === "blue" && tAt(tgt.col, tgt.row).wall)) detonateNade(u, tgt.col, tgt.row, u.nade, false);
-    else if (u.canMoveOrNade && reach.list.length) {
-      const cap = impulsive ? 14 : smart ? 60 : 28, pool = reach.list, gId = (u.side === 0 && crawl?.goal?.id) || "";
+
+    // 4. Tactical grenade foreplay before moving/shooting
+    if (u.canMoveOrNade && u.nade && u.nadeUses > 0 && dTgt <= 12) {
+      const nc = u.nade.color;
+      const clusterHit = foes.some((f) => f.id !== tgt.id && hexDist(f.col, f.row, tgt.col, tgt.row) <= 1);
+      const tgtCover = coverBonus(tgt.col, tgt.row, u.col, u.row) > 0;
+      const nearExpl = hexNeighbors(tgt.col, tgt.row).some((h) => tAt(h.col, h.row).kind === 3 || tAt(h.col, h.row).kind === 9);
+      let throwSpot = null;
+      if (nc === "green") {
+        const hurtAlly = nearAllies.find((a) => a.hp / Math.max(1, a.maxHp) < 0.72 && hexDist(u.col, u.row, a.col, a.row) <= 12);
+        if (hurtAlly && dTgt <= 14) throwSpot = { col: hurtAlly.col, row: hurtAlly.row };
+        else if (clusterHit || Math.random() < 0.55) throwSpot = { col: tgt.col, row: tgt.row };
+      } else if (nc === "blue" && !tAt(tgt.col, tgt.row).wall) {
+        if (tgt.hp <= 12 || dTgt <= 8 || Math.random() < 0.45) throwSpot = { col: tgt.col, row: tgt.row };
+      } else if (clusterHit || tgtCover || nearExpl || Math.random() < (mildNoise ? 0.55 : 0.42)) {
+        throwSpot = { col: tgt.col, row: tgt.row };
+      }
+      if (throwSpot && !(nc === "blue" && tAt(throwSpot.col, throwSpot.row).wall)) {
+        comm.nadeSpots.push(throwSpot);
+        detonateNade(u, throwSpot.col, throwSpot.row, u.nade, false);
+        if (!simActive && nearAllies.length && Math.random() < 0.4) addFloat(u.col, u.row, "FRAG OUT!", u.nade.hex);
+      }
+    }
+
+    // 5. Smart Move (grab reachable loot, stay out of buddy nade zones)
+    if (u.canMoveOrNade && reach.list.length) {
+      const cap = smart ? 68 : 34, pool = reach.list;
       let bc = u.col, br = u.row, best = -9999;
       for (let i = 0; i < Math.min(cap, pool.length); i++) {
         const nd = pool.length <= cap ? pool[i] : pick(pool), t = tAt(nd.col, nd.row);
-        const sc = W.scoreCombatTile({
+        let sc = W.scoreCombatTile({
           t: { z: t.z, kind: t.kind, hz: t.hz, sameSide: t.hzSide === u.side },
           distToFoe: hexDist(nd.col, nd.row, tgt.col, tgt.row),
           optRange: Math.round(((u.weapon?.opt_range) || 7) * RANGE_MULT),
           cover: coverBonus(nd.col, nd.row, tgt.col, tgt.row),
           hasLoS: hasLoS(nd.col, nd.row, tgt.col, tgt.row),
-          impulsive, smart, personality: u.personality, goalId: gId, hpPct: u.hp / Math.max(1, u.maxHp), repeatCount: W.countRecent(combatLoop, `${u.id}:${nd.col},${nd.row}`),
+          impulsive: false, smart, personality: u.personality, goalId: gId,
+          hpPct, repeatCount: W.countRecent(combatLoop, `${u.id}:${nd.col},${nd.row}`),
         });
+        if (t.kind === 6) sc += 26;
+        if (nearAllies.length && hexDist(nd.col, nd.row, nearAllies[0].col, nearAllies[0].row) <= 4) sc += 2.5;
+        if (comm.nadeSpots.some((ns) => hexDist(nd.col, nd.row, ns.col, ns.row) <= 1)) sc -= 18;
+        if (mildNoise) sc += (Math.random() - 0.5) * 3.5;
         if (sc > best) { best = sc; bc = nd.col; br = nd.row; }
       }
       if (bc !== u.col || br !== u.row) { W.recordChoice(combatLoop, `${u.id}:${bc},${br}`); doMove(u, bc, br, false); }
     }
+
+    // 6. Focus-fire or blow barrels/cars beside foes
     if (smart && u.canAttack) {
       const boom = hexNeighbors(tgt.col, tgt.row).find((h) => { const ht = tAt(h.col, h.row); return (ht.kind === 3 || ht.kind === 9) && hexDist(u.col, u.row, h.col, h.row) <= calcEffMaxRange(u, ht.z) && hasLoS(u.col, u.row, h.col, h.row); });
       if (boom) { doAttack(u, boom.col, boom.row, false); return; }
     }
     if (u.canAttack) {
-      const shot = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
+      const shot = (tgt.hp > 0 && hexDist(u.col, u.row, tgt.col, tgt.row) <= calcEffMaxRange(u, tAt(tgt.col, tgt.row).z) && hasLoS(u.col, u.row, tgt.col, tgt.row))
+        ? tgt
+        : foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
       if (shot) doAttack(u, shot.col, shot.row, false);
     }
   }
+
   function checkWin() {
     if (gameOver) return;
     const aliveSides = new Set(units.filter((u) => u.hp > 0).map((u) => u.side));
@@ -940,7 +1093,6 @@
     document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
     document.getElementById("btn-end").disabled = !human;
 
-    // Tab-cycle nudge toast when active unit spent all 3 pips
     const nudge = document.getElementById("tab-nudge");
     if (human && sel && !sel.canMoveOrNade && !sel.canAttack && !sel.canItem) {
       const more = units.some((u) => u.side === activeSide && u.id !== sel.id && u.hp > 0 && (u.canMoveOrNade || u.canAttack || u.canItem));
@@ -964,13 +1116,14 @@
       if (sel.acBuff > 0) tags.push(`<span class="st-tag good">+${sel.acBuff} AC</span>`);
       if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
+      if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
       document.getElementById("act-status").innerHTML = tags.join("");
       const gl = (it, x) => `<div class="gear-line">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "Unarmed")} ${x || ""}</span></div>`;
       if (sel.isFeral) {
         document.getElementById("act-gear").innerHTML = gl(sel.naturalAtk, `(${sel.naturalAtk.damage} dmg)`) + `<div class="gear-line"><span>${esc(sel.vocal)}: -${sel.barkPower} AC (7 hex)</span></div>`;
         document.getElementById("act-items-bar").innerHTML = "";
       } else {
-        document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage} dmg)` : "");
+        document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage + (sel.dmgBonus || 0)} dmg)` : "");
         document.getElementById("act-items-bar").innerHTML = sel.items.map((it, idx) => {
           const ok = it && sel.itemUses[idx] > 0;
           return `<button type="button" class="itm-slot${idx === selItemIdx ? " sel" : ""}" data-islot="${idx}" ${!ok ? "disabled" : ""}>${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it ? N.shortItemLabel(it.display_name) : "Empty")}</span></button>`;
@@ -1036,7 +1189,7 @@
   }
 
   function draw(tNow) {
-    requestAnimationFrame(draw); updateFps(tNow); // true rAF rate
+    requestAnimationFrame(draw); updateFps(tNow);
     const minInt = (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
     if (minInt && tNow - lastTickMs < minInt) return; lastTickMs = tNow;
     const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
@@ -1062,8 +1215,7 @@
     const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: u.drawY, u }));
     if (SP && !simActive) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const tt = tAt(c, r);
-        if (!tt.spKey) continue;
+        const tt = tAt(c, r); if (!tt.spKey) continue;
         const p = hexCenterWorld(c, r, tt.z);
         drawItems.push({ kind: "sprop", sortY: tt.kind === 8 || tt.spKey === "grasses" ? p.cy - 20 : p.cy - 1, tt, p });
       }
@@ -1072,8 +1224,7 @@
       for (const pr of mapProps) {
         if (pr.destroyed) continue;
         const pts = pr.cells.map((cl) => hexCenterWorld(cl.col, cl.row, tAt(cl.col, cl.row).z));
-        const maxY = Math.max(...pts.map((p) => p.cy));
-        drawItems.push({ kind: "prop", sortY: maxY - 2, pr, pts });
+        drawItems.push({ kind: "prop", sortY: Math.max(...pts.map((p) => p.cy)) - 2, pr, pts });
       }
     }
     drawItems.sort((a, b) => a.sortY - b.sortY);
@@ -1082,21 +1233,11 @@
       if (di.kind === "unit") { if (drawUnit(di.u, tNow)) anyMv = true; }
       else if (di.kind === "sprop") {
         const def = SP.PROPS[di.tt.spKey], st = SP.getVariantStamp(di.tt.spKey, biomeId, di.tt.spVar);
-        if (def && st) {
-          const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width));
-          // Tall 2.5D card trees anchor trunk dead-center on tile bottom; canopy rises tall above units!
-          const anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0));
-          ctx.drawImage(st, di.p.cx - dw * 0.5, anchorY, dw, dh);
-        }
-      }
-      else {
-        const st = P.getPropStamp(di.pr, [0.55, 0.65, 0.75]);
-        const cx = di.pts.reduce((a, p) => a + p.cx, 0) / di.pts.length;
-        const cy = di.pts.reduce((a, p) => a + p.cy, 0) / di.pts.length;
-        if (st) {
-          const def = P.PROP_DEFS[di.pr.defId], dw = DRAW_W * 2.05 * (def?.drawScale || 1), dh = dw * (st.height / Math.max(1, st.width));
-          ctx.drawImage(st, cx - dw * 0.5, cy - dh * 0.58 + (def?.yOffset || 0), dw, dh);
-        } else { ctx.fillStyle = "#5a2a24"; ctx.fillRect(cx - 28, cy - 18, 56, 36); }
+        if (def && st) { const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width)), anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0)); ctx.drawImage(st, di.p.cx - dw * 0.5, anchorY, dw, dh); }
+      } else {
+        const st = P.getPropStamp(di.pr, [0.55, 0.65, 0.75]), cx = di.pts.reduce((a, p) => a + p.cx, 0) / di.pts.length, cy = di.pts.reduce((a, p) => a + p.cy, 0) / di.pts.length;
+        if (st) { const def = P.PROP_DEFS[di.pr.defId], dw = DRAW_W * 2.05 * (def?.drawScale || 1), dh = dw * (st.height / Math.max(1, st.width)); ctx.drawImage(st, cx - dw * 0.5, cy - dh * 0.58 + (def?.yOffset || 0), dw, dh); }
+        else { ctx.fillStyle = "#5a2a24"; ctx.fillRect(cx - 28, cy - 18, 56, 36); }
       }
     }
     if (anyMv) needsDraw = true;
@@ -1139,34 +1280,28 @@
   const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
   function updateHoverMsg() {
     if (tutStep >= 0 || !hover || isSpectating() || !tiles.length) return;
-    const t = tAt(hover.col, hover.row), names = ["Ground", "Wall", "Crate Cover", "Fuel Barrel", "Acid Pool", "Ramp", "Loot Cache", "Water", "Rubble"];
+    const t = tAt(hover.col, hover.row), names = ["Ground", "Wall", "Crate Cover", "Fuel Barrel", "Acid Pool", "Ramp", "Loot Cache", "Water", "Rubble", "Wrecked Car", "Tree"];
     let msg = `(${hover.col},${hover.row}) ${names[t.kind] || "Ground"} · Z${t.z}${t.hz === 1 ? " · FIRE" : t.hz === 2 ? " · SUMP TAR" : t.hz === 3 ? " · VINE TRAP" : ""}`;
     const sel = getActiveUnit(), tgt = unitAt(hover.col, hover.row);
     if (sel && tgt && tgt.side !== activeSide && tgt.hp > 0) { const o = calcShotOdds(sel, tgt), inR = sel.isFeral ? o.dist <= 1 : o.dist <= calcEffMaxRange(sel, t.z); msg += inR ? (o.isMelee ? " · Melee 100%" : ` · Aim ${o.pct}% (${o.dist} hex)`) : ` · Out of range (${o.dist} hex)`; }
     document.getElementById("bot-msg").textContent = msg;
   }
 
-  // Crisp Pan (Space+Drag, Middle-Mouse, Left-Drag) & Pinch-Zoom (Android/Touch!)
+  // Pan & Pinch-Zoom
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
   cv.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
   cv.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
   cv.addEventListener("pointerdown", (e) => {
     if (e.button === 1) e.preventDefault();
     activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (activePtrs.size === 2) {
-      const pts = Array.from(activePtrs.values()); pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-      isDragging = true; return;
-    }
+    if (activePtrs.size === 2) { const pts = Array.from(activePtrs.values()); pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1; isDragging = true; return; }
     dragBtn = e.button; isDragging = false; lastPtr = downPtr = { x: e.clientX, y: e.clientY };
     if (spaceHeld || dragBtn === 1 || dragBtn === 2) cv.classList.add("panning");
     cv.setPointerCapture(e.pointerId);
   });
   cv.addEventListener("pointermove", (e) => {
     if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (activePtrs.size === 2) {
-      const pts = Array.from(activePtrs.values()), d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-      setZoom(zoom * (d / pinchDist0)); pinchDist0 = d; return;
-    }
+    if (activePtrs.size === 2) { const pts = Array.from(activePtrs.values()), d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1; setZoom(zoom * (d / pinchDist0)); pinchDist0 = d; return; }
     const r = cv.getBoundingClientRect();
     if (activePtrs.size === 1 && (spaceHeld || dragBtn === 1 || dragBtn === 2 || Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) > 7)) {
       isDragging = true; cv.classList.add("panning");
@@ -1186,23 +1321,15 @@
   cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
   cv.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY > 0 ? 0.9 : 1.1)); }, { passive: false });
 
-  // Double-Confirm Possess Squad Takeover
-  function openPossessPrompt() {
-    const u = getActiveUnit();
-    document.getElementById("pos1-msg").textContent = `Take manual control of ${u ? u.facName : (crawl?.facName || "this squad")}?`;
-    document.getElementById("possess-ov-1").classList.remove("hidden");
-  }
+  // Double-Confirm Possess Squad
+  function openPossessPrompt() { const u = getActiveUnit(); document.getElementById("pos1-msg").textContent = `Take manual control of ${u ? u.facName : (crawl?.facName || "this squad")}?`; document.getElementById("possess-ov-1").classList.remove("hidden"); }
   function executePossession() {
     clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    autoCrawl = false;
-    if (mode === "screen") mode = "solo";
-    document.getElementById("possess-ov-1").classList.add("hidden");
-    document.getElementById("possess-ov-2").classList.add("hidden");
-    document.getElementById("wc-btn-auto").textContent = "Auto: OFF";
-    document.getElementById("wc-btn-possess").style.display = "none";
-    const f = units.find((u) => u.side === activeSide && u.hp > 0);
-    if (f) { selId = f.id; focusTile(f.col, f.row); }
-    pushFeed("Squad possessed! You are in command.", "#21cbc2");
+    autoCrawl = false; if (mode === "screen") mode = "solo";
+    document.getElementById("possess-ov-1").classList.add("hidden"); document.getElementById("possess-ov-2").classList.add("hidden");
+    document.getElementById("wc-btn-auto").textContent = "Auto: OFF"; document.getElementById("wc-btn-possess").style.display = "none";
+    const f = units.find((u) => u.side === activeSide && u.hp > 0); if (f) { selId = f.id; focusTile(f.col, f.row); }
+    pushFeed("Squad possessed! You are in command.", "#21cbc2"); dbgLog("INFO", "Player possessed active AI squad");
     refreshUI(); if (crawl) refreshWorldUI(); markDirty();
   }
 
@@ -1244,6 +1371,15 @@
   const saveCrawl = () => { if (!crawl) return; try { localStorage.setItem(WORLD_SAVE_KEY, JSON.stringify(crawl)); updateCrawlSaveInfo(); } catch (_) {} };
   const loadCrawl = () => { try { const r = localStorage.getItem(WORLD_SAVE_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } };
   const wcTile = (c, r) => crawl.tiles[r * WC_COLS + c];
+  function ensureCrawlStructs(c) {
+    if (!c) return;
+    if (!Array.isArray(c.stash)) c.stash = [];
+    if (!Array.isArray(c.worldLog)) c.worldLog = [];
+    if (!c.goal) c.goal = W.rollSquadGoal(c.facId, c.party);
+    if (ST) ST.initSettlements(c, FACTIONS);
+    if (WB) WB.initWarbands(c, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+    if (TR) TR.initClaims(c, WC_COLS, WC_ROWS, neighborsIn);
+  }
   function updateCrawlSaveInfo() { const s = loadCrawl(); document.getElementById("wc-cont").disabled = !(s && s.party?.length); document.getElementById("wc-save-info").textContent = s?.party?.length ? `Saved: Day ${s.day}, ${s.party.length} fighters, ${s.creds} V, Goal: ${s.goal?.label || "Survive"}.` : "No local crawl save yet."; }
 
   function newCrawl(facId, startAuto) {
@@ -1264,9 +1400,9 @@
     }
     const st = wTiles[5 * WC_COLS + 2]; st.nodeType = "highrise"; st.name = "Start Highrise"; st.danger = 0; st.ov = hexFromCat("city"); st.visited = true;
     const goal = W.rollSquadGoal(fac.id, party);
-    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))] };
-    if (ST) ST.initSettlements(crawl, FACTIONS);
-    if (WB) WB.initWarbands(crawl, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+    worldLoop = W.createLoopTracker(10);
+    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))], worldLog: [] };
+    ensureCrawlStructs(crawl);
     logWorld(`Started campaign: ${fac.name}, Goal=${goal.label} (d4=${goal.die}), Crew=[${party.map((p) => `${p.name}(${p.species})`).join(", ")}]`);
     autoCrawl = !!startAuto; saveCrawl(); openWorldMap();
   }
@@ -1280,33 +1416,57 @@
     if (!autoCrawl || !crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
     autoCrawlTimer = setTimeout(() => {
       if (!autoCrawl || !crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
-      const cur = wcTile(crawl.pos.col, crawl.pos.row);
-      const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
-      const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal);
-      document.getElementById("wc-msg").textContent = `[AI ${crawl.goal?.label || "Survive"}] ${dec.reason}`;
-      logWorld(`[${crawl.goal?.label || "Survive"}] ${dec.reason}`);
-      if (dec.type === "sell_scrap") {
-        let sold = 0, gain = 0;
-        crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { sold++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
-        crawl.creds += gain; document.getElementById("wc-msg").textContent = `[AI ${crawl.goal.label}] Sold ${sold} scrap (+${gain} V)`;
-      } else if (dec.type === "auto_equip") {
-        for (let i = crawl.stash.length - 1; i >= 0; i--) {
-          const it = crawl.stash[i]; if (it.role === "resource") continue;
-          const mem = crawl.party.find((p) => !p.isFeral);
-          if (!mem) break;
-          if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); }
-          else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); }
-        }
-      } else if (dec.type === "rest" && crawl.food >= 2) { crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); }
-      else if (dec.type === "buy_sup" && crawl.creds >= 18) { crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; }
-      else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) { const pool = N.cleanRosterPool(ROSTER, crawl.facId), usedN = new Set(crawl.party.map((x) => x.name)); const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, usedN); crawl.creds -= 35; crawl.party.push(pr); }
-      else if (dec.type === "trade_feral" && crawl.creds >= 35) {
-        const fi = crawl.party.findIndex((p) => p.isFeral);
-        if (fi >= 0) { const old = crawl.party[fi]; if (old.lootDrop) crawl.stash.push(cloneObj(old.lootDrop)); const hums = N.cleanRosterPool(ROSTER, crawl.facId).filter((s) => !N.resolveSpriteMeta(s).isFeral); const pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : N.cleanRosterPool(ROSTER, crawl.facId)), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; document.getElementById("wc-msg").textContent = `[AI Lustful] Traded out ${old.name} for ${pr.name}!`; }
-      } else if (dec.type === "buy_gear" && crawl.creds >= 48) { const g = pickBudgetItem(["sniper", "gun"], Math.min(130, crawl.creds)); crawl.creds -= clamp(Math.round(itemVal(g) * 0.8), 18, 95); crawl.stash.push(g); }
-      else if (dec.type === "enter_skirmish") { launchCrawlBattle(cur); return; }
-      else if (dec.type === "travel") { travelWcTo(dec.col, dec.row, true); return; }
-      saveCrawl(); refreshWorldUI(); drawWorldMap(); scheduleAutoCrawlStep();
+      try {
+        const cur = wcTile(crawl.pos.col, crawl.pos.row);
+        const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
+        const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal, worldLoop);
+        document.getElementById("wc-msg").textContent = `[AI ${crawl.goal?.label || "Survive"}] ${dec.reason}`;
+        logWorld(`[${crawl.goal?.label || "Survive"}] ${dec.reason}`);
+
+        if (dec.type === "sell_scrap") {
+          let sold = 0, gain = 0;
+          crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { sold++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
+          crawl.creds += gain; document.getElementById("wc-msg").textContent = `[AI ${crawl.goal.label}] Sold ${sold} scrap (+${gain} V)`;
+        } else if (dec.type === "auto_equip") {
+          for (let i = crawl.stash.length - 1; i >= 0; i--) {
+            const it = crawl.stash[i], mem = crawl.party.find((p) => !p.isFeral); if (!mem || it.role === "resource") continue;
+            if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); }
+            else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); }
+          }
+        } else if (dec.type === "invest" && ST) {
+          const r = ST.investOrUpgrade(crawl, cur, dec.impId); logWorld(r.msg); document.getElementById("wc-msg").textContent = `[AI ${crawl.goal.label}] ${r.msg}`;
+        } else if (dec.type === "collect_here" && ST) {
+          const r = ST.collectAtSettlement(crawl, cur); if (r.v || r.food || r.gifts) { logWorld(r.msg); document.getElementById("wc-msg").textContent = r.msg; }
+        } else if (dec.type === "join_faction" && WB && !crawl.joinedFaction) {
+          crawl.joinedFaction = dec.facId;
+          const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+          const rwb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+          logWorld(`Joined ${dec.facId}; rival warband ${rwb.leaderName}'s ${rwb.gangName || "band"} dispatched!`);
+        } else if (dec.type === "garrison_heal" && ST) {
+          const r = ST.stationUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
+        } else if (dec.type === "pull_garrison" && ST) {
+          const r = ST.withdrawUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
+        } else if (dec.type === "defend_siege" || dec.type === "hunt_warband") {
+          const st = crawl.settlements?.[`${cur.col},${cur.row}`];
+          const wb = dec.wbId ? crawl.warbands.find((w) => w.id === dec.wbId) : (st?.siege ? crawl.warbands.find((w) => w.id === st.siege.wbId) : null);
+          if (wb && !wb.defeated) { startGauntletWave(wb, 0, cur.biome, !!crawl.insideSettlement); return; }
+        } else if (dec.type === "rest" && crawl.food >= 2) {
+          const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
+          crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); });
+          if (crawl.day > pd) tickConquestDay();
+        } else if (dec.type === "buy_sup" && crawl.creds >= 18) { crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; }
+        else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) { const pool = N.cleanRosterPool(ROSTER, crawl.facId); const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); }
+        else if (dec.type === "trade_feral" && crawl.creds >= 35) {
+          const fi = crawl.party.findIndex((p) => p.isFeral);
+          if (fi >= 0) { const old = crawl.party[fi]; if (old.lootDrop) crawl.stash.push(cloneObj(old.lootDrop)); const hums = N.cleanRosterPool(ROSTER, crawl.facId).filter((s) => !N.resolveSpriteMeta(s).isFeral); const pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : N.cleanRosterPool(ROSTER, crawl.facId)), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; document.getElementById("wc-msg").textContent = `[AI Lustful] Traded out ${old.name} for ${pr.name}!`; }
+        } else if (dec.type === "buy_gear" && crawl.creds >= 48) { const g = pickBudgetItem(["sniper", "gun"], Math.min(130, crawl.creds)); crawl.creds -= clamp(Math.round(itemVal(g) * 0.8), 18, 95); crawl.stash.push(g); }
+        else if (dec.type === "enter_skirmish") { launchCrawlBattle(cur); return; }
+        else if (dec.type === "travel") { travelWcTo(dec.col, dec.row, true); return; }
+        saveCrawl(); refreshWorldUI(); drawWorldMap();
+      } catch (err) {
+        dbgLog("ERR", `AutoCrawl step error: ${err.message}`, err.stack || "");
+      }
+      scheduleAutoCrawlStep();
     }, 1250);
   }
   function refreshWorldUI() {
@@ -1316,14 +1476,18 @@
     document.getElementById("wc-day").textContent = `Day ${crawl.day} ${String(crawl.hour).padStart(2, "0")}:00`;
     document.getElementById("wc-fuel").textContent = `Fuel ${crawl.fuel}`; document.getElementById("wc-food").textContent = `Food ${crawl.food}`;
     document.getElementById("wc-creds").textContent = `${crawl.creds} V`; document.getElementById("wc-biome").textContent = BIOMES[cur.biome].name;
+    const inPill = document.getElementById("wc-inside-pill"); if (inPill) inPill.textContent = crawl.insideSettlement ? "INSIDE WALLS" : "OUTSIDE";
+    const fPill = document.getElementById("wc-fac-pill"); if (fPill) fPill.textContent = crawl.joinedFaction ? (FACTIONS.find((f) => f.id === crawl.joinedFaction)?.name || crawl.joinedFaction) : "Independent";
+    const wBtn = document.getElementById("wc-btn-walls"); if (wBtn) wBtn.textContent = crawl.insideSettlement ? "Exit Walls" : "Step Inside Walls";
     document.getElementById("wc-btn-auto").textContent = autoCrawl ? "Auto: ON" : "Auto: OFF";
     document.getElementById("wc-btn-possess").style.display = autoCrawl ? "inline-block" : "none";
     document.getElementById("wc-node-name").textContent = cur.name || (cur.cleared ? "Cleared Ground" : BIOMES[cur.biome].name);
     document.getElementById("wc-node-tag").textContent = safe ? "SAFE" : cur.cleared ? "CLEAR" : cur.nodeType === "ruin" ? "HOT" : "WILD";
-    document.getElementById("wc-node-info").textContent = safe ? "Safe stop. Trade from stash, recruit up to 6, adjust loadouts, rest, or take a contract." : cur.cleared ? "Picked clean. Click a glowing neighbor hex." : cur.nodeType === "ruin" ? "Ruined sprawl. High ambush odds, heavier loot." : "Open stretch. Click a neighbor hex or sweep here.";
+    document.getElementById("wc-node-info").textContent = safe ? "Safe stop. Trade from stash, recruit up to 6, adjust loadouts, invest, rest, or take a contract." : cur.cleared ? "Picked clean. Click a glowing neighbor hex." : cur.nodeType === "ruin" ? "Ruined sprawl. High ambush odds, heavier loot." : "Open stretch. Click a neighbor hex or sweep here.";
     document.getElementById("wc-btn-shop").disabled = !safe; document.getElementById("wc-btn-recruit").disabled = !safe || crawl.party.length >= 6 || crawl.creds < 35;
     document.getElementById("wc-btn-buy-sup").disabled = !safe || crawl.creds < 18; document.getElementById("wc-btn-rest").disabled = crawl.food < 2;
     document.getElementById("wc-btn-enter").textContent = safe ? "Take Contract Skirmish" : "Sweep This Hex";
+    if (TR && document.getElementById("wc-claims-box")) document.getElementById("wc-claims-box").textContent = "Claims: " + TR.formatClaimsText(crawl, wcHover ? wcTile(wcHover.col, wcHover.row) : cur, FACTIONS);
     document.getElementById("wc-party-count").textContent = `${crawl.party.length}/6`;
     document.getElementById("wc-party").innerHTML = crawl.party.map((p) => `<div class="unit-row" style="cursor:default;">${p.sprite ? `<img src="${esc(p.sprite)}" alt="" />` : ""}<div style="min-width:0;flex:1;"><div style="color:${crawl.facCol};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div><div style="font-size:9px;color:#ccc;">${esc(p.species)} LV${p.level || 1} · HP ${p.hp}/${p.maxHp}</div></div></div>`).join("");
   }
@@ -1351,6 +1515,7 @@
       wcCtx.textAlign = "left";
       if (c === crawl.pos.col && r === crawl.pos.row) { hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 4; wcCtx.stroke(); const li = crawl.party[0] ? getImg(crawl.party[0].sprite, false) : null; if (li && li.complete && li.naturalWidth > 0) { wcCtx.drawImage(li, cx - 16, cy - 22, 32, 32); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 2; wcCtx.strokeRect(cx - 16, cy - 22, 32, 32); } }
     }
+    if (TR) { TR.drawTerritoryOverlay(wcCtx, crawl, FACTIONS, WC_COLS, WC_ROWS, WC_RX, WC_RY, WC_COL_STEP, WC_ROW_STEP, hexPath); TR.drawWarbandsOnMap(wcCtx, crawl, WC_COL_STEP, WC_ROW_STEP); }
     wcCtx.restore();
   }
   function pickWcHex(sx, sy) {
@@ -1361,12 +1526,10 @@
   function travelWcTo(col, row, fromAuto) {
     if (!crawl || hexDist(crawl.pos.col, crawl.pos.row, col, row) !== 1) return;
     crawl.pos = { col, row }; crawl.hour += 3; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
-    const prevDay = crawl.day;
-    crawl.insideSettlement = false;
+    const prevDay = crawl.day; crawl.insideSettlement = false;
     if (crawl.fuel > 0) crawl.fuel--;
     else if (crawl.food > 0) { crawl.food--; crawl.party.forEach((p) => { p.hp = Math.max(1, p.hp - 2); }); document.getElementById("wc-msg").textContent = "Out of fuel! Hiking on rations (-2 HP)."; }
     else {
-      // Starvation kills outright (NO 2 HP safety floor!)
       const deadNames = [];
       crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { deadNames.push(p.name); return false; } return true; });
       if (deadNames.length) { logWorld(`Starved to death: ${deadNames.join(", ")}`); pushFeed(`Starved to death: ${deadNames.join(", ")}`, "#d82d22"); }
@@ -1405,78 +1568,78 @@
     for (let i = 0; i < crawl.party.length; i++) {
       const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
       if (!u) { nextP.push(orig); continue; }
-      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
+      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac; orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo; if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
     }
     if (!nextP.length || (!won && activeGauntlet)) {
-      crawl.party = []; saveCrawl(); triggerGameOver(activeGauntlet ? "Your squad was broken inside a warband gauntlet." : "Every fighter died in combat. No mercy respawn.");
-      return;
+      crawl.party = []; saveCrawl(); triggerGameOver(activeGauntlet ? "Your squad was broken inside a warband gauntlet." : "Every fighter died in combat. No mercy respawn."); return;
     }
-    // Preserve spent ammo/items/nades across no-rest Warband Gauntlet waves!
     if (activeGauntlet && won) {
       if (activeGauntlet.waveIdx + 1 < activeGauntlet.wb.squads.length) {
-        activeGauntlet.waveIdx++;
-        const wave = activeGauntlet.wb.squads[activeGauntlet.waveIdx];
-        crawl.party = nextP;
+        activeGauntlet.waveIdx++; const wave = activeGauntlet.wb.squads[activeGauntlet.waveIdx]; crawl.party = nextP;
         pushFeed(`Gauntlet Wave ${activeGauntlet.waveIdx + 1}/${activeGauntlet.wb.squads.length}: ${wave.label} (NO REST!)`, "#d82d22");
-        startGauntletWave(activeGauntlet.wb, activeGauntlet.waveIdx, activeGauntlet.biome, activeGauntlet.inside);
-        return;
-      } else {
-        activeGauntlet.wb.defeated = true;
-        const st = crawl.settlements?.[`${activeGauntlet.wb.col},${activeGauntlet.wb.row}`];
-        if (st && st.siege?.wbId === activeGauntlet.wb.id) st.siege = null;
-        crawl.creds += 95;
-        document.getElementById("wc-msg").textContent = `Defeated ${activeGauntlet.wb.leaderName}'s warband! (+95 V bounty)`;
-        activeGauntlet = null;
+        startGauntletWave(activeGauntlet.wb, activeGauntlet.waveIdx, activeGauntlet.biome, activeGauntlet.inside); return;
       }
+      activeGauntlet.wb.defeated = true;
+      const st = crawl.settlements?.[`${activeGauntlet.wb.col},${activeGauntlet.wb.row}`]; if (st && st.siege?.wbId === activeGauntlet.wb.id) st.siege = null;
+      crawl.creds += 95; logWorld(`Defeated ${activeGauntlet.wb.leaderName}'s ${activeGauntlet.wb.gangName || "warband"} (+95 V)`);
+      document.getElementById("wc-msg").textContent = `Defeated ${activeGauntlet.wb.leaderName}'s warband! (+95 V bounty)`; activeGauntlet = null;
     }
     crawl.party = nextP;
-    if (won && pendingEncounter) { wcTile(pendingEncounter.col, pendingEncounter.row).cleared = true; crawl.creds += pendingEncounter.reward; crawl.food += 2; crawl.fuel += 1; document.getElementById("wc-msg").textContent = `Cleared! +${pendingEncounter.reward} V, +2 Food, +1 Fuel.`; }
+    let flagTile = null;
+    if (won && pendingEncounter) {
+      const wt = wcTile(pendingEncounter.col, pendingEncounter.row);
+      wt.cleared = true; crawl.creds += pendingEncounter.reward; crawl.food += 2; crawl.fuel += 1;
+      if (TR) TR.addClaim(wt, crawl.joinedFaction || crawl.facId, 65);
+      document.getElementById("wc-msg").textContent = `Cleared! +${pendingEncounter.reward} V, +2 Food, +1 Fuel.`;
+      if (!autoCrawl && wt.nodeType !== "highrise" && wt.nodeType !== "outpost" && wt.nodeType !== "dock" && crawl.party.length >= 2) flagTile = wt;
+    }
     pendingEncounter = null; saveCrawl(); openWorldMap();
+    if (flagTile && TR) openPlantFlagModal(flagTile);
   }
 
-  // Headless 10-Battle Simulator Hook (uses real hex rules!)
+  // Headless 10-Battle Simulator (strict try/finally state isolation!)
   function runOneHeadlessBattle(num, stats) {
-    const snap = { cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide, selId, gameOver, mode, matchId, reachCache };
-    simActive = { stats, row: { num, biome: "", size: "", factions: "", winner: "Draw", turns: 0, alive: 0, total: 0, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
-    const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
-    buildMap(b, sz); simActive.row.biome = BIOMES[b].name; simActive.row.size = `${cols}x${rows}`;
-    const facs = FACTIONS.slice().sort(() => Math.random() - 0.5).slice(0, nf);
-    const cnts = [2, 3, 4, 5]; nFactions = nf; turn = 1; activeSide = 0; gameOver = false;
-    units = facs.flatMap((f, i) => spawnSquad(i, f, null, pick(cnts), 1 + ((Math.random() * 2) | 0), 100 + ((Math.random() * 40) | 0)));
-    simActive.row.factions = facs.map((f) => f.name.split(" ")[0]).join(" vs "); simActive.row.total = units.length;
-    while (!gameOver && turn <= 40) {
-      const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
-      for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
-      endTurn(false);
+    const snap = { cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide, selId, gameOver, mode, matchId, reachCache, squadComms, mapProps };
+    const row = { num, biome: "", size: "", factions: "", winner: "Draw", turns: 0, alive: 0, total: 0, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 };
+    try {
+      simActive = { stats, row }; squadComms = {};
+      const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
+      buildMap(b, sz); row.biome = BIOMES[b].name; row.size = `${cols}x${rows}`;
+      const facs = FACTIONS.slice().sort(() => Math.random() - 0.5).slice(0, nf);
+      const cnts = [2, 3, 4, 5]; nFactions = nf; turn = 1; activeSide = 0; gameOver = false;
+      units = facs.flatMap((f, i) => spawnSquad(i, f, null, pick(cnts), 1 + ((Math.random() * 2) | 0), 100 + ((Math.random() * 40) | 0)));
+      row.factions = facs.map((f) => f.name.split(" ")[0]).join(" vs "); row.total = units.length;
+      while (!gameOver && turn <= 40) {
+        const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
+        for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
+        endTurn(false);
+      }
+      const alive = units.filter((u) => u.hp > 0);
+      row.turns = turn; row.alive = alive.length; row.winner = alive.length ? alive[0].facName : "Draw";
+      return { row, units: units.slice(), factionNames: facs.map((f) => f.name) };
+    } catch (err) {
+      dbgLog("ERR", `Headless battle #${num} failed: ${err.message}`, err.stack || "");
+      return { row, units: [], factionNames: [] };
+    } finally {
+      simActive = null; cols = snap.cols; rows = snap.rows; biomeId = snap.biomeId; sizeIdx = snap.sizeIdx;
+      tiles = snap.tiles; units = snap.units; nFactions = snap.nFactions; turn = snap.turn; activeSide = snap.activeSide;
+      selId = snap.selId; gameOver = snap.gameOver; mode = snap.mode; matchId = snap.matchId;
+      reachCache = snap.reachCache; squadComms = snap.squadComms; mapProps = snap.mapProps;
     }
-    const alive = units.filter((u) => u.hp > 0);
-    simActive.row.turns = turn; simActive.row.alive = alive.length;
-    simActive.row.winner = alive.length ? alive[0].facName : "Draw";
-    const result = { row: simActive.row, units: units.slice(), factionNames: facs.map((f) => f.name) };
-    // Restore live game state untouched
-    simActive = null; Object.assign({ cols, rows }, snap);
-    cols = snap.cols; rows = snap.rows; biomeId = snap.biomeId; sizeIdx = snap.sizeIdx; tiles = snap.tiles; units = snap.units;
-    nFactions = snap.nFactions; turn = snap.turn; activeSide = snap.activeSide; selId = snap.selId; gameOver = snap.gameOver;
-    mode = snap.mode; matchId = snap.matchId; reachCache = snap.reachCache;
-    return result;
   }
 
   function launchSimModal() {
     closeAllOverlays();
     document.getElementById("sim-ov").classList.remove("hidden");
-    document.getElementById("sim-copy").disabled = true;
-    document.getElementById("sim-download").disabled = true;
-    document.getElementById("sim-md").value = "";
-    document.getElementById("sim-progress-fill").style.width = "0%";
+    document.getElementById("sim-copy").disabled = true; document.getElementById("sim-download").disabled = true;
+    document.getElementById("sim-md").value = ""; document.getElementById("sim-progress-fill").style.width = "0%";
     document.getElementById("sim-status").textContent = "Running 10 headless battles...";
     S.runBatch(10, { runOneHeadlessBattle }, (done, total, row) => {
       document.getElementById("sim-progress-fill").style.width = `${Math.round((done / total) * 100)}%`;
-      document.getElementById("sim-status").textContent = `Finished battle ${done}/${total}: ${row.winner} (${row.turns}t, ${row.strays} strays, ${row.booms} booms)`;
+      document.getElementById("sim-status").textContent = `Finished battle ${done}/${total}: ${row.winner} (${row.turns}t, ${row.carBooms} cars, ${row.booms} booms)`;
     }, (md) => {
-      lastSimMd = md;
-      document.getElementById("sim-md").value = md;
-      document.getElementById("sim-copy").disabled = false;
-      document.getElementById("sim-download").disabled = false;
+      lastSimMd = md; document.getElementById("sim-md").value = md;
+      document.getElementById("sim-copy").disabled = false; document.getElementById("sim-download").disabled = false;
       document.getElementById("sim-status").textContent = "Done! Copy Markdown or click Download .md (never auto-downloads).";
     });
   }
@@ -1510,7 +1673,10 @@
     document.querySelectorAll("[data-eq]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.eq), it = crawl.stash[i]; if (!it) return; let old = null; if (it.color) { old = p.nade; p.nade = it; } else if (it.role === "sniper" || it.role === "gun") { old = p.weapon; p.weapon = it; } else if (it.role === "melee") { old = p.melee; p.melee = it; } else if (it.role === "heal" || it.role === "vice") { const e = p.items.indexOf(null); if (e >= 0) p.items[e] = it; else { old = p.items[0]; p.items[0] = it; } } else return; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); beep(480, 0.06, "sine"); saveCrawl(); renderLoadout(); }; });
   }
 
-  function closeAllOverlays() { ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov"].forEach((id) => document.getElementById(id).classList.add("hidden")); document.getElementById("post-battle-bar").classList.remove("show"); }
+  function closeAllOverlays() {
+    ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov", "hub-ov", "gameover-ov", "flag-ov"].forEach((id) => document.getElementById(id)?.classList.add("hidden"));
+    document.getElementById("post-battle-bar")?.classList.remove("show");
+  }
   function openMenu(tabName) {
     clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
     closeAllOverlays(); document.getElementById("menu-ov").classList.remove("hidden");
@@ -1518,7 +1684,8 @@
     updateCrawlSaveInfo(); refreshUI();
   }
   function startMatch(newMode, bId, sIdx, nf, customParty, encCfg) {
-    matchId++; clearTimers(); mode = newMode; tracers = []; particles = []; floats = []; rings = [];
+    matchId++; clearTimers(); squadComms = {}; combatLoop = W.createLoopTracker(8);
+    mode = newMode; tracers = []; particles = []; floats = []; rings = [];
     gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
     const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
@@ -1533,6 +1700,184 @@
     if (mode === "net" && mySlot === 0) sendSyncState();
   }
   const startScreensaver = () => startMatch("screen", pick(Object.keys(BIOMES)), Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2), 2 + ((Math.random() * 3) | 0), null, null);
+
+  // Conquest, Garrison, Sieges, Game Over, Plant Flag
+  function clearGoTimer() { if (goAutoTimer) { clearTimeout(goAutoTimer); goAutoTimer = null; } }
+  function triggerGameOver(msg) {
+    clearTimers(); clearGoTimer(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
+    logWorld(`GAME OVER: ${msg}`);
+    if (autoCrawl) {
+      document.getElementById("wc-msg").textContent = `${msg} Rolling fresh AI squad in 3s...`;
+      pushFeed("Auto-Runner wiped — rolling new squad...", "#d82d22");
+      closeAllOverlays(); document.getElementById("world-ov").classList.remove("hidden");
+      autoCrawlTimer = setTimeout(() => { if (autoCrawl) newCrawl(pick(FACTIONS).id, true); }, 3200);
+      return;
+    }
+    closeAllOverlays();
+    document.getElementById("go-msg").textContent = `${msg} Returning to Screensaver in 60s if idle.`;
+    document.getElementById("gameover-ov").classList.remove("hidden");
+    goAutoTimer = setTimeout(() => { if (!document.getElementById("gameover-ov").classList.contains("hidden")) { pushFeed("Idle on Game Over 60s — running Screensaver.", "#c5b66e"); startScreensaver(); } }, 60000);
+  }
+  function tickConquestDay() {
+    if (!crawl) return;
+    const logs = [];
+    if (ST) logs.push(...ST.processDailyPayouts(crawl, pickBudgetItem));
+    if (WB) logs.push(...WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn));
+    if (ST) logs.push(...ST.tickSieges(crawl));
+    if (TR) TR.spreadClaims(crawl, WC_COLS, WC_ROWS, neighborsIn);
+    if (logs.length) document.getElementById("wc-msg").textContent = logs[0];
+    logs.forEach((l) => logWorld(l)); logs.slice(0, 2).forEach((l) => pushFeed(l, "#c5b66e"));
+  }
+  function startGauntletWave(wb, waveIdx, bio, inside) {
+    const wave = wb.squads[waveIdx]; activeGauntlet = { wb, waveIdx, biome: bio, inside }; pendingEncounter = null; closeAllOverlays();
+    startMatch("crawl", bio, inside ? 0 : 1, 2, crawl.party, null);
+    const fObj = { id: wb.facId, name: wb.facName, col: wb.facCol };
+    units = units.filter((u) => u.side === 0).concat(spawnSquad(1, fObj, wave.members));
+    selId = units[0]?.id || null;
+    pushFeed(`Gauntlet ${waveIdx + 1}/${wb.squads.length}: ${wave.label}${inside ? " (INSIDE WALLS)" : " (OUTSIDE)"}`, "#d82d22");
+    refreshUI(); markDirty(); if (isSpectating()) queueNextAiUnit(0);
+  }
+  function openHubModal() {
+    if (!crawl || !ST) return;
+    const cur = wcTile(crawl.pos.col, crawl.pos.row), st = crawl.settlements?.[`${cur.col},${cur.row}`];
+    if (!st) { document.getElementById("wc-msg").textContent = "Step onto a Highrise, Outpost, or Dock first."; return; }
+    document.getElementById("hub-title").textContent = `${st.name} (${st.nodeType})`;
+    document.getElementById("hub-owner").textContent = `Held by ${st.ownerFacName}${crawl.joinedFaction === st.ownerFacId ? " (ALLY - 0% TAX)" : " (30% TAX)"}`;
+    const jfBtn = document.getElementById("hub-join-fac");
+    jfBtn.disabled = crawl.joinedFaction === st.ownerFacId;
+    jfBtn.textContent = crawl.joinedFaction === st.ownerFacId ? "Allied" : `Join ${st.ownerFacName}`;
+    jfBtn.onclick = () => {
+      crawl.joinedFaction = st.ownerFacId;
+      const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+      const wb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
+      logWorld(`Joined ${st.ownerFacName}; rival ${wb.leaderName}'s ${wb.gangName || "warband"} marched!`);
+      pushFeed(`Joined ${st.ownerFacName}! Rival ${wb.leaderName}'s warband marched!`, "#d82d22");
+      saveCrawl(); refreshWorldUI(); openHubModal();
+    };
+    const sgBox = document.getElementById("hub-siege-box");
+    if (st.siege) {
+      sgBox.style.display = "block";
+      sgBox.innerHTML = `<strong style="color:var(--vermilion);">UNDER SIEGE by ${esc(st.siege.attackerName)} (${esc(st.siege.facName)}) — ${st.siege.daysLeft}d left</strong> <button id="hub-break-siege" class="warn" type="button" style="margin-left:8px;">Fight ${crawl.insideSettlement ? "Inside Walls" : "Outside Walls"}</button>`;
+      document.getElementById("hub-break-siege").onclick = () => { const wb = (crawl.warbands || []).find((w) => w.id === st.siege.wbId); if (wb) startGauntletWave(wb, 0, cur.biome, !!crawl.insideSettlement); };
+    } else sgBox.style.display = "none";
+    document.getElementById("hub-collect").onclick = () => { const r = ST.collectAtSettlement(crawl, cur); document.getElementById("wc-msg").textContent = r.msg; logWorld(r.msg); saveCrawl(); refreshWorldUI(); openHubModal(); };
+    document.getElementById("hub-invest-list").innerHTML = ST.allowedTypesFor(st.nodeType).map((def) => {
+      const owned = st.improvement?.id === def.id, locked = st.improvement && !owned, nextT = owned ? st.improvement.tier + 1 : 1, tDef = nextT <= 3 ? def.tiers[nextT - 1] : null;
+      return `<div class="shop-row"><div style="flex:1;"><strong>${esc(def.name)}${owned ? ` (T${st.improvement.tier})` : ""}</strong><div style="font-size:9px;color:#bbb;">${esc(def.desc)}</div></div><button class="act" data-inv="${def.id}" ${locked || !tDef || crawl.creds < tDef.cost ? "disabled" : ""} type="button">${tDef ? `T${nextT} (${tDef.cost}V)` : "MAX"}</button></div>`;
+    }).join("");
+    document.querySelectorAll("[data-inv]").forEach((b) => { b.onclick = () => { const r = ST.investOrUpgrade(crawl, cur, b.dataset.inv); document.getElementById("wc-msg").textContent = r.msg; logWorld(r.msg); saveCrawl(); refreshWorldUI(); openHubModal(); }; });
+    document.getElementById("hub-gar-list").innerHTML = st.garrison.map((g, i) => `<div class="shop-row"><div style="flex:1;"><strong>${esc(g.name)}</strong> (${g.hp}/${g.maxHp} HP)</div><button data-pull="${i}" ${crawl.party.length >= 6 ? "disabled" : ""} type="button">Pull Out</button></div>`).join("") || '<div style="color:#888;font-size:9px;">No wardens stationed.</div>';
+    document.querySelectorAll("[data-pull]").forEach((b) => { b.onclick = () => { const r = ST.withdrawUnit(crawl, cur, Number(b.dataset.pull)); document.getElementById("wc-msg").textContent = r.msg; logWorld(r.msg); saveCrawl(); refreshWorldUI(); openHubModal(); }; });
+    document.getElementById("hub-party-list").innerHTML = crawl.party.map((p, i) => `<div class="shop-row"><div style="flex:1;"><strong>${esc(p.name)}</strong> (${p.hp}/${p.maxHp} HP)</div><button data-park="${i}" ${crawl.party.length <= 1 || st.garrison.length >= 4 ? "disabled" : ""} type="button">Station</button></div>`).join("");
+    document.querySelectorAll("[data-park]").forEach((b) => { b.onclick = () => { const r = ST.stationUnit(crawl, cur, Number(b.dataset.park)); document.getElementById("wc-msg").textContent = r.msg; logWorld(r.msg); saveCrawl(); refreshWorldUI(); openHubModal(); }; });
+    document.getElementById("hub-ov").classList.remove("hidden");
+  }
+  function openPlantFlagModal(tile) {
+    _flagTargetTile = tile;
+    document.getElementById("flag-name").value = TR.generateOutpostName();
+    document.getElementById("flag-warden").innerHTML = crawl.party.map((p, i) => `<option value="${i}">${esc(p.name)} (${esc(p.species)}, LV ${p.level || 1})</option>`).join("");
+    document.getElementById("flag-ov").classList.remove("hidden");
+  }
+
+  // Headless 10-Campaign World Sim (strict try/finally state isolation!)
+  function runOneHeadlessCampaign(num, maxSteps) {
+    const snapAll = { crawl, cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide, selId, gameOver, mode, matchId, reachCache, mapProps, activeGauntlet, pendingEncounter, squadComms };
+    let res = { num, facName: "ERR", goal: "-", outcome: "ERROR", days: 1, steps: 0, wins: 0, losses: 0, wbBeaten: 0, invests: 0, siegesBroken: 0, endCrew: 0, endCreds: 0, peakCreds: 0, endFood: 0, joinedFaction: null, alliedHubs: 0, finalPartyDesc: "ERR", log: [] };
+    try {
+      simActive = { stats: { weapons: {}, grenades: {}, totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } }, row: { num, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
+      const fac = pick(FACTIONS), pool = N.cleanRosterPool(ROSTER, fac.id), usedN = new Set();
+      const party = [0, 1, 2].map((i) => buildMemberProfile(fac.id, pool[i % pool.length], 1, 105, usedN));
+      const wTiles = [];
+      for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
+        const bioKey = r <= 2 ? "frozen" : r >= WC_ROWS - 3 ? "silt" : (c % 5 === 0 ? "cargo" : Math.random() < 0.32 ? "marsh" : "shaft");
+        const roll = Math.random(); let nodeType = "wild", name = "", danger = (r === 0 || r === WC_ROWS - 1) ? 2 : 1;
+        if (roll < 0.11) { nodeType = "highrise"; name = "Highrise " + pick(NODE_NAMES); danger = 0; }
+        else if (roll < 0.20) { nodeType = "outpost"; name = "Outpost " + (c + r * 3); danger = 0; }
+        else if (roll < 0.26) { nodeType = "dock"; name = "Dock " + (c + 1); danger = 0; }
+        else if (roll < 0.40) { nodeType = "ruin"; name = "Ruin Zone"; danger = 2; }
+        wTiles.push({ col: c, row: r, biome: bioKey, nodeType, name, danger, base: "", ov: "", visited: false, cleared: false });
+      }
+      const st0 = wTiles[5 * WC_COLS + 2]; st0.nodeType = "highrise"; st0.name = "Start Highrise"; st0.danger = 0; st0.visited = true;
+      const goal = W.rollSquadGoal(fac.id, party);
+      crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))], worldLog: [] };
+      ensureCrawlStructs(crawl);
+      logWorld(`Start: ${fac.name} (${goal.label}, d4=${goal.die}) — ${party.map((p) => `${p.name}/${p.species}`).join(", ")}`);
+      const loop = W.createLoopTracker(10);
+      let steps = 0, wins = 0, losses = 0, wbBeaten = 0, invests = 0, siegesBroken = 0, peakCreds = 140, outcome = "SURVIVED CAP";
+
+      const runRealSkirmish = (bio, enemyList, eCount, avgLv, avgBudget) => {
+        buildMap(bio, 0); squadComms = {}; nFactions = 2; turn = 1; activeSide = 0; gameOver = false;
+        const foeFac = pick(FACTIONS.filter((f) => f.id !== crawl.facId));
+        units = spawnSquad(0, fac, crawl.party).concat(enemyList ? spawnSquad(1, foeFac, enemyList) : spawnSquad(1, foeFac, null, eCount, avgLv, avgBudget));
+        while (!gameOver && turn <= 35) {
+          const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
+          for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
+          endTurn(false);
+        }
+        const won = units.some((u) => u.side === 0 && u.hp > 0);
+        const nextP = [];
+        for (let i = 0; i < crawl.party.length; i++) {
+          const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i); if (!u) continue;
+          if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { orig.hp = u.hp > 0 ? Math.min(orig.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.kills = u.kills || 0; orig.level = u.level; orig.maxHp = u.maxHp; orig.dmgBonus = u.dmgBonus || 0; orig.ac = u.ac; orig.maxAmmo = u.maxAmmo; nextP.push(orig); }
+        }
+        crawl.party = nextP; return won;
+      };
+      const simDayRoll = () => {
+        if (ST) ST.processDailyPayouts(crawl, pickBudgetItem).forEach((l) => logWorld(l));
+        if (WB) WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn).forEach((l) => logWorld(l));
+        if (ST) ST.tickSieges(crawl).forEach((l) => logWorld(l));
+        if (TR) TR.spreadClaims(crawl, WC_COLS, WC_ROWS, neighborsIn);
+      };
+
+      while (steps < maxSteps && crawl.party.length > 0) {
+        steps++; if (crawl.creds > peakCreds) peakCreds = crawl.creds;
+        const cur = wcTile(crawl.pos.col, crawl.pos.row);
+        const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
+        const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal, loop);
+        if (dec.type === "sell_scrap") { let gain = 0, cnt = 0; crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { cnt++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; }); crawl.creds += gain; logWorld(`Sold ${cnt} scrap (+${gain} V)`); }
+        else if (dec.type === "auto_equip") { for (let i = crawl.stash.length - 1; i >= 0; i--) { const it = crawl.stash[i], mem = crawl.party.find((p) => !p.isFeral); if (!mem || it.role === "resource") continue; if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); } else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); } } }
+        else if (dec.type === "rest" && crawl.food >= 2) { const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); if (crawl.day > pd) simDayRoll(); logWorld(`Rested at ${cur.name || cur.biome} (+10 HP)`); }
+        else if (dec.type === "buy_sup" && crawl.creds >= 18) { crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; logWorld("Bought +4 Fuel / +4 Food (-18 V)"); }
+        else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) { const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); logWorld(`Hired ${pr.name} (${pr.species})`); }
+        else if (dec.type === "trade_feral" && crawl.creds >= 35) { const fi = crawl.party.findIndex((p) => p.isFeral); if (fi >= 0) { const old = crawl.party[fi], hums = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral), pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : pool), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; logWorld(`Lustful swap: ${old.name} out, ${pr.name} in`); } }
+        else if (dec.type === "invest" && ST) { const r = ST.investOrUpgrade(crawl, cur, dec.impId); if (r.ok) { invests++; logWorld(r.msg); } }
+        else if (dec.type === "collect_here" && ST) { const r = ST.collectAtSettlement(crawl, cur); if (r.v || r.food) logWorld(r.msg); }
+        else if (dec.type === "join_faction" && WB && !crawl.joinedFaction) { crawl.joinedFaction = dec.facId; const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length)), rwb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER); logWorld(`Joined ${dec.facId}; rival ${rwb.leaderName}'s ${rwb.gangName || "band"} dispatched!`); }
+        else if (dec.type === "garrison_heal" && ST) { const r = ST.stationUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg); }
+        else if (dec.type === "pull_garrison" && ST) { const r = ST.withdrawUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg); }
+        else if (dec.type === "defend_siege" || dec.type === "hunt_warband") {
+          const st = crawl.settlements?.[`${cur.col},${cur.row}`], wb = dec.wbId ? crawl.warbands.find((w) => w.id === dec.wbId) : (st?.siege ? crawl.warbands.find((w) => w.id === st.siege.wbId) : null);
+          if (wb && !wb.defeated) {
+            let beatAll = true; for (let wi = 0; wi < wb.squads.length; wi++) { if (!runRealSkirmish(cur.biome, wb.squads[wi].members, 0, 1, 105) || !crawl.party.length) { beatAll = false; break; } }
+            if (beatAll) { wins++; wbBeaten++; wb.defeated = true; crawl.creds += 95; if (st && st.siege?.wbId === wb.id) { st.siege = null; siegesBroken++; } logWorld(`Defeated ${wb.leaderName}'s ${wb.gangName || "warband"} (+95 V)`); }
+            else { losses++; outcome = "WIPED BY WARBAND"; logWorld(`Wiped by ${wb.leaderName}'s warband!`); break; }
+          }
+        } else if (dec.type === "enter_skirmish") {
+          const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
+          const avgB = clamp(Math.round(partyLoadoutValue(crawl.party) / Math.max(1, crawl.party.length)), 90, 220);
+          const won = runRealSkirmish(cur.biome, null, Math.random() < 0.16 ? 1 : clamp(crawl.party.length, 2, 5), avgLv, avgB);
+          if (won) { wins++; cur.cleared = true; crawl.creds += 34; crawl.food += 2; crawl.fuel += 1; if (TR) TR.addClaim(cur, crawl.joinedFaction || crawl.facId, 65); logWorld(`Won skirmish @ ${cur.name || cur.biome} (+34 V)${goal.id === "violent" ? " — " + W.violentAffirmation(1, true) : ""}`); }
+          else { losses++; outcome = "WIPED IN COMBAT"; logWorld(`Wiped @ ${cur.name || cur.biome}!`); break; }
+        } else if (dec.type === "travel") {
+          const pd = crawl.day; crawl.pos = { col: dec.col, row: dec.row }; crawl.hour += 3; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
+          if (crawl.fuel > 0) crawl.fuel--;
+          else if (crawl.food > 0) { crawl.food--; crawl.party.forEach((p) => { p.hp = Math.max(1, p.hp - 2); }); }
+          else { const dead = []; crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { dead.push(p.name); return false; } return true; }); if (dead.length) logWorld(`Starved: ${dead.join(", ")}`); if (!crawl.party.length) { outcome = "STARVED"; logWorld("Entire squad starved to death."); break; } }
+          if (crawl.day > pd) simDayRoll(); wcTile(dec.col, dec.row).visited = true;
+        }
+      }
+      res = { num, facName: fac.name, goal: goal.label, outcome, days: crawl.day, steps, wins, losses, wbBeaten, invests, siegesBroken, endCrew: crawl.party.length, endCreds: crawl.creds, peakCreds, endFood: crawl.food, joinedFaction: crawl.joinedFaction, alliedHubs: Object.values(crawl.settlements || {}).filter((s) => s.ownerFacId === crawl.joinedFaction).length, finalPartyDesc: crawl.party.length ? crawl.party.map((p) => `${p.name} (${p.hp}hp)`).join(", ") : "WIPED", log: crawl.worldLog.slice() };
+    } catch (err) {
+      dbgLog("ERR", `Headless campaign #${num} failed: ${err.message}`, err.stack || "");
+      res.log = [`ERROR: ${err.message}`];
+    } finally {
+      simActive = null; crawl = snapAll.crawl; cols = snapAll.cols; rows = snapAll.rows; biomeId = snapAll.biomeId; sizeIdx = snapAll.sizeIdx;
+      tiles = snapAll.tiles; units = snapAll.units; nFactions = snapAll.nFactions; turn = snapAll.turn; activeSide = snapAll.activeSide;
+      selId = snapAll.selId; gameOver = snapAll.gameOver; mode = snapAll.mode; matchId = snapAll.matchId; reachCache = snapAll.reachCache;
+      mapProps = snapAll.mapProps; activeGauntlet = snapAll.activeGauntlet; pendingEncounter = snapAll.pendingEncounter; squadComms = snapAll.squadComms;
+    }
+    return res;
+  }
 
   // Event Wiring
   const facHtml = FACTIONS.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join("");
@@ -1550,7 +1895,6 @@
   document.getElementById("pos1-yes").onclick = () => { document.getElementById("possess-ov-1").classList.add("hidden"); document.getElementById("possess-ov-2").classList.remove("hidden"); };
   document.getElementById("pos2-no").onclick = () => document.getElementById("possess-ov-2").classList.add("hidden");
   document.getElementById("pos2-yes").onclick = executePossession;
-
   document.getElementById("btn-side-toggle").onclick = () => document.getElementById("side-panel").classList.toggle("open");
   document.getElementById("btn-cam-center").onclick = () => { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); };
   document.getElementById("btn-zoom-in").onclick = () => setZoom(zoom * 1.18);
@@ -1566,16 +1910,53 @@
   document.getElementById("wc-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, false);
   document.getElementById("wc-auto-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, true);
   document.getElementById("btn-sim-autorun").onclick = () => newCrawl(pick(FACTIONS).id, true);
-  document.getElementById("wc-cont").onclick = () => { const s = loadCrawl(); if (s) { crawl = s; if (!crawl.stash) crawl.stash = []; if (!crawl.goal) crawl.goal = W.rollSquadGoal(crawl.facId, crawl.party); autoCrawl = false; crawl.tiles.forEach((t) => { getImg(t.base, false); if (t.ov) getImg(t.ov, false); }); openWorldMap(); } };
+  document.getElementById("wc-cont").onclick = () => { const s = loadCrawl(); if (s) { crawl = s; autoCrawl = false; ensureCrawlStructs(crawl); crawl.tiles.forEach((t) => { getImg(t.base, false); if (t.ov) getImg(t.ov, false); }); openWorldMap(); } };
   document.getElementById("wc-btn-auto").onclick = () => { autoCrawl = !autoCrawl; if (!autoCrawl && autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } refreshWorldUI(); if (autoCrawl) scheduleAutoCrawlStep(); };
   document.getElementById("wc-btn-menu").onclick = () => openMenu("world");
   document.getElementById("wc-btn-save").onclick = () => { saveCrawl(); document.getElementById("wc-msg").textContent = "Crawl saved in this browser."; };
   document.getElementById("wc-btn-enter").onclick = () => { if (crawl) promptBattleLaunch(wcTile(crawl.pos.col, crawl.pos.row)); };
   document.getElementById("wc-btn-loadout").onclick = () => openLoadout(false);
   document.getElementById("wc-btn-shop").onclick = openShop;
-  document.getElementById("wc-btn-recruit").onclick = () => { if (!crawl || crawl.party.length >= 6 || crawl.creds < 35) return; const pr = buildMemberProfile(crawl.facId, pick(N.cleanRosterPool(ROSTER, crawl.facId)), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); beep(580, 0.1, "sine"); document.getElementById("wc-msg").textContent = `Recruited ${pr.name} (${pr.species})!`; saveCrawl(); refreshWorldUI(); drawWorldMap(); };
-  document.getElementById("wc-btn-buy-sup").onclick = () => { if (!crawl || crawl.creds < 18) return; crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; beep(490, 0.08, "sine"); document.getElementById("wc-msg").textContent = "Bought +4 Fuel and +4 Food."; saveCrawl(); refreshWorldUI(); };
-  document.getElementById("wc-btn-rest").onclick = () => { if (!crawl || crawl.food < 2) return; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); document.getElementById("wc-msg").textContent = "Rested 8h (+10 HP each)."; saveCrawl(); refreshWorldUI(); };
+  document.getElementById("wc-btn-hub")?.addEventListener("click", openHubModal);
+  document.getElementById("hub-close")?.addEventListener("click", () => document.getElementById("hub-ov").classList.add("hidden"));
+  document.getElementById("wc-btn-walls")?.addEventListener("click", () => {
+    if (!crawl) return;
+    const cur = wcTile(crawl.pos.col, crawl.pos.row);
+    if (!["highrise", "outpost", "dock"].includes(cur.nodeType)) { document.getElementById("wc-msg").textContent = "No walls on wild hexes."; return; }
+    crawl.insideSettlement = !crawl.insideSettlement;
+    saveCrawl(); refreshWorldUI();
+  });
+  document.getElementById("wc-btn-recruit").onclick = () => { if (!crawl || crawl.party.length >= 6 || crawl.creds < 35) return; const pr = buildMemberProfile(crawl.facId, pick(N.cleanRosterPool(ROSTER, crawl.facId)), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); beep(580, 0.1, "sine"); logWorld(`Recruited ${pr.name} (${pr.species})`); document.getElementById("wc-msg").textContent = `Recruited ${pr.name} (${pr.species})!`; saveCrawl(); refreshWorldUI(); drawWorldMap(); };
+  document.getElementById("wc-btn-buy-sup").onclick = () => { if (!crawl || crawl.creds < 18) return; crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; beep(490, 0.08, "sine"); logWorld("Bought +4 Fuel / +4 Food (-18 V)"); document.getElementById("wc-msg").textContent = "Bought +4 Fuel and +4 Food."; saveCrawl(); refreshWorldUI(); };
+  document.getElementById("wc-btn-rest").onclick = () => { if (!crawl || crawl.food < 2) return; const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); if (crawl.day > pd) tickConquestDay(); logWorld("Rested 8h (+10 HP each)"); document.getElementById("wc-msg").textContent = "Rested 8h (+10 HP each)."; saveCrawl(); refreshWorldUI(); };
+
+  document.getElementById("wc-btn-log")?.addEventListener("click", () => {
+    if (!crawl || !CS) return;
+    const md = CS.formatSingleWorldLog(crawl); lastSimMd = md;
+    document.getElementById("sim-md").value = md; document.getElementById("sim-copy").disabled = false; document.getElementById("sim-download").disabled = false;
+    document.getElementById("sim-progress-fill").style.width = "100%"; document.getElementById("sim-status").textContent = "World Log ready! Copied to clipboard — or click Download .md.";
+    S.copyMarkdown(md, (ok) => { document.getElementById("wc-msg").textContent = ok ? "Copied World Log Markdown!" : "Opened World Log viewer (copy manually)."; });
+    document.getElementById("sim-ov").classList.remove("hidden");
+  });
+  document.getElementById("wc-btn-export")?.addEventListener("click", () => { if (crawl) S.downloadMarkdown(JSON.stringify(crawl, null, 2), `radiopunk-world-day${crawl.day}.json`); });
+  document.getElementById("wc-btn-import")?.addEventListener("click", () => document.getElementById("wc-import-file").click());
+  document.getElementById("wc-import-file")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => { try { crawl = JSON.parse(rd.result); ensureCrawlStructs(crawl); saveCrawl(); openWorldMap(); } catch (_) { dbgLog("ERR", "Invalid world JSON import"); alert("Invalid world JSON."); } };
+    rd.readAsText(f);
+  });
+  document.getElementById("go-new")?.addEventListener("click", () => { clearGoTimer(); newCrawl(document.getElementById("wc-fac").value, false); });
+  document.getElementById("go-load")?.addEventListener("click", () => { clearGoTimer(); const s = loadCrawl(); if (s && s.party?.length) { crawl = s; ensureCrawlStructs(crawl); openWorldMap(); } else openMenu("world"); });
+
+  document.getElementById("flag-skip")?.addEventListener("click", () => { document.getElementById("flag-ov").classList.add("hidden"); _flagTargetTile = null; });
+  document.getElementById("flag-plant")?.addEventListener("click", () => {
+    if (!_flagTargetTile || !crawl || !TR) return;
+    const fObj = FACTIONS.find((f) => f.id === (crawl.joinedFaction || crawl.facId)) || FACTIONS[0];
+    const r = TR.foundSettlementFromHex(crawl, _flagTargetTile, document.getElementById("flag-name").value, Number(document.getElementById("flag-warden").value) || 0, fObj);
+    document.getElementById("flag-ov").classList.add("hidden");
+    if (r.ok) { logWorld(r.msg); pushFeed(r.msg, "#d9ff3b"); document.getElementById("wc-msg").textContent = r.msg; saveCrawl(); refreshWorldUI(); drawWorldMap(); }
+    _flagTargetTile = null;
+  });
 
   document.getElementById("shop-close").onclick = () => document.getElementById("shop-ov").classList.add("hidden");
   document.getElementById("be-stash").onclick = () => document.getElementById("buy-equip-ov").classList.add("hidden");
@@ -1587,11 +1968,76 @@
   document.getElementById("pb-btn-cancel").onclick = () => document.getElementById("prebattle-ov").classList.add("hidden");
 
   document.getElementById("btn-run-sim").onclick = launchSimModal;
+  document.getElementById("btn-run-world-sim")?.addEventListener("click", () => {
+    if (!CS) return; closeAllOverlays();
+    document.getElementById("sim-ov").classList.remove("hidden");
+    document.getElementById("sim-copy").disabled = true; document.getElementById("sim-download").disabled = true;
+    document.getElementById("sim-md").value = ""; document.getElementById("sim-progress-fill").style.width = "0%";
+    document.getElementById("sim-status").textContent = "Simming 10 real campaigns with warbands, sieges & investments...";
+    CS.runBatch(10, { runOneHeadlessCampaign }, (done, total, r) => {
+      document.getElementById("sim-progress-fill").style.width = `${Math.round((done / total) * 100)}%`;
+      document.getElementById("sim-status").textContent = `Campaign ${done}/${total}: ${r.facName} (${r.goal}) -> ${r.outcome} @ Day ${r.days}`;
+    }, (md) => {
+      lastSimMd = md; document.getElementById("sim-md").value = md;
+      document.getElementById("sim-copy").disabled = false; document.getElementById("sim-download").disabled = false;
+      document.getElementById("sim-status").textContent = "10-Campaign Sim done! Copy Markdown or Download .md.";
+    });
+  });
+
+  document.getElementById("btn-run-sim-live")?.addEventListener("click", () => {
+    const stats = {
+      battles: [], factions: {}, weapons: {}, grenades: {}, mvps: [], elapsedMs: 0,
+      kinds: { sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 }, feral: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 } },
+      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
+    };
+    const t0 = performance.now(); let battleNum = 0;
+    function nextLive() {
+      battleNum++;
+      if (battleNum > 10) {
+        stats.elapsedMs = Math.round(performance.now() - t0); liveSim = null;
+        lastSimMd = S.buildMarkdown(stats); document.getElementById("sim-md").value = lastSimMd;
+        document.getElementById("sim-copy").disabled = false; document.getElementById("sim-download").disabled = false;
+        document.getElementById("sim-progress-fill").style.width = "100%";
+        document.getElementById("sim-status").textContent = "Live 10x complete! Copy Markdown or click Download .md.";
+        document.getElementById("sim-ov").classList.remove("hidden"); return;
+      }
+      const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
+      document.getElementById("sel-fac").value = pick(FACTIONS).id;
+      startMatch("screen", b, sz, nf, null, null); clearTimers();
+      liveSim = { stats, battleNum, row: { num: battleNum, biome: BIOMES[b].name, size: `${cols}x${rows}`, factions: Array.from(new Set(units.map((u) => u.facName.split(" ")[0]))).join(" vs "), winner: "Draw", turns: 0, alive: 0, total: units.length, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
+      pushFeed(`LIVE 10x [${battleNum}/10]: ${liveSim.row.factions} — ${BIOMES[b].name}`, "#21cbc2");
+      function stepFast() {
+        if (!liveSim || liveSim.battleNum !== battleNum) return;
+        try {
+          if (gameOver || turn > 40) {
+            const alive = units.filter((u) => u.hp > 0);
+            liveSim.row.turns = turn; liveSim.row.alive = alive.length; liveSim.row.winner = alive.length ? alive[0].facName : "Draw";
+            stats.battles.push(liveSim.row);
+            for (const fn of new Set(units.map((u) => u.facName))) { const f = stats.factions[fn] || (stats.factions[fn] = { name: fn, matches: 0, wins: 0, turnsSum: 0, kills: 0, downs: 0, deaths: 0 }); f.matches++; f.turnsSum += turn; if (fn === liveSim.row.winner) f.wins++; }
+            for (const u of units) {
+              const ft = stats.factions[u.facName]; if (ft) { ft.kills += u.kills || 0; ft.downs += u._simDowns || 0; if (u.hp <= 0) ft.deaths++; }
+              const k = stats.kinds[u.isFeral ? "feral" : "sentient"]; k.units++; if (u.hp > 0) k.survived++; k.kills += u.kills || 0; k.barks += u._simBarks || 0; k.dashes += u._simDashes || 0; k.dmg += u._simDmg || 0;
+              stats.mvps.push({ name: u.name, species: u.species, fac: u.facName, battle: battleNum, kills: u.kills || 0, dmg: u._simDmg || 0, revives: u._simRevives || 0, loots: u._simLoots || 0, alive: u.hp > 0 });
+            }
+            setTimeout(nextLive, 350); return;
+          }
+          units.filter((u) => u.side === activeSide && u.hp > 0).forEach((u) => { if (!gameOver) executeAiUnit(u, d6()); });
+          endTurn(false); clearTimers(); markDirty(); setTimeout(stepFast, 55);
+        } catch (err) {
+          dbgLog("ERR", `Live sim #${battleNum} error: ${err.message}`, err.stack || "");
+          liveSim = null;
+        }
+      }
+      setTimeout(stepFast, 80);
+    }
+    nextLive();
+  });
+
   document.getElementById("sim-close").onclick = () => openMenu("sim");
   document.getElementById("sim-copy").onclick = () => S.copyMarkdown(lastSimMd, (ok) => { document.getElementById("sim-status").textContent = ok ? "Copied Markdown to clipboard!" : "Copy failed — select text manually."; });
-  document.getElementById("sim-download").onclick = () => S.downloadMarkdown(lastSimMd, "radiopunk-tactics-10-battle-sim.md");
+  document.getElementById("sim-download").onclick = () => S.downloadMarkdown(lastSimMd, "radiopunk-tactics-report.md");
 
-  wcCv.addEventListener("pointermove", (e) => { const r = wcCv.getBoundingClientRect(); wcHover = pickWcHex(e.clientX - r.left, e.clientY - r.top); drawWorldMap(); });
+  wcCv.addEventListener("pointermove", (e) => { const r = wcCv.getBoundingClientRect(); wcHover = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (wcHover && TR && document.getElementById("wc-claims-box")) document.getElementById("wc-claims-box").textContent = "Claims: " + TR.formatClaimsText(crawl, wcTile(wcHover.col, wcHover.row), FACTIONS); drawWorldMap(); });
   wcCv.addEventListener("pointerup", (e) => { if (autoCrawl) return; const r = wcCv.getBoundingClientRect(); const h = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (h) travelWcTo(h.col, h.row, false); });
 
   document.getElementById("btn-relay-toggle").onclick = () => { const b = document.getElementById("relay-box"); b.style.display = b.style.display === "none" ? "block" : "none"; };
@@ -1609,9 +2055,9 @@
 
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase(); keys[k] = true;
-    const anyOv = ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov"].some((id) => !document.getElementById(id).classList.contains("hidden"));
+    const anyOv = ["menu-ov", "world-ov", "shop-ov", "buy-equip-ov", "loadout-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "sim-ov", "hub-ov", "gameover-ov", "flag-ov", "dbg-ov"].some((id) => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); });
     if (e.key === "Escape") {
-      if (anyOv) { if (!document.getElementById("menu-ov").classList.contains("hidden")) return; ["shop-ov", "loadout-ov", "buy-equip-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2"].forEach((id) => document.getElementById(id).classList.add("hidden")); }
+      if (anyOv) { if (!document.getElementById("menu-ov").classList.contains("hidden")) return; ["shop-ov", "loadout-ov", "buy-equip-ov", "prebattle-ov", "possess-ov-1", "possess-ov-2", "hub-ov", "flag-ov", "dbg-ov"].forEach((id) => document.getElementById(id)?.classList.add("hidden")); }
       else if (mode === "screen") openMenu("play"); else openMenu(); return;
     }
     if (anyOv) return;
@@ -1626,411 +2072,27 @@
     if (e.key === "2" && !document.getElementById("btn-nade").disabled) setActionMode("nade");
     if (e.key === "3" && !document.getElementById("btn-itm").disabled) setActionMode("item");
   });
-  window.addEventListener("keyup", (e) => {
-    keys[e.key.toLowerCase()] = false;
-    if (e.code === "Space") { spaceHeld = false; cv.classList.remove("pan-ready", "panning"); }
-  });
+  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.code === "Space") { spaceHeld = false; cv.classList.remove("pan-ready", "panning"); } });
   window.addEventListener("resize", () => { resizeCanvas(); drawWorldMap(); });
 
-  resizeCanvas(); buildMap("shaft", 1);
-  focusTile(Math.floor(cols * 0.5), Math.floor(rows * 0.5)); camX = targetCamX; camY = targetCamY;
-  updateCrawlSaveInfo(); requestAnimationFrame(draw);
-
-
-  // ---------- CONQUEST, GARRISON, SIEGES, GAME OVER & WORLD JSON ----------
-  let goAutoTimer = null;
-  function clearGoTimer() {
-    if (goAutoTimer) { clearTimeout(goAutoTimer); goAutoTimer = null; }
-  }
-  function triggerGameOver(msg) {
-    clearTimers(); clearGoTimer();
-    if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    logWorld(`GAME OVER: ${msg}`);
-    if (autoCrawl) {
-      document.getElementById("wc-msg").textContent = `${msg} Rolling fresh AI squad in 3s...`;
-      pushFeed(`Auto-Runner wiped — rolling new squad...`, "#d82d22");
-      closeAllOverlays();
-      document.getElementById("world-ov").classList.remove("hidden");
-      autoCrawlTimer = setTimeout(() => {
-        if (autoCrawl) newCrawl(pick(FACTIONS).id, true);
-      }, 3200);
-      return;
-    }
-    closeAllOverlays();
-    document.getElementById("go-msg").textContent = `${msg} Returning to Screensaver in 60s if idle.`;
-    document.getElementById("gameover-ov").classList.remove("hidden");
-    goAutoTimer = setTimeout(() => {
-      const stillOpen = !document.getElementById("gameover-ov").classList.contains("hidden");
-      if (stillOpen) {
-        pushFeed("Idle on Game Over 60s — throwing squads into the Cone.", "#c5b66e");
-        startScreensaver();
-      }
-    }, 60000);
-  }
-  function tickConquestDay() {
-    if (!crawl) return;
-    const logs = [];
-    if (ST) logs.push(...ST.processDailyPayouts(crawl, pickBudgetItem));
-    if (WB) logs.push(...WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn));
-    if (ST) logs.push(...ST.tickSieges(crawl));
-    if (logs.length) document.getElementById("wc-msg").textContent = logs[0];
-    logs.forEach((l) => logWorld(l));
-    logs.slice(0, 2).forEach((l) => pushFeed(l, "#c5b66e"));
-  }
-  function startGauntletWave(wb, waveIdx, bio, inside) {
-    const wave = wb.squads[waveIdx];
-    activeGauntlet = { wb, waveIdx, biome: bio, inside };
-    pendingEncounter = null;
-    closeAllOverlays();
-    startMatch("crawl", bio, inside ? 0 : 1, 2, crawl.party, null);
-    // Replace side 1 with exact warband wave members (no rest between waves!)
-    const fObj = { id: wb.facId, name: wb.facName, col: wb.facCol };
-    units = units.filter((u) => u.side === 0).concat(spawnSquad(1, fObj, wave.members));
-    selId = units[0]?.id || null;
-    pushFeed(`Gauntlet ${waveIdx + 1}/${wb.squads.length}: ${wave.label}${inside ? " (INSIDE WALLS)" : " (OUTSIDE)"}`, "#d82d22");
-    refreshUI(); markDirty();
-    if (isSpectating()) queueNextAiUnit(0);
-  }
-  function openHubModal() {
-    if (!crawl || !ST) return;
-    const cur = wcTile(crawl.pos.col, crawl.pos.row);
-    const st = crawl.settlements?.[`${cur.col},${cur.row}`];
-    if (!st) { document.getElementById("wc-msg").textContent = "Step onto a Highrise, Outpost, or Dock first."; return; }
-    document.getElementById("hub-title").textContent = `${st.name} (${st.nodeType})`;
-    document.getElementById("hub-owner").textContent = `Held by ${st.ownerFacName}${crawl.joinedFaction === st.ownerFacId ? " (ALLY - 0% TAX)" : " (30% TAX)"}`;
-    const jfBtn = document.getElementById("hub-join-fac");
-    jfBtn.disabled = crawl.joinedFaction === st.ownerFacId;
-    jfBtn.textContent = crawl.joinedFaction === st.ownerFacId ? "Allied" : `Join ${st.ownerFacName}`;
-    jfBtn.onclick = () => {
-      crawl.joinedFaction = st.ownerFacId;
-      const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
-      const wb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
-      pushFeed(`Joined ${st.ownerFacName}! Rival ${wb.leaderName}'s warband marched onto the map!`, "#d82d22");
-      saveCrawl(); refreshWorldUI(); openHubModal();
-    };
-    const sgBox = document.getElementById("hub-siege-box");
-    if (st.siege) {
-      sgBox.style.display = "block";
-      sgBox.innerHTML = `<strong style="color:var(--vermilion);">UNDER SIEGE by ${esc(st.siege.attackerName)} (${esc(st.siege.facName)}) — ${st.siege.daysLeft}d left</strong> <button id="hub-break-siege" class="warn" type="button" style="margin-left:8px;">Fight ${crawl.insideSettlement ? "Inside Walls" : "Outside Walls"}</button>`;
-      document.getElementById("hub-break-siege").onclick = () => {
-        const wb = (crawl.warbands || []).find((w) => w.id === st.siege.wbId);
-        if (wb) startGauntletWave(wb, 0, cur.biome, !!crawl.insideSettlement);
-      };
-    } else sgBox.style.display = "none";
-
-    document.getElementById("hub-collect").onclick = () => { const r = ST.collectAtSettlement(crawl, cur); document.getElementById("wc-msg").textContent = r.msg; saveCrawl(); refreshWorldUI(); openHubModal(); };
-    document.getElementById("hub-invest-list").innerHTML = ST.allowedTypesFor(st.nodeType).map((def) => {
-      const owned = st.improvement?.id === def.id, locked = st.improvement && !owned;
-      const nextT = owned ? st.improvement.tier + 1 : 1, tDef = nextT <= 3 ? def.tiers[nextT - 1] : null;
-      return `<div class="shop-row"><div style="flex:1;"><strong>${esc(def.name)}${owned ? ` (T${st.improvement.tier})` : ""}</strong><div style="font-size:9px;color:#bbb;">${esc(def.desc)}</div></div><button class="act" data-inv="${def.id}" ${locked || !tDef || crawl.creds < tDef.cost ? "disabled" : ""} type="button">${tDef ? `T${nextT} (${tDef.cost}V)` : "MAX"}</button></div>`;
-    }).join("");
-    document.querySelectorAll("[data-inv]").forEach((b) => { b.onclick = () => { const r = ST.investOrUpgrade(crawl, cur, b.dataset.inv); document.getElementById("wc-msg").textContent = r.msg; saveCrawl(); refreshWorldUI(); openHubModal(); }; });
-
-    document.getElementById("hub-gar-list").innerHTML = st.garrison.map((g, i) => `<div class="shop-row"><div style="flex:1;"><strong>${esc(g.name)}</strong> (${g.hp}/${g.maxHp} HP)</div><button data-pull="${i}" ${crawl.party.length >= 6 ? "disabled" : ""} type="button">Pull Out</button></div>`).join("") || '<div style="color:#888;font-size:9px;">No wardens stationed.</div>';
-    document.querySelectorAll("[data-pull]").forEach((b) => { b.onclick = () => { const r = ST.withdrawUnit(crawl, cur, Number(b.dataset.pull)); document.getElementById("wc-msg").textContent = r.msg; saveCrawl(); refreshWorldUI(); openHubModal(); }; });
-
-    document.getElementById("hub-party-list").innerHTML = crawl.party.map((p, i) => `<div class="shop-row"><div style="flex:1;"><strong>${esc(p.name)}</strong> (${p.hp}/${p.maxHp} HP)</div><button data-park="${i}" ${crawl.party.length <= 1 || st.garrison.length >= 4 ? "disabled" : ""} type="button">Station</button></div>`).join("");
-    document.querySelectorAll("[data-park]").forEach((b) => { b.onclick = () => { const r = ST.stationUnit(crawl, cur, Number(b.dataset.park)); document.getElementById("wc-msg").textContent = r.msg; saveCrawl(); refreshWorldUI(); openHubModal(); }; });
-
-    document.getElementById("hub-ov").classList.remove("hidden");
-  }
-
-  // Extra Conquest button hooks
-  document.getElementById("wc-btn-hub")?.addEventListener("click", openHubModal);
-  document.getElementById("hub-close")?.addEventListener("click", () => document.getElementById("hub-ov").classList.add("hidden"));
-  document.getElementById("wc-btn-walls")?.addEventListener("click", () => {
-    if (!crawl) return; const cur = wcTile(crawl.pos.col, crawl.pos.row);
-    if (!["highrise", "outpost", "dock"].includes(cur.nodeType)) { document.getElementById("wc-msg").textContent = "No walls on wild hexes."; return; }
-    crawl.insideSettlement = !crawl.insideSettlement;
-    document.getElementById("wc-inside-pill").textContent = crawl.insideSettlement ? "INSIDE WALLS" : "OUTSIDE";
-    document.getElementById("wc-btn-walls").textContent = crawl.insideSettlement ? "Exit Walls" : "Step Inside Walls";
-    saveCrawl();
-  });
-  document.getElementById("wc-btn-export")?.addEventListener("click", () => { if (crawl) S.downloadMarkdown(JSON.stringify(crawl, null, 2), `radiopunk-world-day${crawl.day}.json`); });
-  document.getElementById("wc-btn-import")?.addEventListener("click", () => document.getElementById("wc-import-file").click());
-  document.getElementById("wc-import-file")?.addEventListener("change", (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    const rd = new FileReader(); rd.onload = () => { try { crawl = JSON.parse(rd.result); if (ST) ST.initSettlements(crawl, FACTIONS); saveCrawl(); openWorldMap(); } catch (_) { alert("Invalid world JSON."); } };
-    rd.readAsText(f);
-  });
-  document.getElementById("go-new")?.addEventListener("click", () => { clearGoTimer(); newCrawl(document.getElementById("wc-fac").value, false); });
-  document.getElementById("go-load")?.addEventListener("click", () => { clearGoTimer(); const s = loadCrawl(); if (s && s.party?.length) { crawl = s; if (ST) ST.initSettlements(crawl, FACTIONS); openWorldMap(); } else openMenu("world"); });
-
-  // Preload WebGL 1.0 PBR broken car assets cleanly at boot
-
-  // ---------- 3-MINUTE AFK SCREENSAVER HIJACK ----------
+  // 3-minute AFK Screensaver hijack
   let lastUserInputMs = performance.now();
   const markUserActive = () => { lastUserInputMs = performance.now(); };
-  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((ev) => {
-    window.addEventListener(ev, markUserActive, { passive: true });
-  });
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, markUserActive, { passive: true }));
   setInterval(() => {
-    if (simActive || liveSim) return;
-    if (mode === "net" || mode === "screen" || (mode === "crawl" && autoCrawl)) return;
-    const simOpen = !document.getElementById("sim-ov").classList.contains("hidden");
-    if (simOpen) return;
-    if (performance.now() - lastUserInputMs >= 180000) {
-      lastUserInputMs = performance.now();
-      clearGoTimer();
-      pushFeed("AFK 3m detected — running Screensaver AI battle.", "#c5b66e");
-      startScreensaver();
-    }
+    if (simActive || liveSim || mode === "net" || mode === "screen" || (mode === "crawl" && autoCrawl)) return;
+    if (!document.getElementById("sim-ov")?.classList.contains("hidden") || !document.getElementById("dbg-ov")?.classList.contains("hidden")) return;
+    if (performance.now() - lastUserInputMs >= 180000) { lastUserInputMs = performance.now(); clearGoTimer(); pushFeed("AFK 3m detected — running Screensaver AI battle.", "#c5b66e"); startScreensaver(); }
   }, 5000);
 
+  // Boot
+  resizeCanvas(); buildMap("shaft", 1);
+  focusTile(Math.floor(cols * 0.5), Math.floor(rows * 0.5)); camX = targetCamX; camY = targetCamY;
+  updateCrawlSaveInfo(); dbgLog("INFO", "Radiopunk Tactics booted cleanly.");
+  requestAnimationFrame(draw);
+
   if (P) P.preloadPropAssets(() => { markDirty(); });
-
-  // ---------- WORLD LOG COPY / PREVIEW + REAL FAST 10-CAMPAIGN WORLD SIM ----------
-  document.getElementById("wc-btn-log")?.addEventListener("click", () => {
-    if (!crawl || !CS) return;
-    const md = CS.formatSingleWorldLog(crawl);
-    lastSimMd = md;
-    document.getElementById("sim-md").value = md;
-    document.getElementById("sim-copy").disabled = false;
-    document.getElementById("sim-download").disabled = false;
-    document.getElementById("sim-progress-fill").style.width = "100%";
-    document.getElementById("sim-status").textContent = "World Log ready! Copied to clipboard — or click Download .md.";
-    S.copyMarkdown(md, (ok) => {
-      document.getElementById("wc-msg").textContent = ok ? "Copied World Log Markdown!" : "Opened World Log viewer (copy manually).";
-    });
-    document.getElementById("sim-ov").classList.remove("hidden");
-  });
-
-  function runOneHeadlessCampaign(num, maxSteps) {
-    // Snapshot live player state so simulating 10 campaigns NEVER alters the live World Crawl!
-    const snapAll = {
-      crawl, cols, rows, biomeId, sizeIdx, tiles, units, nFactions, turn, activeSide,
-      selId, gameOver, mode, matchId, reachCache, mapProps, activeGauntlet, pendingEncounter,
-    };
-    simActive = { stats: { weapons: {}, grenades: {}, totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } }, row: { num, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
-
-    const fac = pick(FACTIONS), pool = N.cleanRosterPool(ROSTER, fac.id), usedN = new Set();
-    const party = [0, 1, 2].map((i) => buildMemberProfile(fac.id, pool[i % pool.length], 1, 105, usedN));
-    const wTiles = [];
-    for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
-      const bioKey = r <= 2 ? "frozen" : r >= WC_ROWS - 3 ? "silt" : (c % 5 === 0 ? "cargo" : Math.random() < 0.32 ? "marsh" : "shaft");
-      const roll = Math.random(); let nodeType = "wild", name = "", danger = (r === 0 || r === WC_ROWS - 1) ? 2 : 1;
-      if (roll < 0.11) { nodeType = "highrise"; name = "Highrise " + pick(NODE_NAMES); danger = 0; }
-      else if (roll < 0.20) { nodeType = "outpost"; name = "Outpost " + (c + r * 3); danger = 0; }
-      else if (roll < 0.26) { nodeType = "dock"; name = "Dock " + (c + 1); danger = 0; }
-      else if (roll < 0.40) { nodeType = "ruin"; name = "Ruin Zone"; danger = 2; }
-      wTiles.push({ col: c, row: r, biome: bioKey, nodeType, name, danger, base: "", ov: "", visited: false, cleared: false });
-    }
-    const st0 = wTiles[5 * WC_COLS + 2]; st0.nodeType = "highrise"; st0.name = "Start Highrise"; st0.danger = 0; st0.visited = true;
-    const goal = W.rollSquadGoal(fac.id, party);
-    crawl = { facId: fac.id, facName: fac.name, facCol: fac.col, goal, day: 1, hour: 8, fuel: 16, food: 16, creds: 140, battlesFought: 0, insideSettlement: true, joinedFaction: null, pos: { col: 2, row: 5 }, tiles: wTiles, party, stash: [pickBudgetItem(["heal", "vice"], 35), cloneObj(pick(COLOR_NADES))], worldLog: [] };
-    if (ST) ST.initSettlements(crawl, FACTIONS);
-    if (WB) WB.initWarbands(crawl, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
-    logWorld(`Start: ${fac.name} (${goal.label}, d4=${goal.die}) — ${party.map((p) => `${p.name}/${p.species}`).join(", ")}`);
-
-    const loop = W.createLoopTracker(10);
-    let steps = 0, wins = 0, losses = 0, wbBeaten = 0, invests = 0, siegesBroken = 0, peakCreds = 140, outcome = "SURVIVED CAP";
-
-    function runRealSkirmish(bio, enemyList, eCount, avgLv, avgBudget) {
-      buildMap(bio, 0);
-      nFactions = 2; turn = 1; activeSide = 0; gameOver = false;
-      const foeFac = pick(FACTIONS.filter((f) => f.id !== crawl.facId));
-      units = spawnSquad(0, fac, crawl.party).concat(enemyList ? spawnSquad(1, foeFac, enemyList) : spawnSquad(1, foeFac, null, eCount, avgLv, avgBudget));
-      while (!gameOver && turn <= 35) {
-        const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
-        for (const u of actors) { if (gameOver) break; executeAiUnit(u, d6()); }
-        endTurn(false);
-      }
-      const won = units.some((u) => u.side === 0 && u.hp > 0);
-      const nextP = [];
-      for (let i = 0; i < crawl.party.length; i++) {
-        const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
-        if (!u) continue;
-        if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) {
-          orig.hp = u.hp > 0 ? Math.min(orig.maxHp, u.hp + (won ? 4 : 0)) : 6;
-          orig.kills = u.kills || 0;
-          orig.level = u.level; orig.maxHp = u.maxHp;
-          nextP.push(orig);
-        }
-      }
-      crawl.party = nextP;
-      return won;
-    }
-
-    function simDayRoll() {
-      if (ST) ST.processDailyPayouts(crawl, pickBudgetItem).forEach((l) => logWorld(l));
-      if (WB) WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn).forEach((l) => logWorld(l));
-      if (ST) ST.tickSieges(crawl).forEach((l) => logWorld(l));
-    }
-
-    while (steps < maxSteps && crawl.party.length > 0) {
-      steps++;
-      if (crawl.creds > peakCreds) peakCreds = crawl.creds;
-      const cur = wcTile(crawl.pos.col, crawl.pos.row);
-      const nbs = neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => wcTile(n.col, n.row));
-      const dec = W.decideOverworldAction(crawl, nbs, cur, itemVal, loop);
-
-      if (dec.type === "sell_scrap") {
-        let gain = 0, cnt = 0;
-        crawl.stash = crawl.stash.filter((it) => { if (it.role === "resource") { cnt++; gain += Math.max(8, Math.round(itemVal(it) * 0.65)); return false; } return true; });
-        crawl.creds += gain; logWorld(`Sold ${cnt} scrap (+${gain} V)`);
-      } else if (dec.type === "auto_equip") {
-        for (let i = crawl.stash.length - 1; i >= 0; i--) {
-          const it = crawl.stash[i], mem = crawl.party.find((p) => !p.isFeral);
-          if (!mem || it.role === "resource") continue;
-          if ((it.role === "sniper" || it.role === "gun") && itemVal(it) > itemVal(mem.weapon)) { const old = mem.weapon; mem.weapon = it; crawl.stash.splice(i, 1); if (old) crawl.stash.push(old); }
-          else if ((it.role === "heal" || it.role === "vice") && mem.items.includes(null)) { mem.items[mem.items.indexOf(null)] = it; crawl.stash.splice(i, 1); }
-        }
-      } else if (dec.type === "rest" && crawl.food >= 2) {
-        const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
-        crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); });
-        if (crawl.day > pd) simDayRoll();
-        logWorld(`Rested at ${cur.name || cur.biome} (+10 HP)`);
-      } else if (dec.type === "buy_sup" && crawl.creds >= 18) {
-        crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; logWorld("Bought +4 Fuel / +4 Food (-18 V)");
-      } else if (dec.type === "recruit" && crawl.party.length < 6 && crawl.creds >= 35) {
-        const pr = buildMemberProfile(crawl.facId, pick(pool), 1, 100, new Set(crawl.party.map((x) => x.name)));
-        crawl.creds -= 35; crawl.party.push(pr); logWorld(`Hired ${pr.name} (${pr.species})`);
-      } else if (dec.type === "trade_feral" && crawl.creds >= 35) {
-        const fi = crawl.party.findIndex((p) => p.isFeral);
-        if (fi >= 0) { const old = crawl.party[fi]; const hums = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral); const pr = buildMemberProfile(crawl.facId, pick(hums.length ? hums : pool), 1, 105, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party[fi] = pr; logWorld(`Lustful swap: ${old.name} out, ${pr.name} in`); }
-      } else if (dec.type === "invest" && ST) {
-        const r = ST.investOrUpgrade(crawl, cur, dec.impId);
-        if (r.ok) { invests++; logWorld(r.msg); }
-      } else if (dec.type === "collect_here" && ST) {
-        const r = ST.collectAtSettlement(crawl, cur); if (r.v || r.food) logWorld(r.msg);
-      } else if (dec.type === "join_faction" && WB && !crawl.joinedFaction) {
-        crawl.joinedFaction = dec.facId;
-        const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
-        const rwb = WB.spawnRivalWarbandForPlayer(crawl, crawl.joinedFaction, FACTIONS, partyLoadoutValue(crawl.party), avgLv, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
-        logWorld(`Joined ${dec.facId}; rival warband ${rwb.leaderName} dispatched!`);
-      } else if (dec.type === "garrison_heal" && ST) {
-        const r = ST.stationUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
-      } else if (dec.type === "pull_garrison" && ST) {
-        const r = ST.withdrawUnit(crawl, cur, dec.idx); if (r.ok) logWorld(r.msg);
-      } else if (dec.type === "defend_siege" || dec.type === "hunt_warband") {
-        const st = crawl.settlements?.[`${cur.col},${cur.row}`];
-        const wb = dec.wbId ? crawl.warbands.find((w) => w.id === dec.wbId) : (st?.siege ? crawl.warbands.find((w) => w.id === st.siege.wbId) : null);
-        if (wb && !wb.defeated) {
-          let beatAll = true;
-          for (let wi = 0; wi < wb.squads.length; wi++) {
-            const wWon = runRealSkirmish(cur.biome, wb.squads[wi].members, 0, 1, 105);
-            if (!wWon || !crawl.party.length) { beatAll = false; break; }
-          }
-          if (beatAll) { wins++; wbBeaten++; wb.defeated = true; crawl.creds += 95; if (st && st.siege?.wbId === wb.id) { st.siege = null; siegesBroken++; } logWorld(`Defeated warband ${wb.leaderName} (+95 V)`); }
-          else { losses++; outcome = "WIPED BY WARBAND"; logWorld(`Wiped by ${wb.leaderName}'s warband!`); break; }
-        }
-      } else if (dec.type === "enter_skirmish") {
-        const avgLv = Math.max(1, Math.round(crawl.party.reduce((a, p) => a + (p.level || 1), 0) / crawl.party.length));
-        const avgB = clamp(Math.round(partyLoadoutValue(crawl.party) / Math.max(1, crawl.party.length)), 90, 220);
-        const eCnt = Math.random() < 0.16 ? 1 : clamp(crawl.party.length, 2, 5);
-        const won = runRealSkirmish(cur.biome, null, eCnt, avgLv, avgB);
-        if (won) { wins++; cur.cleared = true; crawl.creds += 34; crawl.food += 2; crawl.fuel += 1; logWorld(`Won skirmish @ ${cur.name || cur.biome} (+34 V, +2 food)${goal.id === "violent" ? " — " + W.violentAffirmation(1, true) : ""}`); }
-        else { losses++; outcome = "WIPED IN COMBAT"; logWorld(`Wiped @ ${cur.name || cur.biome}!`); break; }
-      } else if (dec.type === "travel") {
-        const pd = crawl.day; crawl.pos = { col: dec.col, row: dec.row }; crawl.hour += 3; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; }
-        if (crawl.fuel > 0) crawl.fuel--;
-        else if (crawl.food > 0) { crawl.food--; crawl.party.forEach((p) => { p.hp = Math.max(1, p.hp - 2); }); }
-        else {
-          const dead = []; crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { dead.push(p.name); return false; } return true; });
-          if (dead.length) logWorld(`Starved: ${dead.join(", ")}`);
-          if (!crawl.party.length) { outcome = "STARVED"; logWorld("Entire squad starved to death."); break; }
-        }
-        if (crawl.day > pd) simDayRoll();
-        const nt = wcTile(dec.col, dec.row); nt.visited = true;
-      }
-    }
-
-    const res = {
-      num, facName: fac.name, goal: goal.label, outcome,
-      days: crawl.day, steps, wins, losses, wbBeaten, invests, siegesBroken,
-      endCrew: crawl.party.length, endCreds: crawl.creds, peakCreds, endFood: crawl.food,
-      joinedFaction: crawl.joinedFaction,
-      alliedHubs: Object.values(crawl.settlements || {}).filter((s) => s.ownerFacId === crawl.joinedFaction).length,
-      finalPartyDesc: crawl.party.length ? crawl.party.map((p) => `${p.name} (${p.hp}hp)`).join(", ") : "WIPED",
-      log: crawl.worldLog.slice(),
-    };
-
-    // Restore live player state cleanly
-    simActive = null; crawl = snapAll.crawl; cols = snapAll.cols; rows = snapAll.rows; biomeId = snapAll.biomeId; sizeIdx = snapAll.sizeIdx;
-    tiles = snapAll.tiles; units = snapAll.units; nFactions = snapAll.nFactions; turn = snapAll.turn; activeSide = snapAll.activeSide;
-    selId = snapAll.selId; gameOver = snapAll.gameOver; mode = snapAll.mode; matchId = snapAll.matchId; reachCache = snapAll.reachCache;
-    mapProps = snapAll.mapProps; activeGauntlet = snapAll.activeGauntlet; pendingEncounter = snapAll.pendingEncounter;
-    return res;
-  }
-
-  document.getElementById("btn-run-world-sim")?.addEventListener("click", () => {
-    if (!CS) return;
-    closeAllOverlays();
-    document.getElementById("sim-ov").classList.remove("hidden");
-    document.getElementById("sim-copy").disabled = true;
-    document.getElementById("sim-download").disabled = true;
-    document.getElementById("sim-md").value = "";
-    document.getElementById("sim-progress-fill").style.width = "0%";
-    document.getElementById("sim-status").textContent = "Simming 10 real campaigns with warbands, sieges & investments...";
-    CS.runBatch(10, { runOneHeadlessCampaign }, (done, total, r) => {
-      document.getElementById("sim-progress-fill").style.width = `${Math.round((done / total) * 100)}%`;
-      document.getElementById("sim-status").textContent = `Campaign ${done}/${total}: ${r.facName} (${r.goal}) -> ${r.outcome} @ Day ${r.days}`;
-    }, (md) => {
-      lastSimMd = md;
-      document.getElementById("sim-md").value = md;
-      document.getElementById("sim-copy").disabled = false;
-      document.getElementById("sim-download").disabled = false;
-      document.getElementById("sim-status").textContent = "10-Campaign Sim done! Copy Markdown or Download .md.";
-    });
-  });
-
-
-  // Load all 18 full-color single_tile props + tall 2.5D card trees
   if (SP) SP.loadAll(() => { markDirty(); });
-
-  // Fast visual 10-match live runner (watches real turns play out at high speed, then opens Markdown report!)
-  document.getElementById("btn-run-sim-live")?.addEventListener("click", () => {
-    const stats = {
-      battles: [], factions: {}, weapons: {}, grenades: {}, mvps: [], elapsedMs: 0,
-      kinds: { sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 }, feral: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 } },
-      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
-    };
-    const t0 = performance.now();
-    let battleNum = 0;
-    function nextLive() {
-      battleNum++;
-      if (battleNum > 10) {
-        stats.elapsedMs = Math.round(performance.now() - t0);
-        liveSim = null;
-        lastSimMd = S.buildMarkdown(stats);
-        document.getElementById("sim-md").value = lastSimMd;
-        document.getElementById("sim-copy").disabled = false;
-        document.getElementById("sim-download").disabled = false;
-        document.getElementById("sim-progress-fill").style.width = "100%";
-        document.getElementById("sim-status").textContent = "Live 10x complete! Copy Markdown or click Download .md.";
-        document.getElementById("sim-ov").classList.remove("hidden");
-        return;
-      }
-      const b = pick(Object.keys(BIOMES)), sz = Math.random() < 0.65 ? 0 : 1, nf = 2 + ((Math.random() * 2) | 0);
-      document.getElementById("sel-fac").value = pick(FACTIONS).id;
-      startMatch("screen", b, sz, nf, null, null);
-      clearTimers();
-      liveSim = { stats, battleNum, row: { num: battleNum, biome: BIOMES[b].name, size: `${cols}x${rows}`, factions: Array.from(new Set(units.map((u) => u.facName.split(" ")[0]))).join(" vs "), winner: "Draw", turns: 0, alive: 0, total: units.length, shots: 0, hits: 0, strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 } };
-      pushFeed(`LIVE 10x [${battleNum}/10]: ${liveSim.row.factions} — ${BIOMES[b].name}`, "#21cbc2");
-      function stepFast() {
-        if (!liveSim || liveSim.battleNum !== battleNum) return;
-        if (gameOver || turn > 40) {
-          const alive = units.filter((u) => u.hp > 0);
-          liveSim.row.turns = turn; liveSim.row.alive = alive.length; liveSim.row.winner = alive.length ? alive[0].facName : "Draw";
-          stats.battles.push(liveSim.row);
-          const fNames = Array.from(new Set(units.map((u) => u.facName)));
-          for (const fn of fNames) { const f = stats.factions[fn] || (stats.factions[fn] = { name: fn, matches: 0, wins: 0, turnsSum: 0, kills: 0, downs: 0, deaths: 0 }); f.matches++; f.turnsSum += turn; if (fn === liveSim.row.winner) f.wins++; }
-          for (const u of units) { const _ft = stats.factions[u.facName]; if (_ft) { _ft.kills += u.kills || 0; _ft.downs += u._simDowns || 0; if (u.hp <= 0) _ft.deaths++; } const k = stats.kinds[u.isFeral ? "feral" : "sentient"]; k.units++; if (u.hp > 0) k.survived++; k.kills += u.kills || 0; k.barks += u._simBarks || 0; k.dashes += u._simDashes || 0; k.dmg += u._simDmg || 0; stats.mvps.push({ name: u.name, species: u.species, fac: u.facName, battle: battleNum, kills: u.kills || 0, dmg: u._simDmg || 0, revives: u._simRevives || 0, loots: u._simLoots || 0, alive: u.hp > 0 }); }
-          setTimeout(nextLive, 350);
-          return;
-        }
-        const actors = units.filter((u) => u.side === activeSide && u.hp > 0);
-        actors.forEach((u) => { if (!gameOver) executeAiUnit(u, d6()); });
-        endTurn(false);
-        clearTimers();
-        markDirty();
-        setTimeout(stepFast, 55);
-      }
-      setTimeout(stepFast, 80);
-    }
-    nextLive();
-  });
-
 
   Promise.allSettled([
     fetch("/games/radiopunk-tactics/data/items_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : FALLBACK_ITEMS)),
@@ -2040,5 +2102,6 @@
     if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value;
     if (rr.status === "fulfilled" && rr.value) ROSTER = rr.value;
     if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length) buildMap("shaft", 1); }
+    dbgLog("INFO", `Loaded manifests: ${ITEMS.length} items, ${Object.keys(ROSTER).length} roster factions, ${Object.keys(HEX_CATS).length} hex groups.`);
   });
 })();
