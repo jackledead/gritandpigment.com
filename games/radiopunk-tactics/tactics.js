@@ -218,7 +218,7 @@
   const wcCv = document.getElementById("wc-cv"), wcCtx = wcCv.getContext("2d");
   const terrainCv = document.createElement("canvas"), terrainCtx = terrainCv.getContext("2d");
   const decalCv = document.createElement("canvas"), decalCtx = decalCv.getContext("2d");
-  let curWeather = null;
+  let curWeather = null, gameHour = 14;
   const terrainPadX = 64, terrainPadY = 96;
   // Pre-baked SVG Rebar & Broken Pipes stamps poking out of ruins & walls
   const REBAR_IMGS = [
@@ -427,6 +427,7 @@
   function buildMap(bId, sIdx) {
     biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
     curWeather = WX ? WX.rollBattleWeather(biomeId, mode === "crawl" ? crawl?.weather?.node : null) : null;
+    gameHour = (mode === "crawl" && crawl) ? (crawl.hour || 12) : pick([9, 13, 16, 20, 23, 2, 6]);
     cols = MAP_SIZES[sizeIdx].cols; rows = MAP_SIZES[sizeIdx].rows;
     const bio = BIOMES[biomeId];
     const tFA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown"), tFB = hexRandFromCat(bio.floorB) || tFA;
@@ -442,7 +443,8 @@
       let z = n1 > 0.72 ? 1 : 0, kind = 0, base = z === 1 ? tHi : (n1 > 0.15 ? tFA : tFB), ov = "";
       if (z === 0 && n2 < -0.92 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) { kind = n2 < -1.12 ? 7 : 4; base = kind === 7 ? tWt : tAc; }
       else if (z === 0 && tOv && n2 > 0.78 && Math.random() < 0.35) ov = tOv;
-      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false };
+      const baseFog = (curWeather?.id === "blizzard" || curWeather?.id === "fog") ? (n2 > 0 ? 4 : 2) : (curWeather?.isWet || curWeather?.isSnow) ? (n2 > 0.2 ? 2 : 0) : 0;
+      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false, fog: clamp(baseFog + (z === 0 && n2 > 0.5 ? 2 : 0), 0, 7), dark: 0, glow: null };
     }
     let rc = 2, rr = (rows / 2) | 0;
     while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
@@ -466,6 +468,7 @@
     }
     if (SP && IS_LOW_SPEC && !simActive) { SP.loadAll(() => markDirty(), true); }
     rebuildStaticProps();
+    recalcLightingAndFog(false);
     invalidateReach();
     if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); bakeAllTerrain(); markDirty(); }
   }
@@ -520,7 +523,7 @@
     if (sp.includes("jolt bat")) r.Electric = 0.50;
     else if (sp.includes("frost")) r.Cold = 0.55;
     else if (sp.includes("undead")) { r.Acid = 0.30; r.Chemical = 0.30; r.Cold = 0.25; }
-    else if (sp.includes("filter")) { r.Acid = 0.25; r.Chemical = 0.25; }
+    else if (sp.includes("filter") || sp.includes("gas_mask")) { r.Acid = 0.30; r.Chemical = 0.35; r.Cold = 0.15; }
     else if (sp.includes("bearkin") || sp.includes("walrus")) r.Cold = 0.25;
     return r;
   }
@@ -634,7 +637,11 @@
     const d = hexDist(u.col, u.row, tgt.col, tgt.row);
     if (d <= 1 || u.isFeral || !u.weapon) return { pct: 100, dc: 0, mod: 20, dist: d, isMelee: true };
     const sz = tAt(u.col, u.row).z, tz = tAt(tgt.col, tgt.row).z, opt = Math.round((u.weapon.opt_range || 7) * RANGE_MULT);
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (curWeather?.aimMod || 0) + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
+    const tgtT = tAt(tgt.col, tgt.row);
+    const isFilt = String(u.species || "").toLowerCase().includes("filter");
+    const fogPen = isFilt ? 0 : Math.floor((tgtT.fog || 0) * 0.7);
+    const darkPen = Math.floor((tgtT.dark || 0) * 0.5);
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (curWeather?.aimMod || 0) - fogPen - darkPen + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
     const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + coverBonus(tgt.col, tgt.row, u.col, u.row));
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
   }
@@ -780,6 +787,7 @@
     const _rBm = simActive || liveSim; if (_rBm) { _rBm.row.booms++; _rBm.stats.totals.booms++; }
     const p = hexCenterWorld(cc, cr, tAt(cc, cr).z); shake = Math.max(shake, 10); beep(75, 0.25, "sawtooth");
     addSparks(p.cx, p.cy - 8, "#d9ff3b", 18); addFloat(cc, cr, "BOOM!", "#d9ff3b");
+    addFogAt(cc, cr, 4, 2);
     for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
       const t = tAt(h.col, h.row); t.hz = 1; t.hzTurns = 4; t.scorch = true;
       if (t.kind === 3) { t.kind = 8; t.coverHp = 0; rebakePatch(h.col, h.row); detonateBarrel(h.col, h.row, depth + 1); }
@@ -815,7 +823,9 @@
       const t = tAt(cc, cr); if (t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) damageTileProp(cc, cr, 14);
       const v = unitAt(cc, cr); if (v && v.id !== u.id) { damageUnit(v, 10, u.name, nade.name, "#21cbc2", u); simRecGrenade(nade.name, "dmg", 10); simRecGrenade(nade.name, "hits", 1); }
       let land = (!isBlockedTile(t) && (!unitAt(cc, cr) || unitAt(cc, cr).hp <= 0)) ? { col: cc, row: cr } : hexNeighbors(cc, cr).find((n) => !isBlockedTile(tAt(n.col, n.row)) && !unitAt(n.col, n.row));
-      if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; checkCorpseLoot(u); }
+      if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; if (curWeather && (curWeather.isWet || curWeather.isSnow)) addFogAt(tc, tr, 1, 0);
+    recalcLightingAndFog(false);
+    checkCorpseLoot(u); }
       u.aimBuff += 1; addFloat(u.col, u.row, "BLINK +1 AIM", "#21cbc2"); addRing(u.col, u.row, 48, "#21cbc2"); focusTile(u.col, u.row);
     } else if (nade.color === "green") {
       for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
@@ -975,7 +985,7 @@
     clearTimers(); invalidateReach();
     activeSide = (activeSide + 1) % nFactions;
     squadComms[activeSide] = makeCommBucket();
-    if (activeSide === 0) { turn++; tickHazardsRound(); }
+    if (activeSide === 0) { turn++; tickHazardsRound(); recalcLightingAndFog(true); }
     units.filter((u) => u.side === activeSide).forEach((u) => {
       if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
       if (u.hp <= 0) return;
@@ -1003,7 +1013,9 @@
     if (idx >= aiUnits.length) { endTurn(false); return; }
     const u = aiUnits[idx]; selId = u.id; focusTile(u.col, u.row);
     aiRoll = d6();
-    const waitMs = isSpectating() ? aiRoll * 1000 : 320 + aiRoll * 50;
+    const BASE_THINK_MS = [0, 200, 600, 1100, 1600, 2300, 3000];
+    const lagMult = gfxTier >= 3 ? 3.0 : gfxTier === 2 ? 2.2 : gfxTier === 1 ? 1.5 : 1.0;
+    const waitMs = Math.round((isSpectating() ? BASE_THINK_MS[aiRoll] : (180 + aiRoll * 90)) * lagMult);
     aiThinkEnd = performance.now() + waitMs;
     if (isSpectating()) document.getElementById("bot-msg").textContent = `${u.name} rolling d6=${aiRoll} (${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"})...`;
     refreshUI(); markDirty();
@@ -1129,6 +1141,22 @@
       if (boom) { doAttack(u, boom.col, boom.row, false); return; }
     }
     if (u.canAttack) {
+      const acp = getWeaponConeProfile(u.weapon);
+      if (acp.halfDeg > 0 && u.weapon) {
+        let bestSpot = null, bestCScore = -999;
+        for (const f of foes) {
+          if (f.hp <= 0 || hexDist(u.col, u.row, f.col, f.row) > Math.min(acp.mode === "shotgun" ? 8 : 14, calcEffMaxRange(u, tAt(f.col, f.row).z))) continue;
+          const wedge = getHexesInCone(u.col, u.row, f.col, f.row, acp.halfDeg, acp.mode === "shotgun" ? 8 : 14);
+          let cSc = 0;
+          for (const wh of wedge) {
+            const wu = unitAt(wh.col, wh.row), wt = tAt(wh.col, wh.row);
+            if (wu && wu.hp > 0) cSc += (wu.side !== u.side ? 10 : -14);
+            if (wt.kind === 9 || wt.kind === 3) cSc += 5;
+          }
+          if (cSc > bestCScore) { bestCScore = cSc; bestSpot = f; }
+        }
+        if (bestSpot && bestCScore > 0) { doAttack(u, bestSpot.col, bestSpot.row, false); return; }
+      }
       const shot = (tgt.hp > 0 && hexDist(u.col, u.row, tgt.col, tgt.row) <= calcEffMaxRange(u, tAt(tgt.col, tgt.row).z) && hasLoS(u.col, u.row, tgt.col, tgt.row))
         ? tgt
         : foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
@@ -1173,6 +1201,7 @@
     document.getElementById("turn-banner").textContent = `TURN ${turn} · ${isSpectating() ? "SPECTATE AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
     document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
     document.getElementById("btn-end").disabled = !human;
+    const tp = document.getElementById("time-pill"); if (tp) { tp.style.display = "inline-block"; tp.textContent = `${String(gameHour).padStart(2, "0")}:00 ${gameHour >= 20 || gameHour <= 5 ? "NIGHT" : gameHour <= 7 || gameHour >= 17 ? "DUSK" : "DAY"}`; }
     const wp = document.getElementById("weather-pill");
     if (wp && curWeather) { wp.style.display = "inline-block"; wp.textContent = `${curWeather.label.toUpperCase()} · ${curWeather.pressure} ${curWeather.mb}mb`; }
     // Fallout-Shelter Mobile Bottom Dock sync
@@ -1358,6 +1387,29 @@
       }
     }
     if (anyMv) needsDraw = true;
+    // Per-hex DF 0/7-7/7 Fog, Darkness & Light Pools (strictly viewport culled — zero rectangle artifact!)
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const tt = tAt(c, r);
+      if (!tt.dark && !tt.fog && !tt.glow) continue;
+      const p = hexCenterWorld(c, r, tt.z);
+      if (p.cx < minWX - 30 || p.cx > maxWX + 30 || p.cy < minWY - 30 || p.cy > maxWY + 30) continue;
+      if (tt.dark > 0) {
+        hexPath(ctx, p.cx, p.cy, RX, RY);
+        ctx.fillStyle = `rgba(10, 12, 20, ${((tt.dark / 7) * 0.56).toFixed(2)})`;
+        ctx.fill();
+      }
+      if (tt.glow) {
+        hexPath(ctx, p.cx, p.cy, RX - 1, RY - 1);
+        ctx.fillStyle = tt.glow;
+        ctx.fill();
+      }
+      if (tt.fog > 0) {
+        hexPath(ctx, p.cx, p.cy, RX, RY);
+        const fCol = curWeather?.id === "sandstorm" ? "182, 138, 80" : "194, 208, 202";
+        ctx.fillStyle = `rgba(${fCol}, ${((tt.fog / 7) * 0.50).toFixed(2)})`;
+        ctx.fill();
+      }
+    }
     if (canAct && hover) {
       const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z);
       if (actionMode === "nade" && !sel.isFeral && sel.nade) {
@@ -1401,7 +1453,7 @@
   function updateHoverMsg() {
     if (tutStep >= 0 || !hover || isSpectating() || !tiles.length) return;
     const t = tAt(hover.col, hover.row), names = ["Ground", "Wall", "Crate Cover", "Fuel Barrel", "Acid Pool", "Ramp", "Loot Cache", "Water", "Rubble", "Wrecked Car", "Tree"];
-    let msg = `(${hover.col},${hover.row}) ${names[t.kind] || "Ground"} · Z${t.z}${t.hz === 1 ? " · FIRE" : t.hz === 2 ? " · SUMP TAR" : t.hz === 3 ? " · VINE TRAP" : ""}`;
+    let msg = `(${hover.col},${hover.row}) ${names[t.kind] || "Ground"} · Z${t.z} · Fog ${t.fog || 0}/7 · Dark ${t.dark || 0}/7${t.hz === 1 ? " · FIRE" : t.hz === 2 ? " · TAR" : t.hz === 3 ? " · VINE" : ""}`;
     const sel = getActiveUnit(), tgt = unitAt(hover.col, hover.row);
     if (sel && tgt && tgt.side !== activeSide && tgt.hp > 0) { const o = calcShotOdds(sel, tgt), inR = sel.isFeral ? o.dist <= 1 : o.dist <= calcEffMaxRange(sel, t.z); msg += inR ? (o.isMelee ? " · Melee 100%" : ` · Aim ${o.pct}% (${o.dist} hex)`) : ` · Out of range (${o.dist} hex)`; }
     document.getElementById("bot-msg").textContent = msg;
@@ -2159,6 +2211,7 @@
       function stepFast() {
         if (!liveSim || liveSim.battleNum !== battleNum) return;
         try {
+          if (tracers.length > 0) { setTimeout(stepFast, 55); return; }
           if (gameOver || turn > 40) {
             const alive = units.filter((u) => u.hp > 0);
             liveSim.row.turns = turn; liveSim.row.alive = alive.length; liveSim.row.winner = alive.length ? alive[0].facName : "Draw";

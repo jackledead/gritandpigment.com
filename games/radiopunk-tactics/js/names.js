@@ -121,6 +121,7 @@
     "Trollgre":  ["the Bog-Heavy", "the Stone-Browed", "the Lump-Backed"],
     "Houndkin":  ["the Kennel-Born", "the Track-Nose", "the Ear-Notched"],
     "Sealkin":   ["the Slick-Back", "the Tide-Walker", "the Oil-Stained"],
+    "Filterer":  ["the Charcoal-Lung", "the Sealed", "the Valve-Breather", "the Mask-Born", "the Wheezing"],
     "Feral":     ["the Rabid", "the Starving", "the Ankle-Biter", "the Skittering", "the Static-Touched"],
   };
 
@@ -160,6 +161,7 @@
     { match: "blubber_beggar",  species: "Blubberkin", gender: "Neutral", genderCode: "nb" },
     { match: "pipe_jockey",     species: "Pipe Jockey", gender: "Neutral", genderCode: "nb" },
     { match: "gas_masker",      species: "Filterer",  gender: "Neutral", genderCode: "nb" },
+    { match: "filterer",        species: "Filterer",  gender: "Neutral", genderCode: "nb" },
     { match: "masked",          species: "Masked",    gender: "Neutral", genderCode: "nb" },
     { match: "rat_scav",        species: "Rat Scav",  gender: "Neutral", genderCode: "nb" },
     { match: "bear",            species: "Bearkin",   gender: "Neutral", genderCode: "nb" },

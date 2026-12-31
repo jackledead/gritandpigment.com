@@ -194,18 +194,13 @@
   }
 
   function drawFogHazeOverlay(ctx, viewW, viewH, weatherState, tNow) {
-    if (!weatherState || weatherState.fogAlpha <= 0) return;
-    ctx.save();
-    if (weatherState.id === "sandstorm") ctx.fillStyle = `rgba(182, 134, 72, ${weatherState.fogAlpha})`;
-    else if (weatherState.isSnow || weatherState.id === "blizzard") ctx.fillStyle = `rgba(210, 228, 242, ${weatherState.fogAlpha})`;
-    else ctx.fillStyle = `rgba(165, 178, 172, ${weatherState.fogAlpha})`;
-    ctx.fillRect(0, 0, viewW, viewH);
-    // Occasional storm lightning flash
-    if (weatherState.id === "lightning" && Math.floor(tNow / 180) % 29 === 0) {
-      ctx.fillStyle = "rgba(210, 245, 255, 0.25)";
+    // Per-hex DF 0/7-7/7 fog & lighting handles atmosphere cleanly; keep only brief lightning flicker
+    if (weatherState?.id === "lightning" && Math.floor(tNow / 180) % 29 === 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(210, 245, 255, 0.18)";
       ctx.fillRect(0, 0, viewW, viewH);
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   window.RPTWeather = {

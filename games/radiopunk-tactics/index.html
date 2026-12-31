@@ -21,6 +21,7 @@
     </div>
     <button id="btn-fps" type="button" title="Auto-scales under 28 FPS. Click to toggle Pi Low mode.">FPS --</button>
     <button id="btn-side-toggle" type="button">Unit</button>
+    <span id="time-pill" class="wc-stat" style="display:none;color:var(--ochre);">14:00</span>
     <span id="weather-pill" class="wc-stat" style="display:none;color:var(--cyan);">CLEAR</span>
     <span id="mp-timer-pill">TIMER 40s</span>
     <span id="turn-banner" class="turn-badge">TURN 1</span>
@@ -194,9 +195,7 @@
               <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
                 Runs 10 real battles headless in true turn order using your current items, hex terrain, stray bullets, feral barks, and grenades. Outputs full Markdown spreadsheets you can copy or download when finished.
               </p>
-              <button id="btn-run-sim" class="act" type="button">Run 10-Battle Sim (High Speed)</button>
               <button id="btn-run-sim-live" style="background:var(--cyan);" type="button">Watch 10 Fast Live Matches</button>
-              <button id="btn-run-world-sim" style="background:var(--ochre);" type="button">Run 10-Campaign World Sim</button>
               <p style="font-size:9px;color:#999;">Never auto-downloads. Opens the report window with Copy &amp; Download .md buttons.</p>
             </div>
             <div class="box form-grid" style="align-content:start;">
