@@ -95,6 +95,23 @@
   const CS = window.RPTCampaignSim;
   const TR = window.RPTTerritory;
 
+    const IS_LOW_SPEC = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("low");
+      if (q === "1") return true;
+      if (q === "0") return false;
+      if (localStorage.getItem("gp_rpt_low") === "1") return true;
+      const ua = navigator.userAgent || "";
+      const mem = navigator.deviceMemory || 8;
+      const cores = navigator.hardwareConcurrency || 8;
+      if (mem <= 2) return true;
+      if (/aarch64|armv7|armv6|raspbian/i.test(ua)) return true;
+      if (/Linux/i.test(ua) && cores <= 4 && mem <= 4) return true;
+    } catch (_) {}
+    return false;
+  })();
+  window.RPT_LOW_SPEC = IS_LOW_SPEC;
+
   const DRAW_W = 42, DRAW_H = 26, RX = 21, RY = 13;
   const COL_STEP = 30.5, ROW_STEP = 25, LAYER_H = 8;
   const WORLD_SAVE_KEY = "gp_rp_tactics_crawl_v3";
@@ -204,7 +221,7 @@
   let viewW = 900, viewH = 600, dpr = 1;
   let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0, zoom = 0.96, shake = 0;
   let needsDraw = true, lastFrameMs = 0, lastTickMs = performance.now();
-  let fpsAvg = 60, fpsFrames = 0, fpsTimer = performance.now(), gfxTier = 0, manualLow = false, lowStreak = 0, highStreak = 0;
+  let fpsAvg = IS_LOW_SPEC ? 30 : 60, fpsFrames = 0, fpsTimer = performance.now(), gfxTier = IS_LOW_SPEC ? 2 : 0, manualLow = IS_LOW_SPEC, lowStreak = 0, highStreak = 0;
 
   let ITEMS = FALLBACK_ITEMS, ROSTER = {}, ac = null;
   let cols = 54, rows = 38, biomeId = "shaft", sizeIdx = 1;
@@ -436,6 +453,7 @@
         }
       }
     }
+    if (SP && IS_LOW_SPEC && !simActive) { SP.loadAll(() => markDirty(), true); }
     invalidateReach();
     if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); markDirty(); }
   }
@@ -1154,7 +1172,7 @@
   // Render + Passive FPS Auto-Scaler
   function resizeCanvas() {
     const st = cv.parentElement; if (!st) return;
-    dpr = (gfxTier >= 2 || manualLow) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = gfxTier >= 3 ? 0.85 : (gfxTier >= 2 || manualLow) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     viewW = Math.max(320, st.clientWidth); viewH = Math.max(240, st.clientHeight);
     cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr); markDirty();
   }
@@ -1162,7 +1180,7 @@
     fpsFrames++; if (tNow - fpsTimer < 1000) return;
     fpsAvg = Math.round(fpsAvg * 0.4 + fpsFrames * 0.6); fpsFrames = 0; fpsTimer = tNow;
     if (!manualLow) {
-      if (fpsAvg < 20) { lowStreak++; highStreak = 0; if (lowStreak >= 4 && gfxTier < 2) { gfxTier++; lowStreak = 0; resizeCanvas(); } }
+      if (fpsAvg < 22) { lowStreak++; highStreak = 0; if (lowStreak >= 3 && gfxTier < 3) { gfxTier++; lowStreak = 0; window.RPT_LOW_SPEC = gfxTier >= 2; resizeCanvas(); markDirty(); } }
       else if (fpsAvg > 38) { highStreak++; lowStreak = 0; if (highStreak >= 4 && gfxTier > 0) { gfxTier--; highStreak = 0; resizeCanvas(); } }
     }
     const pill = document.getElementById("btn-fps"), tag = manualLow ? "LOW" : gfxTier === 2 ? "PI" : gfxTier === 1 ? "MID" : "";
@@ -1170,7 +1188,7 @@
   }
   function drawUnit(u, tNow) {
     const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z), dx = pos.cx - u.drawX, dy = pos.cy - u.drawY, mv = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
-    if (mv) { u.drawX += dx * (gfxTier >= 2 ? 0.5 : 0.28); u.drawY += dy * (gfxTier >= 2 ? 0.5 : 0.28); } else { u.drawX = pos.cx; u.drawY = pos.cy; }
+    if (gfxTier >= 3) { u.drawX = pos.cx; u.drawY = pos.cy; } else if (mv) { u.drawX += dx * (gfxTier >= 2 ? 0.5 : 0.28); u.drawY += dy * (gfxTier >= 2 ? 0.5 : 0.28); } else { u.drawX = pos.cx; u.drawY = pos.cy; }
     const isSel = u.id === selId && u.hp > 0, bob = (isSel && gfxTier === 0 && !manualLow) ? Math.sin(tNow * 0.007) * 2.5 : 0, x = u.drawX, y = u.drawY;
     hexPath(ctx, x, y, isSel ? RX - 2 : RX - 4, isSel ? RY - 1 : RY - 3);
     if (isSel) { ctx.fillStyle = "rgba(217,255,59,0.28)"; ctx.fill(); }
@@ -1190,7 +1208,7 @@
 
   function draw(tNow) {
     requestAnimationFrame(draw); updateFps(tNow);
-    const minInt = (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
+    const minInt = gfxTier >= 3 ? 55 : (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
     if (minInt && tNow - lastTickMs < minInt) return; lastTickMs = tNow;
     const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
     if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
@@ -1215,7 +1233,7 @@
     const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: u.drawY, u }));
     if (SP && !simActive) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const tt = tAt(c, r); if (!tt.spKey) continue;
+        const tt = tAt(c, r); if (!tt.spKey) continue; if (gfxTier >= 3 && tt.kind === 0 && tt.spKey !== "crate" && tt.spKey !== "oildrum" && tt.spKey !== "coil") continue;
         const p = hexCenterWorld(c, r, tt.z);
         drawItems.push({ kind: "sprop", sortY: tt.kind === 8 || tt.spKey === "grasses" ? p.cy - 20 : p.cy - 1, tt, p });
       }
@@ -1885,7 +1903,7 @@
   document.getElementById("ws-url").value = defaultRelayUrl();
   document.querySelectorAll(".tab-btn").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`)); if (btn.dataset.tab === "world") updateCrawlSaveInfo(); }; });
 
-  document.getElementById("btn-fps").onclick = () => { manualLow = !manualLow; gfxTier = manualLow ? 2 : 0; resizeCanvas(); markDirty(); };
+  document.getElementById("btn-fps").onclick = () => { manualLow = !manualLow; gfxTier = manualLow ? 2 : 0; window.RPT_LOW_SPEC = manualLow; try { localStorage.setItem("gp_rpt_low", manualLow ? "1" : "0"); } catch (_) {} resizeCanvas(); markDirty(); };
   document.getElementById("btn-menu").onclick = () => openMenu();
   document.getElementById("m-resume").onclick = () => { closeAllOverlays(); markDirty(); if (isSpectating()) queueNextAiUnit(0); };
   document.getElementById("btn-world-toggle").onclick = () => openWorldMap();
@@ -2086,13 +2104,13 @@
   }, 5000);
 
   // Boot
-  resizeCanvas(); buildMap("shaft", 1);
+  resizeCanvas(); if (!IS_LOW_SPEC) buildMap("shaft", 0); else { const ss = document.getElementById("sel-size"); if (ss) ss.value = "0"; const hs = document.getElementById("host-size"); if (hs) hs.value = "0"; }
   focusTile(Math.floor(cols * 0.5), Math.floor(rows * 0.5)); camX = targetCamX; camY = targetCamY;
   updateCrawlSaveInfo(); dbgLog("INFO", "Radiopunk Tactics booted cleanly.");
   requestAnimationFrame(draw);
 
   if (P) P.preloadPropAssets(() => { markDirty(); });
-  if (SP) SP.loadAll(() => { markDirty(); });
+  if (SP && !IS_LOW_SPEC) SP.loadAll(() => { markDirty(); });
 
   Promise.allSettled([
     fetch("/games/radiopunk-tactics/data/items_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : FALLBACK_ITEMS)),
@@ -2101,7 +2119,7 @@
   ]).then(([ir, rr, hr]) => {
     if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value;
     if (rr.status === "fulfilled" && rr.value) ROSTER = rr.value;
-    if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length) buildMap("shaft", 1); }
+    if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length && !IS_LOW_SPEC) buildMap("shaft", 0); }
     dbgLog("INFO", `Loaded manifests: ${ITEMS.length} items, ${Object.keys(ROSTER).length} roster factions, ${Object.keys(HEX_CATS).length} hex groups.`);
   });
 })();

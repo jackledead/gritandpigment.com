@@ -83,8 +83,9 @@
   const variantCache = {};
   let onLoadCb = null;
 
-  function loadAll(cb) {
+  function loadAll(cb, lazyKey) {
     if (cb) onLoadCb = cb;
+    if (window.RPT_LOW_SPEC && !lazyKey) return;
     for (const def of Object.values(PROPS)) {
       const url = enc(def.file);
       if (imgCache[url]) continue;
@@ -100,7 +101,8 @@
     const def = PROPS[propKey];
     if (!def) return null;
     const bio = BIOME_TINTS[biomeId] ? biomeId : "shaft";
-    const vi = ((variantIdx || 0) % 6 + 6) % 6;
+    const maxV = window.RPT_LOW_SPEC ? 2 : 6;
+    const vi = ((variantIdx || 0) % maxV + maxV) % maxV;
     const key = `${propKey}|${bio}|${vi}`;
     if (variantCache[key]) return variantCache[key];
 
@@ -113,7 +115,7 @@
 
     const w = im.naturalWidth, h = im.naturalHeight;
     // Cap offscreen stamp size for fast Pi performance while keeping crisp art
-    const maxDim = def.tallCard ? 128 : 72;
+    const maxDim = window.RPT_LOW_SPEC ? (def.tallCard ? 76 : 44) : (def.tallCard ? 128 : 72);
     const sc = Math.min(1, maxDim / Math.max(w, h));
     const sw = Math.max(8, Math.round(w * sc)), sh = Math.max(8, Math.round(h * sc));
 
@@ -122,6 +124,7 @@
     const cx = cv.getContext("2d");
     cx.drawImage(im, 0, 0, sw, sh);
 
+    if (!window.RPT_LOW_SPEC) {
     try {
       const id = cx.getImageData(0, 0, sw, sh);
       const d = id.data;
@@ -139,6 +142,7 @@
     } catch (_) {
       // Fallback: leave untinted crisp sprite if canvas pixel read blocked
     }
+    } /* end low-spec tint guard */
 
     variantCache[key] = cv;
     return cv;

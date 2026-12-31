@@ -249,6 +249,13 @@
 
   function preloadPropAssets(onDone) {
     if (onDone) readyListeners.push(onDone);
+    if (window.RPT_LOW_SPEC) {
+      Object.values(PROP_DEFS).forEach((def) => { loadImg(def.fallbackSprite); loadImg(def.baseSprite); });
+      pbrLoaded = true;
+      const cbs = readyListeners.slice(); readyListeners = [];
+      setTimeout(() => cbs.forEach((fn) => fn()), 60);
+      return;
+    }
     Object.values(PBR_PATHS).forEach(loadImg);
     Object.values(PROP_DEFS).forEach((def) => {
       loadImg(def.baseSprite);
@@ -270,7 +277,7 @@
     const maskE = loadImg(def.maskSprite);
     const fbE = loadImg(def.fallbackSprite);
 
-    const canGl = initWebGL() && baseE.ok && maskE.ok &&
+    const canGl = !window.RPT_LOW_SPEC && initWebGL() && baseE.ok && maskE.ok &&
       Object.values(PBR_PATHS).every((u) => imgCache[u]?.ok);
 
     if (canGl) {
