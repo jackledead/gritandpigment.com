@@ -375,7 +375,7 @@
   function addFloat(col, row, txt, color) { if (simActive) return; const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0); floats.push({ x: p.cx, y: p.cy - 20, txt, col: color || "#f2ede2", life: 52 }); markDirty(); }
   function addRing(col, row, maxRad, color) { if (simActive || gfxTier >= 2) return; const p = hexCenterWorld(col, row, tAt(col, row).z); rings.push({ x: p.cx, y: p.cy, r: 8, maxR: maxRad, col, life: 22 }); markDirty(); }
   function addSparks(wx, wy, color, count) { if (simActive || gfxTier >= 2) return; const cap = gfxTier === 1 ? Math.min(4, count) : count; for (let i = 0; i < cap; i++) { const a = Math.random() * Math.PI * 2, sp = 0.7 + Math.random() * 2.2; particles.push({ x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1, life: 14 + ((Math.random() * 10) | 0), col: color }); } markDirty(); }
-  function focusTile(col, row) { if (simActive || !inB(col, row)) return; const p = hexCenterWorld(col, row, tAt(col, row).z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
+  function focusTile(col, row) { if (simActive || !tiles.length || !inB(col, row)) return; const t = tAt(col, row); if (!t) return; const p = hexCenterWorld(col, row, t.z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
 
   // Terrain gen + offscreen baked canvas
   const setTile = (c, r, patch) => { if (inB(c, r)) Object.assign(tAt(c, r), patch); };
