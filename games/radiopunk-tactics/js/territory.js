@@ -1,5 +1,5 @@
 // games/radiopunk-tactics/js/territory.js
-// Overworld percentage claims, colored borders, warband leader portraits, settlement ruler badges & siege indicators
+// Jacklecha symbology icons, percentage claims, colored faction borders & warband/ruler portraits
 (function () {
   const GANG_PREFIX = [
     "Butter", "Ash", "Salt", "Rust", "Silt", "Bile", "Coal", "Copper", "Pipe",
@@ -17,17 +17,42 @@
     "Kiln", "Cairn", "Kettle", "Bunker", "Drain", "Silt", "Pine", "Beacon", "Ditch", "Shack",
   ];
 
+  // Exact Jacklecha symbology tiles from your pack
+  const HB = "/games/radiopunk-tactics/assets/hextiles/";
+  const SYMBOLS = {
+    highrise: encodeURI(HB + "Settlements/Fantasy Pixel/Jacklecha Tileset 2010.png"),
+    outpost:  encodeURI(HB + "Settlements/Fantasy Pixel/Jacklecha Tileset 2011.png"),
+    camp:     encodeURI(HB + "Settlements/Fantasy Pixel/Jacklecha Tileset 2012.png"),
+    dock:     encodeURI(HB + "Boats/Jacklecha Tileset 2029.png"),
+    radio:    encodeURI(HB + "Markers/Jacklecha Tileset 1080.png"),
+    ruin_q:   encodeURI(HB + "Markers/Jacklecha Tileset 2074.png"),
+    ruin_ex:  encodeURI(HB + "Markers/Jacklecha Tileset 2044.png"),
+    skull:    encodeURI(HB + "Markers/Jacklecha Tileset 2096.png"),
+    flags: {
+      firstman: encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // blue flag
+      scavs:    encodeURI(HB + "Markers/Jacklecha Tileset 2151.png"), // white/bright flag
+      vaster:   encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"), // red flag
+      mutants:  encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"), // green flag
+      saurians: encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"),
+    },
+  };
+
   const pick = (a) => a[(Math.random() * a.length) | 0];
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-  const generateGangName = () => { const p = pick(GANG_PREFIX), s = pick(GANG_SUFFIX); return `${p}${s}`; };
+  const generateGangName = () => `${pick(GANG_PREFIX)}${pick(GANG_SUFFIX)}`;
   const generateOutpostName = () => `${pick(OUTPOST_PREFIX)} ${pick(OUTPOST_NOUN)}`;
+
+  function preloadSymbols(getImgFn) {
+    if (!getImgFn) return;
+    [SYMBOLS.highrise, SYMBOLS.outpost, SYMBOLS.camp, SYMBOLS.dock, SYMBOLS.radio, SYMBOLS.ruin_q, SYMBOLS.ruin_ex, SYMBOLS.skull]
+      .concat(Object.values(SYMBOLS.flags)).forEach((u) => getImgFn(u, false));
+  }
 
   function normalizeClaims(claims) {
     let sum = 0;
     for (const k of Object.keys(claims)) { if (claims[k] <= 0.5) delete claims[k]; else sum += claims[k]; }
     if (sum > 100) { const f = 100 / sum; for (const k of Object.keys(claims)) claims[k] = Math.round(claims[k] * f); }
   }
-
   function addClaim(tile, ownerId, amount) {
     if (!tile || !ownerId) return;
     tile.claims = tile.claims || {};
@@ -36,14 +61,12 @@
     tile.claims[ownerId] = clamp(Math.round(cur + gain), 0, 100);
     normalizeClaims(tile.claims);
   }
-
   function getTopOwner(tile) {
     if (!tile || !tile.claims) return null;
     let bestId = null, bestPct = 0;
     for (const [id, pct] of Object.entries(tile.claims)) if (pct > bestPct) { bestPct = pct; bestId = id; }
     return bestPct >= 12 ? { id: bestId, pct: Math.round(bestPct) } : null;
   }
-
   function ownerMeta(crawl, ownerId, factions) {
     const f = (factions || []).find((x) => x.id === ownerId);
     if (f) return { name: f.name, col: f.col };
@@ -101,13 +124,10 @@
   }
 
   function getHexEdgeVerts(cx, cy, rx, ry) {
-    return [
-      [cx + rx, cy], [cx + rx * 0.5, cy + ry], [cx - rx * 0.5, cy + ry],
-      [cx - rx, cy], [cx - rx * 0.5, cy - ry], [cx + rx * 0.5, cy - ry],
-    ];
+    return [[cx + rx, cy], [cx + rx * 0.5, cy + ry], [cx - rx * 0.5, cy + ry], [cx - rx, cy], [cx - rx * 0.5, cy - ry], [cx + rx * 0.5, cy - ry]];
   }
 
-  function drawTerritoryOverlay(wcCtx, crawl, factions, wcCols, wcRows, rx, ry, colStep, rowStep, hexPathFn) {
+  function drawTerritoryOverlay(wcCtx, crawl, factions, wcCols, wcRows, rx, ry, colStep, rowStep, hexPathFn, getImgFn) {
     for (const t of crawl.tiles) {
       const top = getTopOwner(t); if (!top) continue;
       const meta = ownerMeta(crawl, top.id, factions);
@@ -132,45 +152,59 @@
       }
       wcCtx.stroke();
     }
+    // Stamp real Jacklecha symbology icons on Ruins / Settlements
+    if (getImgFn) {
+      for (const t of crawl.tiles) {
+        if (t.nodeType !== "ruin" || t.cleared) continue;
+        const cx = t.col * colStep, cy = t.row * rowStep + ((t.col & 1) ? rowStep * 0.5 : 0);
+        const sym = t.danger >= 2 ? SYMBOLS.ruin_ex : SYMBOLS.ruin_q;
+        const im = getImgFn(sym, false);
+        if (im && im.complete && im.naturalWidth > 0) wcCtx.drawImage(im, cx - 12, cy - 12, 24, 21);
+      }
+    }
   }
 
-  // Draw Warband Leader Portraits & Settlement Rulers/Sieges on the Overworld!
   function drawWarbandsOnMap(wcCtx, crawl, colStep, rowStep, getImgFn, factions) {
-    // 1. Settlement Ruler Badges & Siege Alerts
+    preloadSymbols(getImgFn);
     for (const st of Object.values(crawl.settlements || {})) {
       const cx = st.col * colStep, cy = st.row * rowStep + ((st.col & 1) ? rowStep * 0.5 : 0);
       const facCol = (factions || []).find((f) => f.id === st.ownerFacId)?.col || "#c5b66e";
+      // Draw real Jacklecha castle/house/boat + faction flag!
+      const bSym = st.nodeType === "highrise" ? SYMBOLS.highrise : st.nodeType === "dock" ? SYMBOLS.dock : SYMBOLS.outpost;
+      const bim = getImgFn ? getImgFn(bSym, false) : null;
+      if (bim && bim.complete && bim.naturalWidth > 0) wcCtx.drawImage(bim, cx - 22, cy - 20, 44, 38);
+      const fim = getImgFn ? getImgFn(SYMBOLS.flags[st.ownerFacId] || SYMBOLS.flags.scavs, false) : null;
+      if (fim && fim.complete && fim.naturalWidth > 0) wcCtx.drawImage(fim, cx - 24, cy - 22, 20, 18);
+
+      if (st.improvement?.id === "courier_station") {
+        const rim = getImgFn ? getImgFn(SYMBOLS.radio, false) : null;
+        if (rim && rim.complete && rim.naturalWidth > 0) wcCtx.drawImage(rim, cx - 20, cy + 2, 16, 14);
+      }
       if (st.siege) {
         wcCtx.save();
-        wcCtx.strokeStyle = "#d82d22";
-        wcCtx.lineWidth = 3;
-        wcCtx.beginPath();
-        wcCtx.ellipse(cx, cy, 24, 17, 0, 0, Math.PI * 2);
-        wcCtx.stroke();
-        wcCtx.fillStyle = "#d82d22";
-        wcCtx.fillRect(cx - 18, cy - 22, 36, 9);
-        wcCtx.fillStyle = "#fff";
-        wcCtx.font = "bold 7px monospace";
-        wcCtx.textAlign = "center";
-        wcCtx.fillText(`SIEGE ${st.siege.daysLeft}d`, cx, cy - 15);
+        wcCtx.strokeStyle = "#d82d22"; wcCtx.lineWidth = 3;
+        wcCtx.beginPath(); wcCtx.ellipse(cx, cy, 24, 17, 0, 0, Math.PI * 2); wcCtx.stroke();
+        wcCtx.fillStyle = "#d82d22"; wcCtx.fillRect(cx - 22, cy - 25, 44, 10);
+        wcCtx.fillStyle = "#fff"; wcCtx.font = "bold 7px monospace"; wcCtx.textAlign = "center";
+        wcCtx.fillText(`SIEGE ${st.siege.daysLeft}d · F${st.foodStock ?? 0}`, cx, cy - 17);
         wcCtx.restore();
+      } else if (st.blockadedBy) {
+        wcCtx.save(); wcCtx.fillStyle = "#ff9b3b"; wcCtx.font = "bold 7px monospace"; wcCtx.textAlign = "center";
+        wcCtx.fillText("BLOCKADE", cx, cy - 18); wcCtx.restore();
       }
-      // Show stationed warden portrait corner badge if player garrisoned someone there!
       const gar = st.garrison && st.garrison[0];
       if (gar && gar.sprite && getImgFn) {
         const im = getImgFn(gar.sprite, false);
         if (im && im.complete && im.naturalWidth > 0) {
-          wcCtx.save();
-          wcCtx.imageSmoothingEnabled = false;
+          wcCtx.save(); wcCtx.imageSmoothingEnabled = false;
           wcCtx.drawImage(im, cx + 8, cy - 16, 15, 15);
-          wcCtx.strokeStyle = facCol; wcCtx.lineWidth = 1.5;
-          wcCtx.strokeRect(cx + 8, cy - 16, 15, 15);
+          wcCtx.strokeStyle = facCol; wcCtx.lineWidth = 1.5; wcCtx.strokeRect(cx + 8, cy - 16, 15, 15);
           wcCtx.restore();
         }
       }
     }
 
-    // 2. Roving Warband Leader Portraits directly on map hexes!
+    // Roving Warbands with actual Leader Portrait + Skull badge!
     for (const wb of (crawl.warbands || [])) {
       if (wb.defeated) continue;
       const cx = wb.col * colStep, cy = wb.row * rowStep + ((wb.col & 1) ? rowStep * 0.5 : 0);
@@ -179,23 +213,15 @@
       const im = (wb.leaderSprite && getImgFn) ? getImgFn(wb.leaderSprite, false) : null;
       if (im && im.complete && im.naturalWidth > 0) {
         wcCtx.imageSmoothingEnabled = false;
-        wcCtx.fillStyle = "#080807";
-        wcCtx.fillRect(cx - 13, cy - 20, 26, 26);
+        wcCtx.fillStyle = "#080807"; wcCtx.fillRect(cx - 13, cy - 20, 26, 26);
         wcCtx.drawImage(im, cx - 12, cy - 19, 24, 24);
-        wcCtx.strokeStyle = borderCol;
-        wcCtx.lineWidth = 2.4;
-        wcCtx.strokeRect(cx - 13, cy - 20, 26, 26);
+        wcCtx.strokeStyle = borderCol; wcCtx.lineWidth = 2.4; wcCtx.strokeRect(cx - 13, cy - 20, 26, 26);
       } else {
-        wcCtx.fillStyle = borderCol; wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 2;
-        wcCtx.beginPath(); wcCtx.moveTo(cx, cy - 16); wcCtx.lineTo(cx + 12, cy - 6); wcCtx.lineTo(cx, cy + 4); wcCtx.lineTo(cx - 12, cy - 6); wcCtx.closePath();
-        wcCtx.fill(); wcCtx.stroke();
+        const sim = getImgFn ? getImgFn(SYMBOLS.skull, false) : null;
+        if (sim && sim.complete && sim.naturalWidth > 0) wcCtx.drawImage(sim, cx - 14, cy - 18, 28, 24);
       }
-      // Wave pill + leader tag
-      wcCtx.fillStyle = borderCol;
-      wcCtx.fillRect(cx - 14, cy + 6, 28, 10);
-      wcCtx.fillStyle = "#080807";
-      wcCtx.font = "bold 7px monospace";
-      wcCtx.textAlign = "center";
+      wcCtx.fillStyle = borderCol; wcCtx.fillRect(cx - 16, cy + 6, 32, 10);
+      wcCtx.fillStyle = "#080807"; wcCtx.font = "bold 7px monospace"; wcCtx.textAlign = "center";
       wcCtx.fillText(`${wb.squads?.length || 1}W ${String(wb.leaderName || "").split(" ")[0].slice(0, 5)}`, cx, cy + 13);
       wcCtx.restore();
     }
@@ -212,14 +238,14 @@
     crawl.settlements[`${tile.col},${tile.row}`] = {
       col: tile.col, row: tile.row, name: sName, nodeType: "outpost",
       ownerFacId: ownerFac.id, ownerFacName: ownerFac.name,
-      improvement: null, garrison: [warden], militia: 38, siege: null,
+      improvement: null, garrison: [warden], militia: 42, foodStock: 65, polNode: 1, blockadedBy: null, siege: null,
     };
     addClaim(tile, ownerFac.id, 100);
     return { ok: true, name: sName, wardenName: warden.name, msg: `Founded ${sName}! ${warden.name} stays behind as Warden.` };
   }
 
   window.RPTTerritory = {
-    generateGangName, generateOutpostName, addClaim, getTopOwner, ownerMeta,
+    SYMBOLS, preloadSymbols, generateGangName, generateOutpostName, addClaim, getTopOwner, ownerMeta,
     initClaims, spreadClaims, formatClaimsText, drawTerritoryOverlay, drawWarbandsOnMap, foundSettlementFromHex,
   };
 })();

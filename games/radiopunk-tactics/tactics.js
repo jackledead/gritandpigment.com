@@ -95,6 +95,7 @@
   const CS = window.RPTCampaignSim;
   const TR = window.RPTTerritory;
   const FX = window.RPTFxGore;
+  const WX = window.RPTWeather;
 
     const IS_LOW_SPEC = (() => {
     try {
@@ -216,7 +217,14 @@
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   const wcCv = document.getElementById("wc-cv"), wcCtx = wcCv.getContext("2d");
   const terrainCv = document.createElement("canvas"), terrainCtx = terrainCv.getContext("2d");
+  const decalCv = document.createElement("canvas"), decalCtx = decalCv.getContext("2d");
+  let curWeather = null;
   const terrainPadX = 64, terrainPadY = 96;
+  // Pre-baked SVG Rebar & Broken Pipes stamps poking out of ruins & walls
+  const REBAR_IMGS = [
+    "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="30" viewBox="0 0 44 30"><path d="M8 22 L3 10 L7 7 M14 23 L17 5 L22 3 M29 24 L37 11 L41 13" stroke="#7a3e26" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 24 L24 12" stroke="#99a1a6" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="12" r="2" fill="#222"/></svg>'),
+    "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="30" viewBox="0 0 44 30"><path d="M6 20 L14 8 M31 21 L40 9" stroke="#5d666b" stroke-width="3.2" stroke-linecap="round"/><path d="M12 24 L9 11 M25 24 L29 6 L34 8" stroke="#8a4424" stroke-width="2" fill="none"/></svg>'),
+  ].map((u) => { const im = new Image(); im.src = u; return im; });
   const IMG_CACHE = {}, STAMP_CACHE = {};
 
   let viewW = 900, viewH = 600, dpr = 1;
@@ -418,6 +426,7 @@
   }
   function buildMap(bId, sIdx) {
     biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
+    curWeather = WX ? WX.rollBattleWeather(biomeId, mode === "crawl" ? crawl?.weather?.node : null) : null;
     cols = MAP_SIZES[sizeIdx].cols; rows = MAP_SIZES[sizeIdx].rows;
     const bio = BIOMES[biomeId];
     const tFA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown"), tFB = hexRandFromCat(bio.floorB) || tFA;
@@ -448,16 +457,17 @@
         if (tt.kind === 2) { tt.spKey = SP.pickForRole(biomeId, "cover"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 3) { tt.spKey = SP.pickForRole(biomeId, "explosive"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 6) { tt.spKey = SP.pickForRole(biomeId, "loot"); }
-        else if (tt.kind === 0 && !tt.wall && Math.random() < 0.045) {
+        /* lush grass spread */
+        else if (tt.kind === 0 && !tt.wall && Math.random() < (biomeId === "marsh" ? 0.24 : (biomeId === "frozen" ? 0.03 : 0.11))) {
           const inCorner = (c < 7 || c > cols - 8) && (r < 7 || r > rows - 8);
-          if (!inCorner) { if (Math.random() < 0.48) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; } else { tt.spKey = SP.pickForRole(biomeId, "foliage"); } }
+          if (!inCorner) { if (Math.random() < 0.42) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; } else { tt.spKey = SP.pickForRole(biomeId, "foliage"); } }
         }
       }
     }
     if (SP && IS_LOW_SPEC && !simActive) { SP.loadAll(() => markDirty(), true); }
     rebuildStaticProps();
     invalidateReach();
-    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); markDirty(); }
+    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); bakeAllTerrain(); markDirty(); }
   }
   function drawTileTo(tc, c, r, bio) {
     const t = tAt(c, r), ox = terrainPadX + c * COL_STEP, baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0), oy = baseY - t.z * LAYER_H;
@@ -469,7 +479,8 @@
     if (st) tc.drawImage(st, ox - RX, oy - RY);
     else { hexPath(tc, ox, oy, RX, RY); tc.fillStyle = t.wall ? "#6d3b2e" : t.kind === 4 ? "#2f6b29" : t.kind === 7 ? "#204e6e" : t.z >= 1 ? "#636259" : "#444135"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.2; tc.stroke(); }
     if (t.ov) { const os = getStamp(t.ov); if (os) tc.drawImage(os, ox - RX, oy - RY); }
-    if (t.wall) { hexPath(tc, ox, oy, RX - 1.5, RY - 1); tc.fillStyle = "rgba(8,8,7,0.38)"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.8; tc.stroke(); }
+    if (t.wall) { hexPath(tc, ox, oy, RX - 1.5, RY - 1); tc.fillStyle = "rgba(8,8,7,0.38)"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.8; tc.stroke(); const rb = REBAR_IMGS[(c + r) % REBAR_IMGS.length]; if (rb.complete && rb.naturalWidth > 0) tc.drawImage(rb, ox - 20, oy - 22, 40, 26); }
+    if (t.kind === 8 && t.scorch) { const rb = REBAR_IMGS[(c * 3 + r) % REBAR_IMGS.length]; if (rb.complete && rb.naturalWidth > 0) tc.drawImage(rb, ox - 18, oy - 16, 36, 22); }
     if (t.scorch) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(8,8,7,0.4)"; tc.fill(); }
     if (t.hz === 1) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(217,255,59,0.28)"; tc.fill(); const fi = getStamp(hexFromCat("fire")); if (fi) tc.drawImage(fi, ox - 14, oy - 14, 28, 22); }
     else if (t.hz === 2) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(140,68,204,0.4)"; tc.fill(); }
@@ -618,12 +629,12 @@
   }
   function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.kind === 9 || at.kind === 10 || at.z >= tt.z + 1) ? 3 : 0; }
   const activeMelee = (u) => u.isFeral ? u.naturalAtk : (u.melee || FISTS);
-  const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3;
+  const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.min(curWeather?.visCap || 99, Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3);
   function calcShotOdds(u, tgt) {
     const d = hexDist(u.col, u.row, tgt.col, tgt.row);
     if (d <= 1 || u.isFeral || !u.weapon) return { pct: 100, dc: 0, mod: 20, dist: d, isMelee: true };
     const sz = tAt(u.col, u.row).z, tz = tAt(tgt.col, tgt.row).z, opt = Math.round((u.weapon.opt_range || 7) * RANGE_MULT);
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (curWeather?.aimMod || 0) + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
     const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + coverBonus(tgt.col, tgt.row, u.col, u.row));
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
   }
@@ -690,7 +701,7 @@
     if (t.kind === 9 && t.propUid) {
       const pr = mapProps.find((x) => x.uid === t.propUid && !x.destroyed); if (!pr) return false;
       pr.hp -= dmg;
-      if (FX && !simActive) FX.emitImpactMess({ wx: hexCenterWorld(c, r, t.z).cx, wy: hexCenterWorld(c, r, t.z).cy, dmgType: arguments[3] || "Bullet", dmg, targetKind: "car", isKill: pr.hp <= 0, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
+      if (FX && !simActive) FX.emitImpactMess({ wx: hexCenterWorld(c, r, t.z).cx, wy: hexCenterWorld(c, r, t.z).cy, dmgType: arguments[3] || "Bullet", dmg, targetKind: "car", isKill: pr.hp <= 0, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
       if (pr.hp <= 0) {
         pr.destroyed = true;
         pr.cells.forEach((cl) => { const ct = tAt(cl.col, cl.row); ct.kind = 8; ct.propUid = null; ct.scorch = true; rebakePatch(cl.col, cl.row); });
@@ -707,7 +718,7 @@
     if (t.kind === 10 && (dt === "Fire" || dt === "Burn")) { t.hz = 1; t.hzTurns = 4; }
     t.coverHp -= dmg;
     const dead = t.coverHp <= 0;
-    if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType: dt, dmg, targetKind: tKind, isKill: dead, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
+    if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType: dt, dmg, targetKind: tKind, isKill: dead, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
     else addSparks(p.cx, p.cy, "#c5b66e", 7);
     if (dead) {
       const wasB = t.kind === 3, wasCoil = t.spKey === "coil", wasTree = t.kind === 10;
@@ -745,7 +756,7 @@
     const dmg = res > 0 ? Math.max(1, Math.round(rawDmg * (1 - res))) : rawDmg;
     if (u.downed > 0) {
       u.downed = 0; u.hp = 0; invalidateReach();
-      if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
+      if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
       pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return;
     }
     u.hp = Math.max(0, u.hp - dmg);
@@ -1162,6 +1173,32 @@
     document.getElementById("turn-banner").textContent = `TURN ${turn} · ${isSpectating() ? "SPECTATE AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
     document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
     document.getElementById("btn-end").disabled = !human;
+    const wp = document.getElementById("weather-pill");
+    if (wp && curWeather) { wp.style.display = "inline-block"; wp.textContent = `${curWeather.label.toUpperCase()} · ${curWeather.pressure} ${curWeather.mb}mb`; }
+    // Fallout-Shelter Mobile Bottom Dock sync
+    const sdName = document.getElementById("sd-name"), sdHp = document.getElementById("sd-hp"), sdImg = document.getElementById("sd-img");
+    if (sel && sdName) {
+      sdName.textContent = sel.name; sdHp.textContent = `${sel.hp}/${sel.maxHp}`;
+      sdImg.src = sel.sprite || ""; sdImg.style.display = sel.sprite ? "block" : "none";
+      const sdRos = document.getElementById("sd-roster");
+      if (sdRos) {
+        sdRos.innerHTML = units.filter((u) => u.side === activeSide && u.hp > 0).map((u) => {
+          const ap = (u.canMoveOrNade ? 1 : 0) + (u.canAttack ? 1 : 0) + (u.canItem ? 1 : 0);
+          return `<button type="button" class="sd-pip-btn${u.id === selId ? " sel" : ""}${ap === 0 ? " spent" : ""}" data-sdu="${u.id}">${u.sprite ? `<img src="${esc(u.sprite)}" alt="" />` : ""}${ap > 0 ? `<span class="sd-ap-dot"></span>` : ""}</button>`;
+        }).join("");
+        sdRos.querySelectorAll("[data-sdu]").forEach((b) => { b.onclick = () => { selId = b.dataset.sdu; selItemIdx = 0; invalidateReach(); const uu = getActiveUnit(); if (uu) focusTile(uu.col, uu.row); refreshUI(); markDirty(); }; });
+      }
+      const noAp = !sel.canMoveOrNade && !sel.canAttack && !sel.canItem;
+      const moreAp = units.some((u) => u.side === activeSide && u.id !== sel.id && u.hp > 0 && (u.canMoveOrNade || u.canAttack || u.canItem));
+      const mTab = document.getElementById("mob-tab");
+      if (mTab) { mTab.classList.toggle("pulse", human && noAp && moreAp); mTab.textContent = (human && noAp && !moreAp) ? "DONE" : "NEXT"; }
+      const sAtk = document.getElementById("sd-atk"), sNad = document.getElementById("sd-nade"), sItm = document.getElementById("sd-itm"), sEnd = document.getElementById("mob-end");
+      if (sAtk) { sAtk.disabled = document.getElementById("btn-atk").disabled; sAtk.textContent = sel.isFeral ? "BITE" : "ATK"; sAtk.classList.toggle("on", actionMode === "primary"); }
+      if (sNad) { sNad.disabled = document.getElementById("btn-nade").disabled; sNad.textContent = sel.isFeral ? sel.vocal.slice(0, 4) : "NADE"; sNad.classList.toggle("on", actionMode === "nade"); }
+      if (sItm) { sItm.disabled = document.getElementById("btn-itm").disabled; sItm.classList.toggle("on", actionMode === "item"); }
+      if (sEnd) sEnd.disabled = !human;
+    }
+
 
     const nudge = document.getElementById("tab-nudge");
     if (human && sel && !sel.canMoveOrNade && !sel.canAttack && !sel.canItem) {
@@ -1282,7 +1319,10 @@
     const sy0 = clamp(Math.floor(minWY + terrainPadY), 0, terrainCv.height);
     const sx1 = clamp(Math.ceil(maxWX + terrainPadX), 0, terrainCv.width);
     const sy1 = clamp(Math.ceil(maxWY + terrainPadY), 0, terrainCv.height);
-    if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+    if (sx1 > sx0 && sy1 > sy0) {
+      ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+      ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+    }
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
       const reach = getReach(sel); ctx.fillStyle = "rgba(33,203,194,0.28)"; ctx.strokeStyle = "rgba(33,203,194,0.75)"; ctx.lineWidth = 1.2;
@@ -1341,7 +1381,8 @@
     for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--; ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3); if (pt.life <= 0) particles.splice(i, 1); }
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 0.4; f.life--; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#080807"; ctx.fillText(f.txt, f.x + 1, f.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = "left"; if (f.life <= 0) floats.splice(i, 1); }
     ctx.restore();
-    if (FX && !simActive && tiles.length) FX.drawWeatherScreen(ctx, tNow, biomeId, viewW, viewH, gfxTier >= 2 || manualLow);
+    if (WX && !simActive && tiles.length) WX.drawFogHazeOverlay(ctx, viewW, viewH, curWeather, tNow);
+    if (FX && !simActive && tiles.length) FX.drawWeatherScreen(ctx, tNow, (curWeather?.isSnow ? "frozen" : curWeather?.isWet ? "marsh" : biomeId), viewW, viewH, gfxTier >= 2 || manualLow);
   }
 
   function clickHex(col, row) {
@@ -1380,7 +1421,15 @@
   });
   cv.addEventListener("pointermove", (e) => {
     if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (activePtrs.size === 2) { const pts = Array.from(activePtrs.values()), d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1; setZoom(zoom * (d / pinchDist0)); pinchDist0 = d; return; }
+    if (activePtrs.size === 2) {
+      const pts = Array.from(activePtrs.values());
+      const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      if (lastPtr.twoMid) { targetCamX -= (mid.x - lastPtr.twoMid.x) / zoom; targetCamY -= (mid.y - lastPtr.twoMid.y) / zoom; camX = targetCamX; camY = targetCamY; }
+      lastPtr.twoMid = mid;
+      setZoom(zoom * (d / pinchDist0)); pinchDist0 = d; return;
+    }
+    lastPtr.twoMid = null;
     const r = cv.getBoundingClientRect();
     if (activePtrs.size === 1 && (spaceHeld || dragBtn === 1 || dragBtn === 2 || Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) > 7)) {
       isDragging = true; cv.classList.add("panning");
@@ -1458,6 +1507,7 @@
     if (ST) ST.initSettlements(c, FACTIONS);
     if (WB) WB.initWarbands(c, FACTIONS, WC_COLS, WC_ROWS, N, buildMemberProfile, ROSTER);
     if (TR) TR.initClaims(c, WC_COLS, WC_ROWS, neighborsIn);
+    if (WX) WX.initOverworldWeather(c, WC_COLS, WC_ROWS);
   }
   function updateCrawlSaveInfo() { const s = loadCrawl(); document.getElementById("wc-cont").disabled = !(s && s.party?.length); document.getElementById("wc-save-info").textContent = s?.party?.length ? `Saved: Day ${s.day}, ${s.party.length} fighters, ${s.creds} V, Goal: ${s.goal?.label || "Survive"}.` : "No local crawl save yet."; }
 
@@ -1556,6 +1606,7 @@
     document.getElementById("wc-fuel").textContent = `Fuel ${crawl.fuel}`; document.getElementById("wc-food").textContent = `Food ${crawl.food}`;
     document.getElementById("wc-creds").textContent = `${crawl.creds} V`; document.getElementById("wc-biome").textContent = BIOMES[cur.biome].name;
     const inPill = document.getElementById("wc-inside-pill"); if (inPill) inPill.textContent = crawl.insideSettlement ? "INSIDE WALLS" : "OUTSIDE";
+    const wPill = document.getElementById("wc-weather-pill"); if (wPill && WX) { const ws = WX.getState(crawl.weather?.node, cur.biome); wPill.textContent = `${ws.label} ${ws.mb}mb`; }
     const fPill = document.getElementById("wc-fac-pill"); if (fPill) fPill.textContent = crawl.joinedFaction ? (FACTIONS.find((f) => f.id === crawl.joinedFaction)?.name || crawl.joinedFaction) : "Independent";
     const wBtn = document.getElementById("wc-btn-walls"); if (wBtn) wBtn.textContent = crawl.insideSettlement ? "Exit Walls" : "Step Inside Walls";
     document.getElementById("wc-btn-auto").textContent = autoCrawl ? "Auto: ON" : "Auto: OFF";
@@ -1768,7 +1819,7 @@
   }
   function startMatch(newMode, bId, sIdx, nf, customParty, encCfg) {
     matchId++; clearTimers(); squadComms = {}; combatLoop = W.createLoopTracker(8);
-    mode = newMode; tracers = []; particles = []; floats = []; rings = [];
+    mode = newMode; tracers = []; particles = []; floats = []; rings = []; if (FX) FX.clearFx();
     gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
     const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
@@ -1804,9 +1855,25 @@
   function tickConquestDay() {
     if (!crawl) return;
     const logs = [];
+    if (WX) {
+      const curBio = wcTile(crawl.pos.col, crawl.pos.row)?.biome || "shaft";
+      const ws = WX.stepOverworldWeather(crawl, WC_COLS, WC_ROWS, curBio);
+      logs.push(`Weather front: ${ws.label} (${ws.pressure} ${ws.mb}mb)`);
+    }
     if (ST) logs.push(...ST.processDailyPayouts(crawl, pickBudgetItem));
+    if (ST && WB) {
+      logs.push(...ST.stepSettlementDiplomacy(crawl, FACTIONS, (fObj, sc, sr) => {
+        const wb = WB.createWarband(fObj, sc, sr, 2, 1, 105, false, N, buildMemberProfile, ROSTER);
+        crawl.warbands.push(wb); return wb;
+      }));
+    }
     if (WB) logs.push(...WB.stepWarbands(crawl, WC_COLS, WC_ROWS, neighborsIn));
-    if (ST) logs.push(...ST.tickSieges(crawl));
+    if (ST) logs.push(...ST.tickSieges(crawl, (st) => {
+      const dead = [];
+      crawl.party = crawl.party.filter((p) => { p.hp -= 5; if (p.hp <= 0) { dead.push(p.name); return false; } return true; });
+      if (dead.length) logs.push(`Starved inside besieged ${st.name}: ${dead.join(", ")}`);
+      if (!crawl.party.length) triggerGameOver(`Your squad starved to death trapped inside besieged ${st.name}.`);
+    }));
     if (TR) TR.spreadClaims(crawl, WC_COLS, WC_ROWS, neighborsIn);
     if (logs.length) document.getElementById("wc-msg").textContent = logs[0];
     logs.forEach((l) => logWorld(l)); logs.slice(0, 2).forEach((l) => pushFeed(l, "#c5b66e"));
@@ -2135,7 +2202,17 @@
   document.getElementById("btn-end").onclick = () => { if (isHumanTurn()) endTurn(mode === "net"); };
   document.getElementById("mob-end").onclick = () => { if (isHumanTurn()) endTurn(mode === "net"); };
   document.getElementById("btn-tab").onclick = () => { const mine = units.filter((u) => u.side === activeSide && u.hp > 0); if (!mine.length) return; const n = mine[(mine.findIndex((u) => u.id === selId) + 1) % mine.length]; selId = n.id; selItemIdx = 0; invalidateReach(); focusTile(n.col, n.row); refreshUI(); markDirty(); };
-  document.getElementById("mob-tab").onclick = () => document.getElementById("btn-tab").click();
+  document.getElementById("mob-tab").onclick = () => {
+    const mine = units.filter((u) => u.side === activeSide && u.hp > 0); if (!mine.length) return;
+    const curI = mine.findIndex((u) => u.id === selId);
+    const ready = mine.find((u, idx) => idx !== curI && (u.canMoveOrNade || u.canAttack || u.canItem));
+    const n = ready || mine[(curI + 1) % mine.length];
+    selId = n.id; selItemIdx = 0; invalidateReach(); focusTile(n.col, n.row); refreshUI(); markDirty();
+  };
+  document.getElementById("sd-unit-btn")?.addEventListener("click", () => document.getElementById("side-panel").classList.toggle("open"));
+  document.getElementById("sd-atk")?.addEventListener("click", () => setActionMode("primary"));
+  document.getElementById("sd-nade")?.addEventListener("click", () => setActionMode("nade"));
+  document.getElementById("sd-itm")?.addEventListener("click", () => setActionMode("item"));
   document.querySelectorAll("[data-act]").forEach((b) => { b.onclick = () => setActionMode(b.dataset.act); });
 
   window.addEventListener("keydown", (e) => {

@@ -21,6 +21,7 @@
     </div>
     <button id="btn-fps" type="button" title="Auto-scales under 28 FPS. Click to toggle Pi Low mode.">FPS --</button>
     <button id="btn-side-toggle" type="button">Unit</button>
+    <span id="weather-pill" class="wc-stat" style="display:none;color:var(--cyan);">CLEAR</span>
     <span id="mp-timer-pill">TIMER 40s</span>
     <span id="turn-banner" class="turn-badge">TURN 1</span>
   </header>
@@ -31,9 +32,19 @@
       <div class="stage">
         <canvas id="cv"></canvas>
         <div id="tab-nudge" class="tab-nudge">No actions left — press TAB for next unit</div>
-        <div class="mob-bar">
-          <button id="mob-tab" type="button">TAB</button>
-          <button id="mob-end" class="warn" type="button">END</button>
+        <div id="shelter-dock" class="shelter-dock">
+          <button id="sd-unit-btn" class="sd-unit" type="button" title="Inspect active unit">
+            <img id="sd-img" src="" alt="" />
+            <div class="sd-uinfo"><span id="sd-name">Unit</span><span id="sd-hp">28/28</span></div>
+          </button>
+          <div id="sd-roster" class="sd-roster"></div>
+          <button id="mob-tab" class="sd-next" type="button">NEXT</button>
+          <div class="sd-acts">
+            <button id="sd-atk" class="act on" type="button">ATK</button>
+            <button id="sd-nade" class="act" type="button">NADE</button>
+            <button id="sd-itm" class="act" type="button">ITM</button>
+            <button id="mob-end" class="warn" type="button">END</button>
+          </div>
         </div>
         <div id="post-battle-bar" class="post-bar">
           <strong id="pb-text">Victory!</strong>
@@ -322,6 +333,7 @@
         <span id="wc-biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
         <span id="wc-inside-pill" class="wc-stat">OUTSIDE</span>
         <span id="wc-fac-pill" class="wc-stat" style="color:var(--ochre);">Independent</span>
+        <span id="wc-weather-pill" class="wc-stat" style="color:var(--cyan);">Clear 1019mb</span>
         <button id="wc-btn-auto" type="button" style="background:var(--ochre);">Auto: OFF</button>
         <button id="wc-btn-possess" type="button" style="display:none;background:var(--cyan);">Possess Squad</button>
         <button id="wc-btn-menu" type="button" style="margin-left:auto;">Menu</button>
@@ -547,6 +559,7 @@
   <script src="js/settlements.js"></script>
   <script src="js/warbands.js"></script>
   <script src="js/territory.js"></script>
+  <script src="js/weather_hexflower.js"></script>
   <script src="tactics.js"></script>
 </body>
 </html>

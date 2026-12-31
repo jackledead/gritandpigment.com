@@ -109,19 +109,24 @@
     return "Bullet";
   }
 
-  // Stretch 64px sprites cleanly onto terrainCv so permanent gore/debris actually pops!
-  function stampDecal(terrainCtx, padX, padY, worldX, worldY, url, scale, rotRad, alpha) {
-    if (!terrainCtx || !url) return;
+  // Bulletproof persistent decal stamp (if image hasn't decoded yet, stamps cleanly on onload!)
+  function stampDecal(decalCtx, padX, padY, worldX, worldY, url, scale, rotRad, alpha, onDone) {
+    if (!decalCtx || !url) return;
+    const drawNow = (im) => {
+      const w = Math.min(56, Math.max(24, im.naturalWidth * (scale || 0.58)));
+      const h = w * (im.naturalHeight / Math.max(1, im.naturalWidth));
+      decalCtx.save();
+      decalCtx.globalAlpha = alpha ?? 0.94;
+      decalCtx.translate(padX + worldX, padY + worldY);
+      if (rotRad) decalCtx.rotate(rotRad);
+      decalCtx.drawImage(im, -w * 0.5, -h * 0.5, w, h);
+      decalCtx.restore();
+      if (onDone) onDone();
+    };
     const im = getImg(url);
-    if (!im || !im.complete || im.naturalWidth === 0) return;
-    const w = Math.min(54, Math.max(22, im.naturalWidth * (scale || 0.56)));
-    const h = w * (im.naturalHeight / Math.max(1, im.naturalWidth));
-    terrainCtx.save();
-    terrainCtx.globalAlpha = alpha ?? 0.94;
-    terrainCtx.translate(padX + worldX, padY + worldY);
-    if (rotRad) terrainCtx.rotate(rotRad);
-    terrainCtx.drawImage(im, -w * 0.5, -h * 0.5, w, h);
-    terrainCtx.restore();
+    if (!im) return;
+    if (im.complete && im.naturalWidth > 0) drawNow(im);
+    else im.addEventListener("load", () => { if (im.naturalWidth > 0) drawNow(im); }, { once: true });
   }
 
   function stampBiomeExtras(terrainCtx, padX, padY, worldX, worldY, biomeId) {
@@ -185,19 +190,19 @@
       const isSkeletal = String(species || "").toLowerCase().includes("undead");
       const isBat = String(species || "").toLowerCase().includes("jolt bat");
       if (!isSkeletal) {
-        stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.blood), isKill ? 0.68 : 0.48, Math.random() * 6.28, 0.94);
+        stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.blood), isKill ? 0.68 : 0.48, Math.random() * 6.28, 0.94, params.onDecal);
         if (isKill || dmg >= 11) {
-          stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 5, pick(MANIFEST.blood), 0.62, Math.random() * 6.28, 0.92);
-          stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 3, pick(MANIFEST.meat), 0.56, Math.random() * 6.28, 0.96);
+          stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 5, pick(MANIFEST.blood), 0.62, Math.random() * 6.28, 0.92, params.onDecal);
+          stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 3, pick(MANIFEST.meat), 0.56, Math.random() * 6.28, 0.96, params.onDecal);
         }
         if (isKill) {
-          for (let i = 0; i < 3; i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.meat), 0.58, Math.random() * 6.28, 0.96);
-          for (let i = 0; i < 2; i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 5, pick(MANIFEST.bones), 0.54, Math.random() * 6.28, 0.95);
+          for (let i = 0; i < 3; i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.meat), 0.58, Math.random() * 6.28, 0.96, params.onDecal);
+          for (let i = 0; i < 2; i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 5, pick(MANIFEST.bones), 0.54, Math.random() * 6.28, 0.95, params.onDecal);
         }
       } else {
-        stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bones), isKill ? 0.62 : 0.46, Math.random() * 6.28, 0.96);
+        stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bones), isKill ? 0.62 : 0.46, Math.random() * 6.28, 0.96, params.onDecal);
       }
-      if (dmgType === "Acid" || dmgType === "Chemical") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.acid), 0.54, Math.random() * 6.28, 0.88);
+      if (dmgType === "Acid" || dmgType === "Chemical") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.acid), 0.54, Math.random() * 6.28, 0.88, params.onDecal);
 
       // Even Pi gets punchy scaled-down live bursts!
       const mult = isLow ? 0.5 : 1;
@@ -211,15 +216,15 @@
     }
 
     if (targetKind === "tree") {
-      for (let i = 0; i < (isKill ? 3 : 1); i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bark), 0.62, Math.random() * 6.28, 0.96);
+      for (let i = 0; i < (isKill ? 3 : 1); i++) stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bark), 0.62, Math.random() * 6.28, 0.96, params.onDecal);
       spawnSpriteBurst(wx, wy - 10, MANIFEST.bark, isKill ? (isLow ? 3 : 6) : 2, { size: 28, life: 26, lift: 2.5, low: isLow });
       if (dmgType === "Fire" || dmgType === "Burn") {
         spawnSpriteBurst(wx, wy - 12, MANIFEST.fire, isLow ? 2 : 4, { animate: true, stepMs: 130, size: 32, life: 24, grav: -0.04, low: isLow });
         spawnSpriteBurst(wx, wy - 16, MANIFEST.smoke, isLow ? 1 : 3, { animate: true, stepMs: 160, size: 34, life: 30, grav: -0.05, low: isLow });
       }
     } else if (targetKind === "car" || targetKind === "drum" || targetKind === "coil" || targetKind === "crate") {
-      if (targetKind === "car" || targetKind === "drum") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.oil), 0.64, Math.random() * 6.28, 0.90);
-      if (targetKind !== "drum") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bolts), 0.56, Math.random() * 6.28, 0.94);
+      if (targetKind === "car" || targetKind === "drum") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.oil), 0.64, Math.random() * 6.28, 0.90, params.onDecal);
+      if (targetKind !== "drum") stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.bolts), 0.56, Math.random() * 6.28, 0.94, params.onDecal);
       if (targetKind === "coil" || dmgType === "Electric") spawnSpriteBurst(wx, wy - 8, MANIFEST.zappy, isKill ? (isLow ? 2 : 5) : 2, { size: 34, life: 20, grav: 0, low: isLow });
       if (isKill && (targetKind === "car" || targetKind === "drum")) {
         spawnSpriteBurst(wx, wy - 10, MANIFEST.fire, isLow ? 2 : 5, { animate: true, stepMs: 110, size: 38, life: 28, grav: -0.05, low: isLow });
