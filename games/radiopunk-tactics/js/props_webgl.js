@@ -333,13 +333,29 @@
       return outCv;
     }
 
-    // 2D fallback: prefer car_1_combined.png if loaded, else car_1_base.png
-    const bestFb = fbE.ok ? fbE.img : (baseE.ok ? baseE.img : null);
+    // Low-spec / Pi 2D path: use grayscale car_1_base.png multiplied by seeded color (NOT garish car_1_combined.png!)
+    const bestFb = (window.RPT_LOW_SPEC && baseE.ok) ? baseE.img : (baseE.ok ? baseE.img : (fbE.ok ? fbE.img : null));
     if (!bestFb) return null;
+    const w = bestFb.naturalWidth || 128, h = bestFb.naturalHeight || 96;
     const outCv = document.createElement("canvas");
-    outCv.width = bestFb.naturalWidth || 128;
-    outCv.height = bestFb.naturalHeight || 96;
-    outCv.getContext("2d").drawImage(bestFb, 0, 0);
+    outCv.width = w; outCv.height = h;
+    const oc = outCv.getContext("2d");
+    oc.drawImage(bestFb, 0, 0, w, h);
+    if (baseE.ok) {
+      try {
+        const id = oc.getImageData(0, 0, w, h), d = id.data;
+        const paint = PAINT_PALETTES[Math.floor(seededRand(propInst.materialSeed || 1) * PAINT_PALETTES.length)];
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 24) continue;
+          const luma = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+          if (luma < 0.09) continue; // Keep bold black ink outlines untouched
+          d[i]     = Math.min(255, Math.round(d[i] * (0.45 + paint[0] * 0.9)));
+          d[i + 1] = Math.min(255, Math.round(d[i + 1] * (0.45 + paint[1] * 0.9)));
+          d[i + 2] = Math.min(255, Math.round(d[i + 2] * (0.45 + paint[2] * 0.9)));
+        }
+        oc.putImageData(id, 0, 0);
+      } catch (_) {}
+    }
     stampCache[key] = outCv;
     return outCv;
   }

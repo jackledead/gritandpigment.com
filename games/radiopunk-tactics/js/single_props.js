@@ -27,9 +27,10 @@
   };
 
   // Biome-weighted pools (representative props, never overly literal)
+  // Crates, drums, radio coils, backpacks, vendors & terminals dominate; vases only rare ruin flavor in silt
   const BIOME_POOLS = {
     shaft: {
-      cover:     ["crate", "crate", "terminal", "vaseB"],
+      cover:     ["crate", "crate", "crate", "terminal"],
       explosive: ["oildrum", "oildrum", "coil"],
       loot:      ["packA", "packB", "trashbin", "vendor"],
       tree:      ["treeDead"],
@@ -37,7 +38,7 @@
       rubble:    ["shards"],
     },
     frozen: {
-      cover:     ["crate", "terminal", "vaseB"],
+      cover:     ["crate", "crate", "terminal"],
       explosive: ["coil", "oildrum"],
       loot:      ["packA", "packB", "vendor"],
       tree:      ["treeDead", "treeGreen"],
@@ -45,7 +46,7 @@
       rubble:    ["shards"],
     },
     silt: {
-      cover:     ["crate", "vaseA", "vaseB", "terminal"],
+      cover:     ["crate", "crate", "terminal", "vaseA"],
       explosive: ["oildrum", "coil"],
       loot:      ["packA", "packB", "vendor", "trashbin"],
       tree:      ["treeDead"],
@@ -53,7 +54,7 @@
       rubble:    ["shards"],
     },
     cargo: {
-      cover:     ["crate", "crate", "terminal", "terminal"],
+      cover:     ["crate", "crate", "crate", "terminal"],
       explosive: ["oildrum", "coil", "coil"],
       loot:      ["vendor", "packB", "trashbin", "packA"],
       tree:      ["treeDead"],
@@ -61,7 +62,7 @@
       rubble:    ["shards"],
     },
     marsh: {
-      cover:     ["crate", "vaseA", "vaseB"],
+      cover:     ["crate", "crate", "terminal"],
       explosive: ["oildrum", "coil"],
       loot:      ["packA", "packB", "trashbin"],
       tree:      ["treeGreen", "treeGreen", "treeDead"],

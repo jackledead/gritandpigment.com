@@ -94,6 +94,7 @@
   const SP = window.RPTSingleProps;
   const CS = window.RPTCampaignSim;
   const TR = window.RPTTerritory;
+  const FX = window.RPTFxGore;
 
     const IS_LOW_SPEC = (() => {
     try {
@@ -230,7 +231,7 @@
   let mode = "solo", gameOver = false, tutStep = -1, screenLoopTimer = null;
   let aiTimer = null, aiThinkEnd = 0, aiRoll = 3;
   let mpTurnTimerSec = 0, mpTurnEnd = 0, mpTimerInterval = null;
-  let reachCache = null, squadComms = {}, mapProps = [], activeGauntlet = null;
+  let reachCache = null, squadComms = {}, mapProps = [], staticPropList = [], activeGauntlet = null;
   let combatLoop = W.createLoopTracker(8), worldLoop = W.createLoopTracker(10);
 
   let keys = {}, spaceHeld = false, isDragging = false, dragBtn = -1, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
@@ -240,7 +241,7 @@
   let ws = null, mySlot = 0, cachedRooms = [];
   let crawl = null, autoCrawl = false, autoCrawlTimer = null, goAutoTimer = null;
   let pendingEncounter = null, pendingLaunchTile = null, loReturnBattle = false, loSelIdx = 0;
-  let wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, shopStock = [];
+  let wcHover = null, wcOffX = 0, wcOffY = 0, wcScale = 1, wcZoom = 1.68, wcCamX = 0, wcCamY = 0, wcPanning = false, wcLastPtr = { x: 0, y: 0 }, shopStock = [];
   let simActive = null, liveSim = null, lastSimMd = "", _flagTargetTile = null;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -454,6 +455,7 @@
       }
     }
     if (SP && IS_LOW_SPEC && !simActive) { SP.loadAll(() => markDirty(), true); }
+    rebuildStaticProps();
     invalidateReach();
     if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); bakeAllTerrain(); markDirty(); }
   }
@@ -481,6 +483,15 @@
     if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
   }
   function bakeAllTerrain() { if (simActive) return; const bio = BIOMES[biomeId] || BIOMES.shaft; terrainCtx.clearRect(0, 0, terrainCv.width, terrainCv.height); for (let r = 0; r < rows; r++) for (let p = 0; p <= 1; p++) for (let c = p; c < cols; c += 2) drawTileTo(terrainCtx, c, r, bio); markDirty(); }
+    function rebuildStaticProps() {
+    staticPropList = [];
+    if (!SP) return;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const tt = tAt(c, r); if (!tt.spKey) continue;
+      const p = hexCenterWorld(c, r, tt.z);
+      staticPropList.push({ col: c, row: r, tt, p, sortY: (tt.kind === 8 || tt.spKey === "grasses") ? p.cy - 20 : p.cy - 1 });
+    }
+  }
   function rebakePatch(cc, cr) {
     if (simActive) return;
     const bio = BIOMES[biomeId] || BIOMES.shaft, p = hexCenterWorld(cc, cr, 0);
@@ -491,6 +502,17 @@
   }
 
   // Roster builder
+    const DMG_TYPES = ["Physical", "Bullet", "Fire", "Burn", "Acid", "Chemical", "Electric", "Cold"];
+  function initSpeciesResists(meta) {
+    const r = { Physical: 0, Bullet: 0, Fire: 0, Burn: 0, Acid: 0, Chemical: 0, Electric: 0, Cold: 0 };
+    const sp = String(meta?.species || "").toLowerCase();
+    if (sp.includes("jolt bat")) r.Electric = 0.50;
+    else if (sp.includes("frost")) r.Cold = 0.55;
+    else if (sp.includes("undead")) { r.Acid = 0.30; r.Chemical = 0.30; r.Cold = 0.25; }
+    else if (sp.includes("filter")) { r.Acid = 0.25; r.Chemical = 0.25; }
+    else if (sp.includes("bearkin") || sp.includes("walrus")) r.Cold = 0.25;
+    return r;
+  }
   function buildMemberProfile(facId, sp, level, budget, usedNames) {
     const meta = N.resolveSpriteMeta(sp), lv = level || 1, pers = N.rollPersonality(meta.isFeral);
     if (meta.isFeral) {
@@ -499,7 +521,7 @@
         name: N.generateCharacterName(meta, {}, usedNames), species: spc.species, isFeral: true, personality: pers, sprite: sp.img || "",
         level: lv, xp: 0, str: 6 + (lv - 1), dex: 7 + (lv - 1), con: 5 + (lv - 1),
         hp: 36 + (lv - 1) * 7, maxHp: 36 + (lv - 1) * 7, skill: 4 + Math.floor((lv - 1) / 2), baseMove: spc.move + Math.floor((lv - 1) / 2),
-        vocal: spc.vocal, barkPower: 2 + Math.floor((lv - 1) / 3),
+        resists: initSpeciesResists(meta), vocal: spc.vocal, barkPower: 2 + Math.floor((lv - 1) / 3),
         naturalAtk: { id: "nat_" + spc.species, display_name: spc.atk, role: "melee", range: 1, opt_range: 1, damage: spc.dmg + (lv - 1) * 2, knockback: 1, value: 0, icon: spc.icon },
         lootDrop: { id: "res_" + spc.loot.toLowerCase().replace(/\s+/g, "_"), display_name: spc.loot, role: "resource", value: spc.lootVal, description: "Raw beast salvage.", icon: spc.icon },
         weapon: null, melee: null, nade: null, items: [null, null, null], kills: 0,
@@ -512,7 +534,7 @@
     const it0 = pickBudgetItem(["heal", "vice"], Math.max(20, maxB - itemVal(w) - itemVal(m)));
     return {
       name: N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames), species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
-      level: lv, xp: 0, str: 5, dex: 5, con: 5, hp: 28 + (lv - 1) * 3, maxHp: 28 + (lv - 1) * 3, skill: 4 + Math.floor((lv - 1) / 2), baseMove: 8,
+      resists: initSpeciesResists(meta), level: lv, xp: 0, str: 5, dex: 5, con: 5, hp: 28 + (lv - 1) * 3, maxHp: 28 + (lv - 1) * 3, skill: 4 + Math.floor((lv - 1) / 2), baseMove: 8,
       weapon: w, melee: m, nade: n, items: [it0, null, null], kills: 0,
     };
   }
@@ -550,7 +572,7 @@
         sprite: prof.sprite || "", col: spot.col, row: spot.row, drawX: p.cx, drawY: p.cy,
         level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
         hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
-        downed: 0, looted: false, ac: prof.ac || (prof.isFeral ? 13 : 11), dmgBonus: prof.dmgBonus || 0, skill: prof.skill || 4,
+        downed: 0, looted: false, resists: prof.resists ? cloneObj(prof.resists) : { Physical: 0, Bullet: 0, Fire: 0, Burn: 0, Acid: 0, Chemical: 0, Electric: 0, Cold: 0 }, ac: prof.ac || (prof.isFeral ? 13 : 11), dmgBonus: prof.dmgBonus || 0, skill: prof.skill || 4,
         baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
@@ -583,7 +605,8 @@
         if (u.level % 3 === 0) { u.ac += 1; u.baseMove++; u.maxAmmo++; u.ammo = u.maxAmmo; }
         if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++;
       }
-      addFloat(u.col, u.row, `LVL ${u.level}!`, "#d9ff3b"); pushFeed(`${u.name} leveled up to LV ${u.level}!`, "#d9ff3b");
+      u.resists = u.resists || {}; const rPick = pick(DMG_TYPES), rStep = pick([0.05, 0.10, 0.15]); u.resists[rPick] = Math.min(0.95, Number(((u.resists[rPick] || 0) + rStep).toFixed(2)));
+      addFloat(u.col, u.row, `LVL ${u.level}! +${Math.round(rStep * 100)}% ${rPick}`, "#d9ff3b"); pushFeed(`${u.name} leveled up to LV ${u.level}!`, "#d9ff3b");
     }
   }
 
@@ -666,7 +689,8 @@
     const t = tAt(c, r); if (!t) return false;
     if (t.kind === 9 && t.propUid) {
       const pr = mapProps.find((x) => x.uid === t.propUid && !x.destroyed); if (!pr) return false;
-      pr.hp -= dmg; addSparks(hexCenterWorld(c, r, t.z).cx, hexCenterWorld(c, r, t.z).cy, "#c5b66e", 8);
+      pr.hp -= dmg;
+      if (FX && !simActive) FX.emitImpactMess({ wx: hexCenterWorld(c, r, t.z).cx, wy: hexCenterWorld(c, r, t.z).cy, dmgType: arguments[3] || "Bullet", dmg, targetKind: "car", isKill: pr.hp <= 0, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
       if (pr.hp <= 0) {
         pr.destroyed = true;
         pr.cells.forEach((cl) => { const ct = tAt(cl.col, cl.row); ct.kind = 8; ct.propUid = null; ct.scorch = true; rebakePatch(cl.col, cl.row); });
@@ -678,9 +702,28 @@
     }
     if (t.kind !== 2 && t.kind !== 3 && t.kind !== 10) return false;
     const _rPr = simActive || liveSim; if (_rPr) { _rPr.row.propsHit = (_rPr.row.propsHit || 0) + 1; _rPr.stats.totals.propsHit = (_rPr.stats.totals.propsHit || 0) + 1; }
-    t.coverHp -= dmg; const p = hexCenterWorld(c, r, t.z); addSparks(p.cx, p.cy, "#c5b66e", 7);
-    if (t.coverHp <= 0) { const wasB = t.kind === 3; t.kind = 8; t.coverHp = 0; t.scorch = true; t.ov = ""; t.spKey = SP ? SP.pickForRole(biomeId, "rubble") : ""; rebakePatch(c, r); invalidateReach(); if (wasB) detonateBarrel(c, r, 0); else addFloat(c, r, "SHATTER!", "#c5b66e"); }
-    else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
+    const p = hexCenterWorld(c, r, t.z), dt = arguments[3] || "Physical";
+    const tKind = t.kind === 10 ? "tree" : t.spKey === "coil" ? "coil" : t.kind === 3 ? "drum" : "crate";
+    if (t.kind === 10 && (dt === "Fire" || dt === "Burn")) { t.hz = 1; t.hzTurns = 4; }
+    t.coverHp -= dmg;
+    const dead = t.coverHp <= 0;
+    if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType: dt, dmg, targetKind: tKind, isKill: dead, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
+    else addSparks(p.cx, p.cy, "#c5b66e", 7);
+    if (dead) {
+      const wasB = t.kind === 3, wasCoil = t.spKey === "coil", wasTree = t.kind === 10;
+      t.coverHp = 0; t.scorch = true; t.ov = "";
+      if (wasCoil) {
+        // Vaster Radio Coil drops a battery loot cache (+ammo / +item) & zaps adjacent!
+        t.kind = 6; t.spKey = SP ? "packB" : "";
+        addFloat(c, r, "COIL ZAP! +BATTERY", "#21cbc2");
+        for (const nb of hexNeighbors(c, r)) { const nv = unitAt(nb.col, nb.row); if (nv) damageUnit(nv, 9, "Radio Coil", "Electric Zap", "#21cbc2", null, "Electric"); }
+      } else {
+        t.kind = 8; t.spKey = (!wasTree && SP) ? SP.pickForRole(biomeId, "rubble") : "";
+        if (wasB) detonateBarrel(c, r, 0);
+        else addFloat(c, r, wasTree ? "FELLED!" : "SHATTER!", "#c5b66e");
+      }
+      rebuildStaticProps(); rebakePatch(c, r); invalidateReach();
+    } else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
     return true;
   }
   function applyKnockback(tgt, sc, sr) {
@@ -694,10 +737,17 @@
     else addFloat(tgt.col, tgt.row, "SHOVED!", "#ff9b3b");
     if (tAt(tgt.col, tgt.row).kind === 4) damageUnit(tgt, 4, "Acid Pool", "Burn", "#52ff96");
   }
-  function damageUnit(u, dmg, srcName, wepName, col, srcUnit) {
+  function damageUnit(u, rawDmg, srcName, wepName, col, srcUnit, explicitType) {
     if (!u || (u.hp <= 0 && u.downed <= 0)) return;
     const p = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z);
-    if (u.downed > 0) { u.downed = 0; u.hp = 0; invalidateReach(); addSparks(p.cx, p.cy - 8, "#d82d22", 12); pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return; }
+    const dmgType = explicitType || (FX ? FX.inferDmgType(wepName, srcUnit) : "Physical");
+    const res = clamp((u.resists && u.resists[dmgType]) || 0, 0, 0.95);
+    const dmg = res > 0 ? Math.max(1, Math.round(rawDmg * (1 - res))) : rawDmg;
+    if (u.downed > 0) {
+      u.downed = 0; u.hp = 0; invalidateReach();
+      if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx, padX: terrainPadX, padY: terrainPadY });
+      pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return;
+    }
     u.hp = Math.max(0, u.hp - dmg);
     const attacker = srcUnit || units.find((x) => x.name === srcName);
     if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantXp(attacker, 12); }
@@ -797,10 +847,10 @@
     focusTile(tc, tr); if (broadcast) sendNet({ t: "move", id: u.id, x: tc, y: tr });
     checkWin(); refreshMaybe(); markDirty();
   }
-  function fireTracer(sc, sr, tc, tr, col, onImpact) {
+  function fireTracer(sc, sr, tc, tr, col, onImpact, projKind) {
     if (simActive) { onImpact(); return; }
     const a = hexCenterWorld(sc, sr, tAt(sc, sr).z), b = hexCenterWorld(tc, tr, tAt(tc, tr).z);
-    tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: 0.12, onImpact }); markDirty();
+    tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: 0.12, proj: projKind || "rifle", onImpact }); markDirty();
   }
   function doAttack(u, tc, tr, broadcast, forcedRoll) {
     if (!u.canAttack) return;
@@ -833,6 +883,7 @@
     const _rS = simActive || liveSim; if (_rS) _rS.row.shots++;
     simRecWeapon(u.weapon.display_name, "shots", 1);
     if (!tgt) {
+      const pk = /pistol|revolver|shotgun/i.test(u.weapon.display_name) ? "pistol" : "rifle";
       fireTracer(u.col, u.row, tc, tr, u.colHex, () => { if (!damageTileProp(tc, tr, u.weapon.damage)) { const p = hexCenterWorld(tc, tr, tAt(tc, tr).z); addSparks(p.cx, p.cy - 4, "#ccc", 5); } checkWin(); refreshMaybe(); });
     } else if (tgt.side !== u.side) {
       const o = calcShotOdds(u, tgt);
@@ -902,6 +953,7 @@
     const ignite = [], dirty = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const t = tAt(c, r); if (t.hz > 0 && t.hzTurns > 0 && --t.hzTurns === 0) { t.hz = 0; dirty.push([c, r]); continue; }
+      if (t.hz === 1 && t.kind === 10) damageTileProp(c, r, 10, "Fire");
       if (t.hz === 1 && Math.random() < 0.08) { const dry = hexNeighbors(c, r).filter((n) => { const nt = tAt(n.col, n.row); return nt.hz === 0 && !nt.wall && nt.kind !== 7 && nt.kind !== 4 && nt.ov; }); if (dry.length) ignite.push(pick(dry)); }
     }
     ignite.forEach((n) => { const nt = tAt(n.col, n.row); nt.hz = 1; nt.hzTurns = 4; nt.scorch = true; dirty.push([n.col, n.row]); });
@@ -1135,6 +1187,7 @@
       if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
       if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
+      if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
       document.getElementById("act-status").innerHTML = tags.join("");
       const gl = (it, x) => `<div class="gear-line">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "Unarmed")} ${x || ""}</span></div>`;
       if (sel.isFeral) {
@@ -1214,7 +1267,7 @@
     if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
     if (Math.abs(targetCamX - camX) > 0.4 || Math.abs(targetCamY - camY) > 0.4) { camX += (targetCamX - camX) * 0.18; camY += (targetCamY - camY) * 0.18; needsDraw = true; }
     if (aiThinkEnd > 0) { const pill = document.getElementById("think-pill"); pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`; pill.classList.add("show"); }
-    const activeAnim = tracers.length || particles.length || floats.length || rings.length || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
+    const activeAnim = tracers.length || particles.length || floats.length || rings.length || (FX && FX.hasActiveFx()) || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
     if (!needsDraw && !activeAnim && tNow - lastFrameMs < 180) return; lastFrameMs = tNow; needsDraw = false;
     const bio = BIOMES[biomeId] || BIOMES.shaft;
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
@@ -1223,7 +1276,13 @@
     let sxO = 0, syO = 0; if (shake > 0.2) { sxO = (Math.random() - 0.5) * shake; syO = (Math.random() - 0.5) * shake; shake *= 0.84; } else shake = 0;
     const snapX = Math.round(camX * zoom) / zoom, snapY = Math.round(camY * zoom) / zoom;
     ctx.translate(Math.round(viewW * 0.5 + sxO), Math.round(viewH * 0.5 + syO)); ctx.scale(zoom, zoom); ctx.translate(-snapX, -snapY);
-    ctx.drawImage(terrainCv, -terrainPadX, -terrainPadY);
+    const halfVW = (viewW * 0.5) / zoom + 48, halfVH = (viewH * 0.5) / zoom + 48;
+    const minWX = snapX - halfVW, maxWX = snapX + halfVW, minWY = snapY - halfVH, maxWY = snapY + halfVH;
+    const sx0 = clamp(Math.floor(minWX + terrainPadX), 0, terrainCv.width);
+    const sy0 = clamp(Math.floor(minWY + terrainPadY), 0, terrainCv.height);
+    const sx1 = clamp(Math.ceil(maxWX + terrainPadX), 0, terrainCv.width);
+    const sy1 = clamp(Math.ceil(maxWY + terrainPadY), 0, terrainCv.height);
+    if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
       const reach = getReach(sel); ctx.fillStyle = "rgba(33,203,194,0.28)"; ctx.strokeStyle = "rgba(33,203,194,0.75)"; ctx.lineWidth = 1.2;
@@ -1277,10 +1336,12 @@
       }
     }
     for (let i = rings.length - 1; i >= 0; i--) { const rg = rings[i]; rg.r += (rg.maxR - rg.r) * 0.22; rg.life--; ctx.strokeStyle = rg.col; ctx.globalAlpha = rg.life / 22; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(rg.x, rg.y, rg.r, rg.r * 0.65, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; if (rg.life <= 0) rings.splice(i, 1); }
-    for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.p += tr.speed; ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * clamp(tr.p - 0.35, 0, 1), tr.y0 + (tr.y1 - tr.y0) * clamp(tr.p - 0.35, 0, 1)); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * clamp(tr.p, 0, 1), tr.y0 + (tr.y1 - tr.y0) * clamp(tr.p, 0, 1)); ctx.stroke(); if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); } }
+    for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.p += tr.speed; const t0 = clamp(tr.p - 0.35, 0, 1), t1 = clamp(tr.p, 0, 1); if (!FX || !FX.drawProjectileSprite(ctx, tr, t1)) { ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * t0, tr.y0 + (tr.y1 - tr.y0) * t0); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * t1, tr.y0 + (tr.y1 - tr.y0) * t1); ctx.stroke(); } if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); } }
+    if (FX && !simActive) FX.stepAndDrawFx(ctx, tNow, biomeId, viewW, viewH, gfxTier >= 2 || manualLow);
     for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--; ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3); if (pt.life <= 0) particles.splice(i, 1); }
     for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 0.4; f.life--; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#080807"; ctx.fillText(f.txt, f.x + 1, f.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = "left"; if (f.life <= 0) floats.splice(i, 1); }
     ctx.restore();
+    if (FX && !simActive && tiles.length) FX.drawWeatherScreen(ctx, tNow, biomeId, viewW, viewH, gfxTier >= 2 || manualLow);
   }
 
   function clickHex(col, row) {
@@ -1385,7 +1446,7 @@
 
   // World Crawl + Auto-Runner Continuum
   const WC_COLS = 18, WC_ROWS = 12, WC_RX = 34, WC_RY = 24, WC_COL_STEP = WC_RX * 1.5 - 0.5, WC_ROW_STEP = WC_RY * 2 - 0.5;
-  const NODE_NAMES = ["Sector 04", "Rust Basin", "Orcott Lock", "Cold Mile", "Slag Dock", "Highrise 12", "Salt Flat", "Ash Camp", "Pipe Junction", "Sump Gate", "Dune Spire", "Frost Bridge"];
+  const NODE_NAMES = ["Sector 04", "Rust Basin", "Orcott Lock", "Cold Mile", "Slag Dock", "Highrise 12", "Salt Flat", "Ash Camp", "Pipe Junction", "Sump Gate", "Dune Spire", "Frost Bridge", "Cinder Yard", "Bile Canal", "Sunken Sub", "Plowshare Cut", "Tin Roost", "Ochre Spire", "Boiler Pit", "Kiln Row"];
   const saveCrawl = () => { if (!crawl) return; try { localStorage.setItem(WORLD_SAVE_KEY, JSON.stringify(crawl)); updateCrawlSaveInfo(); } catch (_) {} };
   const loadCrawl = () => { try { const r = localStorage.getItem(WORLD_SAVE_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } };
   const wcTile = (c, r) => crawl.tiles[r * WC_COLS + c];
@@ -1410,7 +1471,7 @@
       if (roll < 0.09) { nodeType = "highrise"; name = "Highrise " + pick(NODE_NAMES); danger = 0; ov = hexFromCat("city"); }
       else if (roll < 0.16) { nodeType = "outpost"; name = "Outpost " + (c + r * 3); danger = 0; ov = hexFromCat(bioKey === "frozen" ? "rural_cold" : "rural_warm"); }
       else if (roll < 0.21) { nodeType = "dock"; name = "Dock " + (c + 1); danger = 0; ov = hexFromCat("dock"); }
-      else if (roll < 0.36) { nodeType = "ruin"; name = "Ruin Zone"; danger = 2; ov = hexFromCat("crater"); }
+      else if (roll < 0.36) { nodeType = "ruin"; name = pick(["Sunken Sub", "Plowshare Cut", "Cinder Yard", "Bile Sump", "Collapsed Shaft", "Old Overpass", "Broken Silo"]); danger = 2; ov = hexFromCat("crater"); }
       else if (bioKey === "marsh" && Math.random() < 0.5) ov = hexFromCat("forest_overlay");
       const base = hexFromCat(bioKey === "frozen" ? "snow" : bioKey === "silt" ? "sand_tan" : bioKey === "marsh" ? "grass_dark" : bioKey === "cargo" ? "rock_gray" : "rock_graybrown");
       getImg(base, false); if (ov) getImg(ov, false);
@@ -1426,7 +1487,7 @@
   }
   function openWorldMap() {
     clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    mode = "crawl"; closeAllOverlays(); document.getElementById("world-ov").classList.remove("hidden");
+    mode = "crawl"; closeAllOverlays(); wcCamX = crawl.pos.col * WC_COL_STEP; wcCamY = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0); document.getElementById("world-ov").classList.remove("hidden");
     refreshWorldUI(); setTimeout(drawWorldMap, 30);
     if (autoCrawl) scheduleAutoCrawlStep();
   }
@@ -1516,7 +1577,11 @@
     if (wcCv.width !== Math.round(w * wDpr) || wcCv.height !== Math.round(h * wDpr)) { wcCv.width = Math.round(w * wDpr); wcCv.height = Math.round(h * wDpr); }
     wcCtx.setTransform(wDpr, 0, 0, wDpr, 0, 0); wcCtx.imageSmoothingEnabled = false; wcCtx.fillStyle = "#121310"; wcCtx.fillRect(0, 0, w, h);
     const gW = WC_COLS * WC_COL_STEP + WC_RX, gH = WC_ROWS * WC_ROW_STEP + WC_RY;
-    wcScale = Math.min((w - 24) / gW, (h - 24) / gH); wcOffX = (w - gW * wcScale) * 0.5 + WC_RX * wcScale; wcOffY = (h - gH * wcScale) * 0.5 + WC_RY * wcScale;
+    const baseSc = Math.min((w - 24) / gW, (h - 24) / gH);
+    wcScale = baseSc * wcZoom;
+    const pCx = crawl.pos.col * WC_COL_STEP, pCy = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0);
+    if (!wcPanning && wcCamX === 0 && wcCamY === 0) { wcCamX = pCx; wcCamY = pCy; }
+    wcOffX = w * 0.5 - wcCamX * wcScale; wcOffY = h * 0.5 - wcCamY * wcScale;
     const adj = new Set(neighborsIn(crawl.pos.col, crawl.pos.row, WC_COLS, WC_ROWS).map((n) => `${n.col},${n.row}`));
     wcCtx.save(); wcCtx.translate(wcOffX, wcOffY); wcCtx.scale(wcScale, wcScale);
     for (let r = 0; r < WC_ROWS; r++) for (let c = 0; c < WC_COLS; c++) {
@@ -1528,7 +1593,7 @@
       if (adj.has(`${c},${r}`)) { hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "rgba(33,203,194,0.85)"; wcCtx.lineWidth = 2.5; wcCtx.stroke(); }
       if (wcHover && wcHover.col === c && wcHover.row === r) { hexPath(wcCtx, cx, cy, WC_RX - 1, WC_RY - 1); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 3; wcCtx.stroke(); }
       wcCtx.textAlign = "center";
-      if (["highrise", "outpost", "dock"].includes(t.nodeType)) { wcCtx.fillStyle = t.nodeType === "highrise" ? "#d9ff3b" : "#21cbc2"; wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 2; wcCtx.fillRect(cx - 10, cy - 10, 20, 12); wcCtx.strokeRect(cx - 10, cy - 10, 20, 12); wcCtx.fillStyle = "#080807"; wcCtx.font = "bold 8px monospace"; wcCtx.fillText(t.nodeType === "highrise" ? "HR" : t.nodeType === "dock" ? "DK" : "OP", cx, cy - 1); }
+      if (["highrise", "outpost", "dock"].includes(t.nodeType)) { wcCtx.fillStyle = t.nodeType === "highrise" ? "#d9ff3b" : "#21cbc2"; wcCtx.strokeStyle = "#080807"; wcCtx.lineWidth = 2; wcCtx.fillRect(cx - 10, cy - 10, 20, 12); wcCtx.strokeRect(cx - 10, cy - 10, 20, 12); wcCtx.fillStyle = "#080807"; wcCtx.font = "bold 8px monospace"; wcCtx.fillText(t.nodeType === "highrise" ? "HR" : t.nodeType === "dock" ? "DK" : "OP", cx, cy - 1); if (t.name && wcZoom >= 1.25) { wcCtx.fillStyle = "#080807"; wcCtx.fillText(t.name.slice(0, 12), cx + 1, cy + 16); wcCtx.fillStyle = "#f2ede2"; wcCtx.fillText(t.name.slice(0, 12), cx, cy + 15); } }
       else if (t.nodeType === "ruin" && !t.cleared) { wcCtx.fillStyle = "#ff9b3b"; wcCtx.font = "bold 10px monospace"; wcCtx.fillText("!", cx, cy + 3); }
       wcCtx.textAlign = "left";
       if (c === crawl.pos.col && r === crawl.pos.row) { hexPath(wcCtx, cx, cy, WC_RX - 2, WC_RY - 2); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 4; wcCtx.stroke(); const li = crawl.party[0] ? getImg(crawl.party[0].sprite, false) : null; if (li && li.complete && li.naturalWidth > 0) { wcCtx.drawImage(li, cx - 16, cy - 22, 32, 32); wcCtx.strokeStyle = "#d9ff3b"; wcCtx.lineWidth = 2; wcCtx.strokeRect(cx - 16, cy - 22, 32, 32); } }
@@ -1586,7 +1651,7 @@
     for (let i = 0; i < crawl.party.length; i++) {
       const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
       if (!u) { nextP.push(orig); continue; }
-      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac; orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo; if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
+      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac; orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo; orig.resists = cloneObj(u.resists); if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
     }
     if (!nextP.length || (!won && activeGauntlet)) {
       crawl.party = []; saveCrawl(); triggerGameOver(activeGauntlet ? "Your squad was broken inside a warband gauntlet." : "Every fighter died in combat. No mercy respawn."); return;
@@ -2055,8 +2120,10 @@
   document.getElementById("sim-copy").onclick = () => S.copyMarkdown(lastSimMd, (ok) => { document.getElementById("sim-status").textContent = ok ? "Copied Markdown to clipboard!" : "Copy failed — select text manually."; });
   document.getElementById("sim-download").onclick = () => S.downloadMarkdown(lastSimMd, "radiopunk-tactics-report.md");
 
-  wcCv.addEventListener("pointermove", (e) => { const r = wcCv.getBoundingClientRect(); wcHover = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (wcHover && TR && document.getElementById("wc-claims-box")) document.getElementById("wc-claims-box").textContent = "Claims: " + TR.formatClaimsText(crawl, wcTile(wcHover.col, wcHover.row), FACTIONS); drawWorldMap(); });
-  wcCv.addEventListener("pointerup", (e) => { if (autoCrawl) return; const r = wcCv.getBoundingClientRect(); const h = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (h) travelWcTo(h.col, h.row, false); });
+  wcCv.addEventListener("wheel", (e) => { e.preventDefault(); wcZoom = clamp(wcZoom * (e.deltaY > 0 ? 0.88 : 1.14), 0.9, 2.8); drawWorldMap(); }, { passive: false });
+  wcCv.addEventListener("pointerdown", (e) => { if (e.button === 1 || e.button === 2) { e.preventDefault(); wcPanning = true; wcLastPtr = { x: e.clientX, y: e.clientY }; } });
+  wcCv.addEventListener("pointermove", (e) => { if (wcPanning) { wcCamX -= (e.clientX - wcLastPtr.x) / wcScale; wcCamY -= (e.clientY - wcLastPtr.y) / wcScale; wcLastPtr = { x: e.clientX, y: e.clientY }; drawWorldMap(); return; } const r = wcCv.getBoundingClientRect(); wcHover = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (wcHover && TR && document.getElementById("wc-claims-box")) document.getElementById("wc-claims-box").textContent = "Claims: " + TR.formatClaimsText(crawl, wcTile(wcHover.col, wcHover.row), FACTIONS); drawWorldMap(); });
+  wcCv.addEventListener("pointerup", (e) => { if (wcPanning) { wcPanning = false; return; } if (autoCrawl) return; const r = wcCv.getBoundingClientRect(); const h = pickWcHex(e.clientX - r.left, e.clientY - r.top); if (h) travelWcTo(h.col, h.row, false); });
 
   document.getElementById("btn-relay-toggle").onclick = () => { const b = document.getElementById("relay-box"); b.style.display = b.style.display === "none" ? "block" : "none"; };
   document.getElementById("srv-filter-open").onchange = renderServerTable;
@@ -2111,6 +2178,7 @@
 
   if (P) P.preloadPropAssets(() => { markDirty(); });
   if (SP && !IS_LOW_SPEC) SP.loadAll(() => { markDirty(); });
+  if (FX) FX.preload(IS_LOW_SPEC);
 
   Promise.allSettled([
     fetch("/games/radiopunk-tactics/data/items_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : FALLBACK_ITEMS)),
