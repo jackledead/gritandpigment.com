@@ -10,7 +10,10 @@
     const d = new Date();
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
   }
+  let _lastDbgMsg = "", _lastDbgMs = 0;
   function dbgLog(level, msg, detail) {
+    if (level === "ERR" && msg === _lastDbgMsg && performance.now() - _lastDbgMs < 2000) return;
+    _lastDbgMsg = msg; _lastDbgMs = performance.now();
     const line = `[${dbgStamp()}] [${level}] ${msg}${detail ? "\n  " + detail : ""}`;
     debugLogs.push(line);
     if (debugLogs.length > 220) debugLogs.shift();
@@ -96,6 +99,7 @@
   const TR = window.RPTTerritory;
   const FX = window.RPTFxGore;
   const WX = window.RPTWeather;
+  const CH = window.RPTChatter;
 
     const IS_LOW_SPEC = (() => {
     try {
@@ -402,7 +406,12 @@
       }
     }
   }
-  const hexCenterWorld = (col, row, z) => ({ cx: col * COL_STEP, baseCy: row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0), cy: (row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0)) - (z || 0) * LAYER_H });
+  const hexCenterWorld = (col, row, z) => {
+    const tt = (tiles.length && col >= 0 && col < cols && row >= 0 && row < rows) ? tiles[row * cols + col] : null;
+    if (tt && tt.wx !== undefined) return { cx: tt.wx, baseCy: tt.wy, cy: tt.topY };
+    const cx = col * COL_STEP, baseCy = row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0);
+    return { cx, baseCy, cy: baseCy - (z || 0) * LAYER_H };
+  };
   const pointInHex = (px, py, cx, cy, rx, ry) => { const ax = Math.abs(px - cx), ay = Math.abs(py - cy); return ax <= rx && ay <= ry && (2 * ry * ax + rx * ay) <= (2 * rx * ry); };
   function pickHexAtScreen(sx, sy) {
     if (!tiles.length) return null;
@@ -443,7 +452,7 @@
   function focusTile(col, row) { if (simActive || !tiles.length || !inB(col, row)) return; const t = tAt(col, row); if (!t) return; const p = hexCenterWorld(col, row, t.z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
 
   // Terrain gen + offscreen baked canvas
-  const setTile = (c, r, patch) => { if (inB(c, r)) Object.assign(tAt(c, r), patch); };
+  const setTile = (c, r, patch) => { if (!inB(c, r)) return; const t = tAt(c, r); Object.assign(t, patch); if (patch.z !== undefined) t.topY = t.wy - t.z * LAYER_H; };
   function stampBuilding(cx, cy, wallTex, floorTex, radX, radY) {
     const ds = (Math.random() * 4) | 0;
     for (let dy = -radY; dy <= radY; dy++) for (let dx = -radX; dx <= radX; dx++) {
@@ -481,6 +490,7 @@
     }
   }
   function buildMap(bId, sIdx) {
+    hover = null; curWeather = null;
     biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
     curWeather = WX ? WX.rollBattleWeather(biomeId, mode === "crawl" ? crawl?.weather?.node : null) : null;
     gameHour = (mode === "crawl" && crawl) ? (crawl.hour || 12) : pick([9, 13, 16, 20, 23, 2, 6]);
@@ -489,7 +499,7 @@
     const tFA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown"), tFB = hexRandFromCat(bio.floorB) || tFA;
     const tHi = hexRandFromCat(bio.high) || tFB, tWa = hexRandFromCat(bio.wall) || tHi, tRd = hexRandFromCat(bio.road) || tFB;
     const tAc = hexRandFromCat(bio.acid) || tFB, tWt = hexRandFromCat(bio.water) || tAc, tOv = bio.ov ? hexRandFromCat(bio.ov) : "";
-    const tRing = hexFromCat("wood_ring"), tDirt = hexFromCat("dirt_road");
+    const tRing = "", tDirt = hexFromCat("dirt_road");
     if (!simActive) [tFA, tFB, tHi, tWa, tRd, tAc, tWt, tOv, tRing, tDirt, hexFromCat("fire")].forEach((u) => getImg(u, true));
     const sA = Math.random() * 100, sB = Math.random() * 100;
     const nFn = (c, r, sc, sd) => Math.sin(c * sc + sd) * Math.cos(r * sc * 1.1 - sd * 0.7) + 0.5 * Math.sin((c + r) * sc * 0.6 + sd);
@@ -500,7 +510,8 @@
       if (z === 0 && n2 < -0.92 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) { kind = n2 < -1.12 ? 7 : 4; base = kind === 7 ? tWt : tAc; }
       else if (z === 0 && tOv && n2 > 0.78 && Math.random() < 0.35) ov = tOv;
       const baseFog = (curWeather?.id === "blizzard" || curWeather?.id === "fog") ? (n2 > 0 ? 4 : 2) : (curWeather?.isWet || curWeather?.isSnow) ? (n2 > 0.2 ? 2 : 0) : 0;
-      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false, fog: clamp(baseFog + (z === 0 && n2 > 0.5 ? 2 : 0), 0, 7), dark: 0, glow: null };
+      const _wx = c * COL_STEP, _wy = r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0);
+      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false, fog: clamp(baseFog + (z === 0 && n2 > 0.5 ? 2 : 0), 0, 7), dark: 0, glow: null, wx: _wx, wy: _wy, topY: _wy - z * LAYER_H };
     }
     let rc = 2, rr = (rows / 2) | 0;
     while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
@@ -518,7 +529,7 @@
         /* lush grass spread */
         else if (tt.kind === 0 && !tt.wall && Math.random() < (biomeId === "marsh" ? 0.24 : (biomeId === "frozen" ? 0.03 : 0.11))) {
           const inCorner = (c < 7 || c > cols - 8) && (r < 7 || r > rows - 8);
-          if (!inCorner) { if (Math.random() < 0.42) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; } else { tt.spKey = SP.pickForRole(biomeId, "foliage"); } }
+          if (!inCorner) { if (Math.random() < 0.16) { tt.kind = 10; tt.spKey = SP.pickForRole(biomeId, "tree"); tt.coverHp = SP.PROPS[tt.spKey].hp; } else { tt.spKey = SP.pickForRole(biomeId, "foliage"); } }
         }
       }
     }
@@ -874,7 +885,7 @@
     }
     u.hp = Math.max(0, u.hp - dmg);
     const attacker = srcUnit || units.find((x) => x.name === srcName);
-    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantXp(attacker, 12); }
+    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantXp(attacker, 12); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
       u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
@@ -938,7 +949,8 @@
       const t = tAt(cc, cr); if (t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) damageTileProp(cc, cr, 14);
       const v = unitAt(cc, cr); if (v && v.id !== u.id) { damageUnit(v, 10, u.name, nade.name, "#21cbc2", u); simRecGrenade(nade.name, "dmg", 10); simRecGrenade(nade.name, "hits", 1); }
       let land = (!isBlockedTile(t) && (!unitAt(cc, cr) || unitAt(cc, cr).hp <= 0)) ? { col: cc, row: cr } : hexNeighbors(cc, cr).find((n) => !isBlockedTile(tAt(n.col, n.row)) && !unitAt(n.col, n.row));
-      if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; if (curWeather && (curWeather.isWet || curWeather.isSnow)) addFogAt(land.col, land.row, 1, 0); recalcLightingAndFog(false); checkCorpseLoot(u); }
+      if (land) { u.col = land.col; u.row = land.row; u.drawX = p.cx; u.drawY = p.cy; if (curWeather && (curWeather.isWet || curWeather.isSnow)) addFogAt(land.col, land.row, 1, 0); recalcLightingAndFog(false); if (CH && !simActive && u.hp <= u.maxHp * 0.55) CH.maybeSpeak(u, "flee_loot", {}, turn, pushFeed, addFloat);
+    checkCorpseLoot(u); }
       u.aimBuff += 1; addFloat(u.col, u.row, "BLINK +1 AIM", "#21cbc2"); addRing(u.col, u.row, 48, "#21cbc2"); focusTile(u.col, u.row);
     } else if (nade.color === "green") {
       for (const h of [{ col: cc, row: cr }].concat(hexNeighbors(cc, cr))) {
@@ -1044,7 +1056,7 @@
             if (_rS) _rS.row.hits++;
             simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", pelDmg);
             damageUnit(vic, pelDmg, u.name, u.weapon.display_name, vic.side === u.side ? "#ff9b3b" : u.colHex, u, "Bullet");
-            if (vic.side === u.side) addFloat(dest.col, dest.row, "FRIENDLY!", "#ff9b3b");
+            if (vic.side === u.side) { addFloat(dest.col, dest.row, "FRIENDLY!", "#ff9b3b"); if (CH && !simActive) CH.maybeSpeak(u, "ff", {}, turn, pushFeed, addFloat); }
             if (u.weapon.knockback && Math.random() < 0.45) applyKnockback(vic, u.col, u.row);
           } else if (damageTileProp(dest.col, dest.row, pelDmg, "Bullet")) {
             if (lowFumble) addFloat(dest.col, dest.row, "RICOCHET!", "#c5b66e");
@@ -1084,7 +1096,7 @@
             damageUnit(by, sd, u.name, "Stray Shot", "#ff9b3b", u, "Bullet");
             addFloat(stray.col, stray.row, by.side === u.side ? "FRIENDLY!" : "STRAY!", "#ff9b3b");
           } else if (damageTileProp(stray.col, stray.row, u.weapon.damage, "Bullet")) pushFeed(`${u.name} missed and smashed cover!`, "#c5b66e");
-          else { const p = hexCenterWorld(stray.col, stray.row, tAt(stray.col, stray.row).z); addSparks(p.cx, p.cy - 4, "#aaa", 6); tAt(stray.col, stray.row).scorch = true; rebakePatch(stray.col, stray.row); pushFeed(`${u.name} missed ${tgt.name} (${o.pct}%)`, "#999"); addFloat(tc, tr, "MISS", "#f2ede2"); }
+          else { const p = hexCenterWorld(stray.col, stray.row, tAt(stray.col, stray.row).z); addSparks(p.cx, p.cy - 4, "#aaa", 6); tAt(stray.col, stray.row).scorch = true; rebakePatch(stray.col, stray.row); pushFeed(`${u.name} missed ${tgt.name} (${o.pct}%)`, "#999"); addFloat(tc, tr, "MISS", "#f2ede2"); if (CH && !simActive) CH.maybeSpeak(u, "miss", { fog: tAt(tc, tr).fog, dark: tAt(tc, tr).dark }, turn, pushFeed, addFloat); }
           checkWin(); refreshMaybe();
         }, pk);
       }
@@ -1099,7 +1111,7 @@
     const adj = unitAt(tc, tr), idx = (u.items[selItemIdx] && u.itemUses[selItemIdx] > 0) ? selItemIdx : u.itemUses.findIndex((cnt, i) => u.items[i] && cnt > 0);
     if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && hexDist(u.col, u.row, tc, tr) <= 1) {
       if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
-      u._simRevives = (u._simRevives || 0) + 1; grantXp(u, 20); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
+      u._simRevives = (u._simRevives || 0) + 1; grantXp(u, 20); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
     } else if (idx >= 0) {
       const it = u.items[idx]; u.canItem = false; u.itemUses[idx]--; beep(540, 0.12, "sine");
       if (it.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${it.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
@@ -1141,7 +1153,7 @@
     clearTimers(); invalidateReach();
     activeSide = (activeSide + 1) % nFactions;
     squadComms[activeSide] = makeCommBucket();
-    if (activeSide === 0) { turn++; tickHazardsRound(); recalcLightingAndFog(true); }
+    if (activeSide === 0) { turn++; tickHazardsRound(); recalcLightingAndFog(true); if (CH && !simActive && units.length) { const sp = units.find((x) => x.hp > 0); if (sp) CH.maybeSpeak(sp, "round", { weather: curWeather, dark: tAt(sp.col, sp.row)?.dark }, turn, pushFeed, addFloat); } }
     units.filter((u) => u.side === activeSide).forEach((u) => {
       if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
       if (u.hp <= 0) return;
@@ -1511,15 +1523,16 @@
     const sy1 = clamp(Math.ceil(maxWY + terrainPadY), 0, terrainCv.height);
     if (sx1 > sx0 && sy1 > sy0) {
       ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
-      ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+      if (gfxTier < 3) ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
     }
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
       const reach = getReach(sel); ctx.fillStyle = "rgba(33,203,194,0.28)"; ctx.strokeStyle = "rgba(33,203,194,0.75)"; ctx.lineWidth = 1.2;
       for (let i = 1; i < reach.list.length; i++) { const nd = reach.list[i], p = hexCenterWorld(nd.col, nd.row, tAt(nd.col, nd.row).z); hexPath(ctx, p.cx, p.cy, RX - 1.5, RY - 1); ctx.fill(); ctx.stroke(); }
     }
+    if (hover && !inB(hover.col, hover.row)) hover = null;
     if (hover) { const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z); hexPath(ctx, hp.cx, hp.cy, RX - 1, RY - 1); ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2.2; ctx.stroke(); }
-    const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: u.drawY, u }));
+    const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: (tAt(u.col, u.row)?.wy || u.drawY) + 1, u }));
     if (FX && !simActive && gfxTier < 3) {
       const lowM = gfxTier >= 2 || manualLow;
       for (let i = 0; i < animTiles.length; i++) {
@@ -1543,7 +1556,7 @@
         const sp = staticPropList[i];
         if (sp.p.cx < minWX - 60 || sp.p.cx > maxWX + 60 || sp.p.cy < minWY - 90 || sp.p.cy > maxWY + 60) continue;
         if (gfxTier >= 3 && sp.tt.kind === 0 && sp.tt.spKey !== "crate" && sp.tt.spKey !== "oildrum" && sp.tt.spKey !== "coil") continue;
-        drawItems.push({ kind: "sprop", sortY: sp.sortY, tt: sp.tt, p: sp.p });
+        drawItems.push({ kind: "sprop", col: sp.col, row: sp.row, sortY: sp.tt.kind === 8 || sp.tt.spKey === "grasses" ? sp.p.baseCy - 18 : sp.p.baseCy, tt: sp.tt, p: sp.p });
       }
     }
     if (P && !simActive) {
@@ -1559,7 +1572,13 @@
       if (di.kind === "unit") { if (drawUnit(di.u, tNow)) anyMv = true; }
       else if (di.kind === "sprop") {
         const def = SP.PROPS[di.tt.spKey], st = SP.getVariantStamp(di.tt.spKey, biomeId, di.tt.spVar);
-        if (def && st) { const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width)), anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0)); ctx.drawImage(st, di.p.cx - dw * 0.5, anchorY, dw, dh); }
+        if (def && st) {
+          const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width)), anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0));
+          const behind = def.tallCard && units.some((u) => u.hp > 0 && u.col === di.col && (u.row === di.row - 1 || u.row === di.row));
+          if (behind) ctx.globalAlpha = 0.36;
+          ctx.drawImage(st, di.p.cx - dw * 0.5, anchorY, dw, dh);
+          if (behind) ctx.globalAlpha = 1;
+        }
       } else {
         const st = P.getPropStamp(di.pr, [0.55, 0.65, 0.75]), cx = di.pts.reduce((a, p) => a + p.cx, 0) / di.pts.length, cy = di.pts.reduce((a, p) => a + p.cy, 0) / di.pts.length;
         if (st) { const def = P.PROP_DEFS[di.pr.defId], dw = DRAW_W * 2.05 * (def?.drawScale || 1), dh = dw * (st.height / Math.max(1, st.width)); ctx.drawImage(st, cx - dw * 0.5, cy - dh * 0.58 + (def?.yOffset || 0), dw, dh); }
@@ -1575,14 +1594,10 @@
       if (p.cx < minWX - 30 || p.cx > maxWX + 30 || p.cy < minWY - 30 || p.cy > maxWY + 30) continue;
       if (tt.dark > 0) {
         hexPath(ctx, p.cx, p.cy, RX, RY);
-        ctx.fillStyle = `rgba(10, 12, 20, ${((tt.dark / 7) * 0.56).toFixed(2)})`;
+        ctx.fillStyle = `rgba(6, 8, 16, ${((tt.dark / 7) * 0.72).toFixed(2)})`;
         ctx.fill();
       }
-      if (tt.glow) {
-        hexPath(ctx, p.cx, p.cy, RX - 1, RY - 1);
-        ctx.fillStyle = tt.glow;
-        ctx.fill();
-      }
+      if (tt.glow) { hexPath(ctx, p.cx, p.cy, RX - 1, RY - 1); ctx.fillStyle = tt.glow; ctx.fill(); ctx.strokeStyle = tt.glow; ctx.lineWidth = 1.5; ctx.stroke(); }
       if (tt.fog > 0) {
         hexPath(ctx, p.cx, p.cy, RX, RY);
         const fCol = curWeather?.id === "sandstorm" ? "182, 138, 80" : "194, 208, 202";

@@ -149,16 +149,15 @@
         terrainCtx.restore();
       }
 
-      // Rain / Sleet / Snow-melt puddles in low ground noise blotches!
-      if (doPuddle && t.z === 0 && noise < -0.35 && t.kind === 0) {
+      // Subtle translucent wet puddle sheen in damp low patches
+      if (doPuddle && t.z === 0 && noise < -0.45 && t.kind === 0) {
         terrainCtx.save();
         terrainCtx.beginPath();
-        terrainCtx.ellipse(ox + noise * 4, oy + 2, 11, 6, 0.2, 0, Math.PI * 2);
-        terrainCtx.fillStyle = puddleNoisePat || "rgba(42,96,128,0.52)";
-        terrainCtx.globalAlpha = 0.55;
+        terrainCtx.ellipse(ox + noise * 3, oy + 2, 9, 5, 0.15, 0, Math.PI * 2);
+        terrainCtx.fillStyle = "rgba(18, 42, 62, 0.34)";
         terrainCtx.fill();
-        terrainCtx.strokeStyle = "rgba(180,225,245,0.45)";
-        terrainCtx.lineWidth = 1;
+        terrainCtx.strokeStyle = "rgba(140, 200, 230, 0.22)";
+        terrainCtx.lineWidth = 0.8;
         terrainCtx.stroke();
         terrainCtx.restore();
       }

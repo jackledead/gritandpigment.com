@@ -130,7 +130,7 @@
   }
 
   function stampBiomeExtras(terrainCtx, padX, padY, worldX, worldY, biomeId) {
-    if (biomeId === "frozen" && MANIFEST.snow_mound.length && Math.random() < 0.08) {
+    /* snowmounds disabled */ if (false) {
       stampDecal(terrainCtx, padX, padY, worldX, worldY - 2, pick(MANIFEST.snow_mound), 0.52, 0, 0.85);
     }
   }
@@ -191,6 +191,8 @@
       const isBat = String(species || "").toLowerCase().includes("jolt bat");
       if (!isSkeletal) {
         stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 4, pick(MANIFEST.blood), isKill ? 0.68 : 0.48, Math.random() * 6.28, 0.94, params.onDecal);
+        /* small gibs on non-lethal hit */
+        stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 3, pick(MANIFEST.meat), isKill ? 0.54 : 0.30, Math.random() * 6.28, 0.90, params.onDecal);
         if (isKill || dmg >= 11) {
           stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 5, pick(MANIFEST.blood), 0.62, Math.random() * 6.28, 0.92, params.onDecal);
           stampDecal(terrainCtx, padX, padY, wx + jx(), wy + jy() + 3, pick(MANIFEST.meat), 0.56, Math.random() * 6.28, 0.96, params.onDecal);
@@ -207,7 +209,7 @@
       // Even Pi gets punchy scaled-down live bursts!
       const mult = isLow ? 0.5 : 1;
       if (!isSkeletal) spawnSpriteBurst(wx, wy - 6, MANIFEST.blood, Math.max(1, Math.round((isKill ? 6 : 3) * mult)), { size: 28, life: 20, low: isLow });
-      if (isKill && !isSkeletal) spawnSpriteBurst(wx, wy - 8, MANIFEST.meat, Math.max(1, Math.round(4 * mult)), { size: 26, life: 26, lift: 2.5, low: isLow });
+      if (!isSkeletal) spawnSpriteBurst(wx, wy - 8, MANIFEST.meat, Math.max(1, Math.round((isKill ? 4 : 1) * mult)), { size: isKill ? 26 : 16, life: isKill ? 26 : 16, lift: 2.2, low: isLow });
       if (isKill) spawnSpriteBurst(wx, wy - 8, MANIFEST.bones, Math.max(1, Math.round((isSkeletal ? 5 : 2) * mult)), { size: 24, life: 26, lift: 2.2, low: isLow });
       if (dmgType === "Electric" || isBat) spawnSpriteBurst(wx, wy - 8, MANIFEST.zappy, Math.max(1, Math.round(3 * mult)), { size: 32, life: 18, grav: 0, low: isLow });
       if (dmgType === "Fire" || dmgType === "Burn") spawnSpriteBurst(wx, wy - 8, MANIFEST.fire, Math.max(1, Math.round(3 * mult)), { animate: true, stepMs: 120, size: 30, life: 24, grav: -0.05, low: isLow });
@@ -314,14 +316,16 @@
         url: pick(pool), sz: isFrozen ? 22 : 16,
       });
     }
+    const dtScale = Math.min(2.5, Math.max(0.4, (tNow - (weatherDrops._lastT || tNow)) / 16.6));
+    weatherDrops._lastT = tNow;
     ctx.save();
-    ctx.globalAlpha = isFrozen ? 0.70 : 0.50;
+    ctx.globalAlpha = isFrozen ? 0.68 : 0.50;
     for (const d of weatherDrops) {
-      d.x = (d.x + d.vx + viewW) % viewW;
-      d.y = (d.y + d.vy) % viewH;
+      d.x = (d.x + d.vx * dtScale + viewW) % viewW;
+      d.y = (d.y + d.vy * dtScale) % viewH;
       const im = getImg(d.url);
       if (im && im.complete && im.naturalWidth > 0) {
-        ctx.drawImage(im, Math.round(d.x / 3) * 3, Math.round(d.y / 3) * 3, d.sz, d.sz);
+        ctx.drawImage(im, Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.sz, d.sz);
       }
     }
     ctx.restore();
