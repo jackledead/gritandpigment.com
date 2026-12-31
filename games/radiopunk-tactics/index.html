@@ -191,12 +191,12 @@
         <section id="tab-sim" class="tab-pane">
           <div class="two-col">
             <div class="box form-grid">
-              <div class="box-head"><span>10-BATTLE SIMULATOR</span></div>
+              <div class="box-head"><span>LIVE 10-MATCH RUNNER</span></div>
               <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
-                Runs 10 real battles headless in true turn order using your current items, hex terrain, stray bullets, feral barks, and grenades. Outputs full Markdown spreadsheets you can copy or download when finished.
+                Watches 10 real live visual matches play out using your current items, hex terrain, weapon cones, DF fog, lighting, coils, and grenades. Outputs Markdown stats when finished.
               </p>
-              <button id="btn-run-sim-live" style="background:var(--cyan);" type="button">Watch 10 Fast Live Matches</button>
-              <p style="font-size:9px;color:#999;">Never auto-downloads. Opens the report window with Copy &amp; Download .md buttons.</p>
+              <button id="btn-run-sim-live" class="act" type="button">Watch 10 Live Matches</button>
+              <p style="font-size:9px;color:#999;">Live battles only. Opens the report window with Copy &amp; Download .md buttons.</p>
             </div>
             <div class="box form-grid" style="align-content:start;">
               <div class="box-head"><span>OVERWORLD AUTO-RUNNER</span></div>
@@ -471,7 +471,7 @@
   <div id="sim-ov" class="ov hidden" style="z-index:80;">
     <div class="ov-card" style="width:min(880px,100%);">
       <div class="ov-head">
-        <h1>10-Battle Sim Report</h1>
+        <h1>Live 10-Match Report</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="sim-copy" class="act" type="button" disabled>Copy Markdown</button>
           <button id="sim-download" style="background:var(--cyan);" type="button" disabled>Download .md</button>
