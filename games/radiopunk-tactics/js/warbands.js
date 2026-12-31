@@ -1,5 +1,5 @@
 // games/radiopunk-tactics/js/warbands.js
-// Named leaders, roving warbands, time-based siege initiation, no-rest gauntlets & rival faction escalation
+// Named leaders (with portraits), roving warbands, gang names, timed sieges & rival faction dispatch
 (function () {
   const pick = (a) => a[(Math.random() * a.length) | 0];
   const clampCol = (c, cols) => Math.max(0, Math.min(cols - 1, c));
@@ -7,9 +7,10 @@
 
   function createWarband(facObj, col, row, squadCount, avgLv, avgBudget, isRival, N, buildMemberFn, rosterObj) {
     const pool = N.cleanRosterPool(rosterObj, facObj.id);
-    const usedN = new Set();
     const sentPool = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral);
-    const leaderProf = buildMemberFn(facObj.id, pick(sentPool.length ? sentPool : pool), avgLv + 1, Math.min(240, avgBudget + 35), usedN);
+    const usedN = new Set();
+    const leaderSpriteObj = pick(sentPool.length ? sentPool : pool);
+    const leaderProf = buildMemberFn(facObj.id, leaderSpriteObj, Math.min(12, avgLv + 1), Math.min(240, avgBudget + 35), usedN);
     const squads = [];
     for (let s = 0; s < squadCount; s++) {
       const isLeaderWave = s === squadCount - 1;
@@ -18,14 +19,18 @@
       for (let i = 0; i < cnt; i++) {
         members.push(isLeaderWave && i === 0
           ? leaderProf
-          : buildMemberFn(facObj.id, pick(pool), isLeaderWave ? avgLv + 1 : avgLv, avgBudget, usedN));
+          : buildMemberFn(facObj.id, pick(pool), isLeaderWave ? Math.min(12, avgLv + 1) : avgLv, avgBudget, usedN));
       }
       squads.push({ label: isLeaderWave ? `${leaderProf.name}'s Guard` : `Escort Wave ${s + 1}`, members });
     }
+    const gangName = window.RPTTerritory ? window.RPTTerritory.generateGangName() : "Raiders";
     return {
       id: `wb-${Date.now().toString(36)}-${(Math.random() * 9999) | 0}`,
       facId: facObj.id, facName: facObj.name, facCol: facObj.col,
-      leaderName: leaderProf.name, gangName: (window.RPTTerritory ? window.RPTTerritory.generateGangName() : "Raiders"), col, row, isRival: !!isRival,
+      leaderName: leaderProf.name,
+      leaderSprite: leaderProf.sprite || leaderSpriteObj?.img || "",
+      gangName,
+      col, row, isRival: !!isRival,
       strength: squadCount * (22 + avgLv * 6),
       squads, defeated: false,
     };
@@ -49,7 +54,7 @@
       rivalFac,
       clampCol(crawl.pos.col + (crawl.pos.col < cols / 2 ? 5 : -5), cols),
       clampRow(crawl.pos.row + (Math.random() < 0.5 ? -3 : 3), rows),
-      nSquads, playerLv, targetBudget, true, N, buildMemberFn, rosterObj
+      nSquads, Math.min(12, playerLv), targetBudget, true, N, buildMemberFn, rosterObj
     );
     crawl.warbands.push(wb);
     return wb;
@@ -59,9 +64,7 @@
     const logs = [];
     for (const wb of (crawl.warbands || [])) {
       if (wb.defeated) continue;
-      const skCur = `${wb.col},${wb.row}`;
-      const stCur = crawl.settlements?.[skCur];
-      // Stay parked while besieging a settlement
+      const stCur = crawl.settlements?.[`${wb.col},${wb.row}`];
       if (stCur && stCur.siege?.wbId === wb.id) continue;
 
       const nbs = neighborsFn(wb.col, wb.row, cols, rows);
@@ -81,9 +84,8 @@
 
       const st = crawl.settlements?.[`${wb.col},${wb.row}`];
       if (st && st.ownerFacId !== wb.facId && !st.siege) {
-        // Begin a timed siege instead of instant flip!
         st.siege = {
-          wbId: wb.id, attackerName: wb.leaderName,
+          wbId: wb.id, attackerName: wb.leaderName, attackerSprite: wb.leaderSprite || "",
           facId: wb.facId, facName: wb.facName,
           strength: wb.strength || 40, daysLeft: 3, maxDays: 3,
         };
