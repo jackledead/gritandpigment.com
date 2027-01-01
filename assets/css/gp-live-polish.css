@@ -1,0 +1,211 @@
+/* assets/css/gp-live-polish.css
+   Part 1 live polish:
+   - Hide thebreathingsea nav toggle button (preserves ?view=sea and data/thebreathingsea.json).
+   - Dynamic fluid margins from 1024x700 Pi up to ultrawide displays.
+   - Toned-down card tilts (keep intentional skew on main hero marker & tape only).
+   - Wide Tactics/game embed frame.
+*/
+
+/* Hide Layout B toggle button cleanly without hiding #view-sea */
+#gp-nav button[data-layout-toggle],
+#gp-nav a[data-layout-toggle],
+#gp-nav [id*="layout-toggle"],
+#gp-nav [id*="sea-toggle"],
+#gp-nav [class*="sea-toggle"],
+#gp-nav [class*="layout-toggle"],
+#gp-nav button[onclick*="sea"],
+#gp-nav a[href*="view=sea"],
+.gp-hide-sea-btn {
+  display: none !important;
+}
+
+/* Dynamic fluid widths & margins (1024x700 Pi -> 2560px+ ultrawide) */
+:root {
+  --gp-fluid-w: clamp(320px, 95vw, 1840px);
+  --gp-fluid-pad: clamp(10px, 2vw, 34px);
+}
+
+.page-wrap,
+.gp-inner,
+.gp-spotlight-wrap,
+.gp-feed-band,
+.gp-floor,
+.gp-portal-strip,
+.gp-priority-wrap {
+  width: min(var(--gp-fluid-w), calc(100% - (var(--gp-fluid-pad) * 1.4))) !important;
+  max-width: 1840px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.gp-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(230px, 21vw, 340px), 1fr)) !important;
+  gap: clamp(12px, 1.6vw, 22px) !important;
+}
+
+.gp-box-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 20vw, 360px), 1fr)) !important;
+  gap: clamp(12px, 1.5vw, 22px) !important;
+}
+
+.gp-floor {
+  gap: clamp(14px, 2vw, 28px) !important;
+}
+
+/* Priority launchpad strip at top of homepage */
+.gp-priority-wrap {
+  margin-top: clamp(14px, 2vw, 26px);
+  margin-bottom: clamp(16px, 2vw, 26px);
+}
+
+.gp-priority-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.gp-priority-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 21vw, 360px), 1fr));
+  gap: clamp(10px, 1.4vw, 18px);
+}
+
+.gp-pri-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--paper, #f2ede2);
+  color: var(--ink, #080807);
+  border: 4px solid var(--ink, #080807);
+  box-shadow: 6px 6px 0 #000;
+  padding: clamp(12px, 1.4vw, 18px);
+  text-decoration: none;
+  transform: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gp-pri-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.gp-pri-card.is-tactics { background: #141714; color: #f2ede2; border-color: #d9ff3b; }
+.gp-pri-card.is-synth { background: #102022; color: #f2ede2; border-color: #21cbc2; }
+.gp-pri-card.is-sand { background: #261e12; color: #f2ede2; border-color: #c5b66e; }
+.gp-pri-card.is-tiles { background: #f2ede2; color: #080807; border-color: #080807; }
+
+.gp-pri-kicker {
+  font-family: var(--mono, "Courier New", monospace);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--ochre, #c5b66e);
+  margin-bottom: 4px;
+}
+
+.gp-pri-card.is-tiles .gp-pri-kicker { color: #5b4c18; }
+
+.gp-pri-card h3 {
+  font-family: var(--poster, "Silkscreen", sans-serif);
+  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
+  line-height: 1.08;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+}
+
+.gp-pri-card p {
+  font-family: var(--mono, "Courier New", monospace);
+  font-size: clamp(0.76rem, 0.9vw, 0.86rem);
+  line-height: 1.42;
+  margin: 0 0 12px 0;
+}
+
+.gp-pri-cta {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: var(--mono, "Courier New", monospace);
+  font-weight: 900;
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border: 2px solid #080807;
+  background: #d9ff3b;
+  color: #080807;
+}
+
+.gp-pri-card.is-synth .gp-pri-cta { background: #21cbc2; }
+.gp-pri-card.is-sand .gp-pri-cta { background: #c5b66e; }
+.gp-pri-card.is-tiles .gp-pri-cta { background: #080807; color: #f2ede2; }
+
+.gp-tiles-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.gp-tiles-mini a {
+  font-family: var(--mono, "Courier New", monospace);
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 3px 7px;
+  border: 2px solid #080807;
+  background: #c5b66e;
+  color: #080807;
+  text-decoration: none;
+}
+
+.gp-tiles-mini a:hover { background: #21cbc2; }
+
+/* Tone back excessive tilting across secondary cards (keep hero marker + tape skewed!) */
+.il-card,
+.il-card:nth-child(odd),
+.il-card:nth-child(even),
+.pin-card,
+.pin-card:nth-child(odd),
+.pin-card:nth-child(even),
+.gp-box-item,
+.gp-box-item:nth-child(odd),
+.gp-box-item:nth-child(even),
+.gp-spot-card,
+.gp-spotlight-grid > *,
+.gp-flyer,
+.gp-crt,
+.gp-support-slab,
+.gp-mm-row,
+.game-card,
+.arcade-card,
+.y2k-stamp-pill {
+  transform: none !important;
+}
+
+.gp-marker-card { transform: rotate(-1.1deg); }
+.gp-tape { transform: rotate(-0.6deg); }
+
+.il-card:hover,
+.pin-card:hover,
+.gp-box-item:hover,
+.game-card:hover,
+.arcade-card:hover {
+  transform: translate(-2px, -2px) !important;
+}
+
+/* Softer background behind games listing so cards read effortlessly */
+body.room-games {
+  background-color: #1f201d !important;
+  background-blend-mode: multiply;
+}
+
+/* Pi 1024x700 tuning */
+@media (max-width: 1120px) {
+  :root {
+    --gp-fluid-w: 98vw;
+    --gp-fluid-pad: 8px;
+  }
+  .gp-marker-card { transform: none; }
+  .gp-tape { transform: none; }
+}

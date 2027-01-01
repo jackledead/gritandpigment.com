@@ -20,7 +20,7 @@
   },
   {
     "id": "meat-pond-v27-live",
-    "title": "Meat Pond v27 \u2014 Apex Seasons Sim",
+    "title": "Meat Pond v27  -  Apex Seasons Sim",
     "kind": "game",
     "featured": true,
     "tags": [
@@ -38,7 +38,7 @@
   },
   {
     "id": "meat-pixels-v24-live",
-    "title": "Meat Pixels v24 \u2014 The Meat Grows and Eats",
+    "title": "Meat Pixels v24  -  The Meat Grows and Eats",
     "kind": "game",
     "featured": true,
     "tags": [
@@ -56,7 +56,7 @@
   },
   {
     "id": "apathy-flat-1",
-    "title": "The Apathy \u2014 Three Doors in Leo's Flat",
+    "title": "The Apathy  -  Three Doors in Leo's Flat",
     "kind": "game",
     "featured": true,
     "tags": [
@@ -76,7 +76,7 @@
   },
   {
     "id": "sand-sword-airy",
-    "title": "Sand Sword \u2014 Procedural Deities & Airy Desert",
+    "title": "Sand Sword  -  Procedural Deities & Airy Desert",
     "kind": "game",
     "tags": [
       "sand-sword",
@@ -90,12 +90,12 @@
     "posted_at": "2026-12-25",
     "image": "/assets/games/sand_sword_1.png",
     "url": "/games/sand-sword/",
-    "body": "Biblical-antiquity world with randomly generated deity names every playthrough\u2014even The Trog's demon name shifts per run, and Apis is a later name given to a nameless Sand Sword god. Playable across 2 levels in The Apathy and as a standalone multiplayer fork.",
+    "body": "Biblical-antiquity world with randomly generated deity names every playthrough - even The Trog's demon name shifts per run, and Apis is a later name given to a nameless Sand Sword god. Playable across 2 levels in The Apathy and as a standalone multiplayer fork.",
     "pin_style": "snake"
   },
   {
     "id": "pappy-ledgers-1944",
-    "title": "Armor & Artillery \u2014 Pappy's War Ledgers",
+    "title": "Armor & Artillery  -  Pappy's War Ledgers",
     "kind": "lore",
     "tags": [
       "armor-and-artillery",
@@ -113,7 +113,7 @@
   },
   {
     "id": "eddy-lamont-2002",
-    "title": "Lamont Chronicle \u2014 Before the Northwest Closure",
+    "title": "Lamont Chronicle  -  Before the Northwest Closure",
     "kind": "game",
     "tags": [
       "the-apathy",
@@ -127,12 +127,12 @@
     "posted_at": "2026-12-25",
     "image": "/assets/games/apathy_2.webp",
     "url": "/games/the-apathy/",
-    "body": "Edgar & Eddy operating in coastal Lamont before the ~2003-ish Northwest high-rise closure\u2014clashing with Vaster Corp and licensed Yakuza subsidiary Wakakashira.",
+    "body": "Edgar & Eddy operating in coastal Lamont before the ~2003-ish Northwest high-rise closure - clashing with Vaster Corp and licensed Yakuza subsidiary Wakakashira.",
     "pin_style": "shadow"
   },
   {
     "id": "wallace-weston-2004",
-    "title": "The Deerhunter \u2014 Weston Post-Closure 2004",
+    "title": "The Deerhunter  -  Weston Post-Closure 2004",
     "kind": "lore",
     "tags": [
       "the-apathy",
@@ -150,7 +150,7 @@
   },
   {
     "id": "neotokyo-2030",
-    "title": "Neo-Tokyo Pulse \u2014 Polar Creep Closes Japan",
+    "title": "Neo-Tokyo Pulse  -  Polar Creep Closes Japan",
     "kind": "lore",
     "tags": [
       "the-apathy",
@@ -168,7 +168,7 @@
   },
   {
     "id": "rpd-descent-2045",
-    "title": "Radiopunk: Descent \u2014 Downscraper Strata",
+    "title": "Radiopunk: Descent  -  Downscraper Strata",
     "kind": "game",
     "tags": [
       "radiopunk",

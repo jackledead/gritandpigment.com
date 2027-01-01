@@ -86,3 +86,21 @@ async function renderShell() {
   applyLayout(document.getElementById("view-sea") ? getActiveLayout() : "gp", false);
 }
 document.addEventListener("DOMContentLoaded", renderShell);
+
+/* gp-hide-sea-btn: hides Layout B nav button while keeping ?view=sea alive */
+(function () {
+  function hideSeaToggle() {
+    document.querySelectorAll("#gp-nav button, #gp-nav a, header button, header a").forEach(function (el) {
+      var txt = (el.textContent || "").toLowerCase();
+      if (txt.indexOf("thebreathingsea") !== -1 || txt.indexOf("layout b") !== -1 || txt.indexOf("b:") === 0) {
+        el.classList.add("gp-hide-sea-btn");
+        el.style.display = "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hideSeaToggle);
+  else hideSeaToggle();
+  setTimeout(hideSeaToggle, 150);
+  setTimeout(hideSeaToggle, 600);
+})();
+

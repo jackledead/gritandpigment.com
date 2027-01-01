@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_site.py — Additive static builder for gritandpigment.com + Cross-Era Item Ledger (/items/)."""
+"""build_site.py: Additive static builder for gritandpigment.com + Cross-Era Item Ledger (/items/)."""
 import ast, json, shutil, urllib.parse
 from pathlib import Path
 
@@ -149,9 +149,9 @@ def update_games_json() -> None:
             "external": False,
             "itch_url": "",
             "thumb": "",
-            "badge_text": "RADIOPUNK TACTICS // GRID",
+            "badge_text": "RADIOPUNK TACTICS: HEX GRID",
             "badge_style": "background:linear-gradient(145deg,#081414,#1b2416);color:#d9ff3b;",
-            "tag": "BROWSER TACTICS // ANON LOBBIES",
+            "tag": "BROWSER TACTICS: ANON LOBBIES",
             "blurb": "N-faction turn-based cone skirmish with 5-color lore grenades, downed/revive squads, VATS hit %, and Pi relay rooms."
         })
     pub = g.setdefault("public_itch", [])
@@ -170,7 +170,7 @@ ITEM_LEDGER_HTML = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cross-Era Item Ledger // Grit &amp; Pigment</title>
+  <title>Cross-Era Item Ledger: Grit &amp; Pigment</title>
   <link rel="icon" type="image/png" href="/assets/ui/gp_logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

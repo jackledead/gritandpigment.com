@@ -6,41 +6,10 @@
       "external": false,
       "itch_url": "",
       "thumb": "",
-      "badge_text": "RADIOPUNK TACTICS // GRID",
+      "badge_text": "RADIOPUNK TACTICS: GRID",
       "badge_style": "background:linear-gradient(145deg,#081414,#1b2416);color:#d9ff3b;",
-      "tag": "BROWSER TACTICS // ANON LOBBIES",
+      "tag": "BROWSER TACTICS: ANON LOBBIES",
       "blurb": "N-faction turn-based cone skirmish with 5-color lore grenades, downed/revive squads, VATS hit %, and Pi relay rooms."
-    },
-    {
-      "title": "Pickxel Mecha",
-      "url": "/games/play/pickxel-mecha/",
-      "external": false,
-      "itch_url": "",
-      "thumb": "/games/pickxel-mecha/screenshots/screenshotMPS01a.png",
-      "tag": "BROWSER ARCADE // MECHA RPG",
-      "blurb": "Loot, shoot, and trade across the wasteland. Build your hunk-a-junk mecha, fast travel biomes, and wear Thermal Bikini Tops with Kevlar Cargo Pants."
-    },
-    {
-      "title": "Meat Pond v27",
-      "url": "/games/play/meat-pond/",
-      "external": false,
-      "itch_url": "https://jackledead.itch.io/meat-pond",
-      "thumb": "",
-      "badge_text": "MEAT POND // APEX SEASONS",
-      "badge_style": "background:linear-gradient(145deg,#041a10,#0c3622);color:#00ffaa;",
-      "tag": "BROWSER SIM // AUDIO REACTIVE",
-      "blurb": "Elemental pixel fish, crabs, shrimp, diving birds, Shark Week summers, winter ice sheets, and an optional local-only music visualizer."
-    },
-    {
-      "title": "Meat Pixels v24",
-      "url": "/games/play/meat-pixels/",
-      "external": false,
-      "itch_url": "https://jackledead.itch.io/meat-pixels",
-      "thumb": "",
-      "badge_text": "MEAT PIXELS // 32 ELEMENTS",
-      "badge_style": "background:linear-gradient(145deg,#240308,#580814);color:#ff2a4b;",
-      "tag": "BROWSER SANDBOX // POWDER",
-      "blurb": "I am tired, boss. Make the 32 elements do stuff. the meat will win, usually. Simulate photos, Random Biology, or Total War."
     },
     {
       "title": "Sand & Radio 2.5D Micro Lite",
@@ -52,11 +21,42 @@
       "badge_style": "background:linear-gradient(145deg,#0a1618,#19363c);color:#21cbc2;",
       "tag": "LIVE GITHUB PAGES PORT",
       "blurb": "Separate low-spec Godot 3.5 browser / Raspberry Pi micro-roguelike (distinct from Radiopunk: Descent)."
+    },
+    {
+      "title": "Pickxel Mecha",
+      "url": "/games/play/pickxel-mecha/",
+      "external": false,
+      "itch_url": "",
+      "thumb": "/games/pickxel-mecha/screenshots/screenshotMPS01a.png",
+      "tag": "BROWSER ARCADE: MECHA RPG",
+      "blurb": "Loot, shoot, and trade across the wasteland. Build your hunk-a-junk mecha, fast travel biomes, and wear Thermal Bikini Tops with Kevlar Cargo Pants."
+    },
+    {
+      "title": "Meat Pond v27",
+      "url": "/games/play/meat-pond/",
+      "external": false,
+      "itch_url": "https://jackledead.itch.io/meat-pond",
+      "thumb": "",
+      "badge_text": "MEAT POND: APEX SEASONS",
+      "badge_style": "background:linear-gradient(145deg,#041a10,#0c3622);color:#00ffaa;",
+      "tag": "BROWSER SIM: AUDIO REACTIVE",
+      "blurb": "Elemental pixel fish, crabs, shrimp, diving birds, Shark Week summers, winter ice sheets, and an optional local-only music visualizer."
+    },
+    {
+      "title": "Meat Pixels v24",
+      "url": "/games/play/meat-pixels/",
+      "external": false,
+      "itch_url": "https://jackledead.itch.io/meat-pixels",
+      "thumb": "",
+      "badge_text": "MEAT PIXELS: 32 ELEMENTS",
+      "badge_style": "background:linear-gradient(145deg,#240308,#580814);color:#ff2a4b;",
+      "tag": "BROWSER SANDBOX: POWDER",
+      "blurb": "I am tired, boss. Make the 32 elements do stuff. the meat will win, usually. Simulate photos, Random Biology, or Total War."
     }
   ],
   "ouroboros": [
     {
-      "label": "Box 1 // Epoch III",
+      "label": "Box 1: Epoch III",
       "title": "The Apathy",
       "style": "is-apathy",
       "url": "/games/the-apathy/",
@@ -65,7 +65,7 @@
       "cta": "Open Room ->"
     },
     {
-      "label": "Box 2 // Epoch IV",
+      "label": "Box 2: Epoch IV",
       "title": "Radiopunk: Descent",
       "style": "is-rpd",
       "url": "/games/radiopunk-descent/",
@@ -74,7 +74,7 @@
       "cta": "Open Room ->"
     },
     {
-      "label": "Box 3 // Epoch I",
+      "label": "Box 3: Epoch I",
       "title": "Sand Sword Multiplayer",
       "style": "is-sand",
       "url": "/games/sand-sword/",
@@ -83,7 +83,7 @@
       "cta": "Open Room ->"
     },
     {
-      "label": "Micro Lite // Live Web",
+      "label": "Micro Lite: Live Web",
       "title": "Sand & Radio 2.5D",
       "style": "is-lite",
       "url": "/games/ouroboros-lite/",
