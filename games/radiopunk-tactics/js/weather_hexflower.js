@@ -55,6 +55,7 @@
   let globalFlowerNode = 7; // Start inclined toward active weather!
 
   function preloadTextures(onReady) {
+    if (window.RPT_BOOT_PROFILE && !window.RPT_BOOT_PROFILE.allowWeatherTex) return;
     if (!hImg) { hImg = new Image(); hImg.onload = () => { snowNoisePat = null; if (onReady) onReady(); }; hImg.src = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(TEX_HEIGHT) : TEX_HEIGHT; }
     if (!dImg) { dImg = new Image(); dImg.onload = () => { puddleNoisePat = null; if (onReady) onReady(); }; dImg.src = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(TEX_DIFF) : TEX_DIFF; }
   }
@@ -124,10 +125,11 @@
     const doSnow = weatherState.isSnow || biomeId === "frozen";
     const doPuddle = weatherState.isWet || weatherState.isSnow;
 
-    if (doSnow && hImg && hImg.complete && hImg.naturalWidth > 0 && !snowNoisePat) {
+    const noTex = window.RPT_BOOT_PROFILE && !window.RPT_BOOT_PROFILE.allowWeatherTex;
+    if (!noTex && doSnow && hImg && hImg.complete && hImg.naturalWidth > 0 && !snowNoisePat) {
       snowNoisePat = terrainCtx.createPattern(hImg, "repeat");
     }
-    if (doPuddle && dImg && dImg.complete && dImg.naturalWidth > 0 && !puddleNoisePat) {
+    if (!noTex && doPuddle && dImg && dImg.complete && dImg.naturalWidth > 0 && !puddleNoisePat) {
       puddleNoisePat = terrainCtx.createPattern(dImg, "repeat");
     }
 

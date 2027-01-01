@@ -91,6 +91,7 @@
   }
 
   function preload(isLowSpec) {
+    if (window.RPT_BOOT_PROFILE && !window.RPT_BOOT_PROFILE.allowPreload) return;
     const groups = isLowSpec
       ? ["blood", "meat", "bones", "bark", "bolts", "oil", "fire", "smoke", "firebomb", "zappy", "bullet_rifle", "bullet_pistol"]
       : Object.keys(MANIFEST);
@@ -113,6 +114,7 @@
 
   // Bulletproof persistent decal stamp (if image hasn't decoded yet, stamps cleanly on onload!)
   function stampDecal(decalCtx, padX, padY, worldX, worldY, url, scale, rotRad, alpha, onDone) {
+    if (window.RPT_BOOT_PROFILE && !window.RPT_BOOT_PROFILE.allowDecalCanvas) return;
     if (!decalCtx || !url) return;
     const drawNow = (im) => {
       const w = Math.min(56, Math.max(24, im.naturalWidth * (scale || 0.58)));

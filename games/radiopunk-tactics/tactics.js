@@ -101,7 +101,9 @@
   const WX = window.RPTWeather;
   const CH = window.RPTChatter;
 
-    const IS_LOW_SPEC = (() => {
+    const BOOT = window.RPT_BOOT_PROFILE || null;
+  const IS_LOW_SPEC = (() => {
+    if (BOOT) return BOOT.capTier >= 2;
     try {
       const q = new URLSearchParams(location.search).get("low");
       if (q === "1") return true;
@@ -119,6 +121,7 @@
   window.RPT_LOW_SPEC = IS_LOW_SPEC;
 
     window.RPT_POTATO_MODE = (() => {
+    if (BOOT) return !!BOOT.potatoAssets;
     try {
       const q = new URLSearchParams(location.search).get("potato");
       if (q === "1") return true;
@@ -528,7 +531,8 @@
   }
   function buildMap(bId, sIdx) {
     hover = null; curWeather = null;
-    biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, MAP_SIZES.length - 1);
+    const maxSIdx = BOOT ? BOOT.maxMapSizeIdx : (MAP_SIZES.length - 1);
+    biomeId = BIOMES[bId] ? bId : "shaft"; sizeIdx = clamp(Number(sIdx) || 0, 0, maxSIdx);
     curWeather = WX ? WX.rollBattleWeather(biomeId, mode === "crawl" ? crawl?.weather?.node : null) : null;
     gameHour = (mode === "crawl" && crawl) ? (crawl.hour || 12) : pick([9, 13, 16, 20, 23, 2, 6]);
     cols = MAP_SIZES[sizeIdx].cols; rows = MAP_SIZES[sizeIdx].rows;
@@ -574,7 +578,7 @@
     rebuildStaticProps();
     recalcLightingAndFog(false);
     invalidateReach();
-    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); bakeAllTerrain(); markDirty(); }
+    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); if (!BOOT || BOOT.allowDecalCanvas) { decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); } else { decalCv.width = 1; decalCv.height = 1; } bakeAllTerrain(); markDirty(); }
   }
   function drawTileTo(tc, c, r, bio) {
     const t = tAt(c, r), ox = terrainPadX + c * COL_STEP, baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0), oy = baseY - t.z * LAYER_H;
@@ -1179,6 +1183,32 @@
       if (rem === 0 && activeSide === mySlot) { pushFeed("Time up! Turn ended.", "#d82d22"); endTurn(true); }
     }, 250);
   }
+  function stopAllBackgroundLoops() {
+    clearTimers();
+    if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
+    if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
+    autoCrawl = false;
+    liveSim = null;
+  }
+  function purgeUnusedCaches() {
+    if (!BOOT || BOOT.allowPreload) return;
+    const keep = new Set();
+    if (tiles && tiles.length) {
+      for (let i = 0; i < tiles.length; i++) {
+        if (tiles[i].base) keep.add(window.RPT_ASSET_URL(tiles[i].base));
+        if (tiles[i].ov) keep.add(window.RPT_ASSET_URL(tiles[i].ov));
+      }
+    }
+    if (units && units.length) {
+      for (let i = 0; i < units.length; i++) {
+        if (units[i].sprite) keep.add(window.RPT_ASSET_URL(units[i].sprite));
+      }
+    }
+    Object.keys(IMG_CACHE).forEach((k) => { if (!keep.has(k)) delete IMG_CACHE[k]; });
+    Object.keys(STAMP_CACHE).forEach((k) => { if (!keep.has(k)) delete STAMP_CACHE[k]; });
+    if (FX && FX.clearCache) FX.clearCache();
+    if (SP && SP.clearCache) SP.clearCache();
+  }
   function clearTimers() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     if (screenLoopTimer) { clearTimeout(screenLoopTimer); screenLoopTimer = null; }
@@ -1509,7 +1539,8 @@
   // Render + Passive FPS Auto-Scaler
   function resizeCanvas() {
     const st = cv.parentElement; if (!st) return;
-    dpr = gfxTier >= 3 ? 0.85 : (gfxTier >= 2 || manualLow) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const _dprBase = gfxTier >= 3 ? 0.85 : (gfxTier >= 2 || manualLow) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = BOOT ? Math.min(BOOT.dprCap, _dprBase) : _dprBase;
     viewW = Math.max(320, st.clientWidth); viewH = Math.max(240, st.clientHeight);
     cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr); markDirty();
   }
@@ -1545,7 +1576,9 @@
 
   function draw(tNow) {
     requestAnimationFrame(draw); updateFps(tNow);
-    const minInt = gfxTier >= 3 ? 55 : (gfxTier >= 2 || manualLow) ? 42 : gfxTier === 1 ? 28 : 0;
+    const bootMinMs = (BOOT && BOOT.maxFps) ? Math.floor(1000 / BOOT.maxFps) : 0;
+    const _tierMs = gfxTier >= 3 ? 80 : (gfxTier >= 2 || manualLow) ? 48 : gfxTier === 1 ? 28 : 0;
+    const minInt = Math.max(bootMinMs, _tierMs);
     if (minInt && tNow - lastTickMs < minInt) return; lastTickMs = tNow;
     const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
     if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
@@ -1569,7 +1602,7 @@
     const sy1 = clamp(Math.ceil(maxWY + terrainPadY), 0, terrainCv.height);
     if (sx1 > sx0 && sy1 > sy0) {
       ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
-      if (gfxTier < 3) ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+      if (gfxTier < 3 && (!BOOT || BOOT.allowDecalCanvas)) ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
     }
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
@@ -2071,13 +2104,13 @@
     document.getElementById("post-battle-bar")?.classList.remove("show");
   }
   function openMenu(tabName) {
-    clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
+    stopAllBackgroundLoops(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
     closeAllOverlays(); document.getElementById("menu-ov").classList.remove("hidden");
     if (tabName) { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`)); }
     updateCrawlSaveInfo(); refreshUI();
   }
   function startMatch(newMode, bId, sIdx, nf, customParty, encCfg) {
-    matchId++; clearTimers(); squadComms = {}; combatLoop = W.createLoopTracker(8);
+    matchId++; stopAllBackgroundLoops(); purgeUnusedCaches(); squadComms = {}; combatLoop = W.createLoopTracker(8);
     mode = newMode; tracers = []; particles = []; floats = []; rings = []; if (FX) FX.clearFx();
     gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
@@ -2418,6 +2451,7 @@
   const markUserActive = () => { lastUserInputMs = performance.now(); };
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, markUserActive, { passive: true }));
   setInterval(() => {
+    if (BOOT && !BOOT.allowAfkScreensaver) return;
     if (simActive || liveSim || mode === "net" || mode === "screen" || (mode === "crawl" && autoCrawl)) return;
     if (!document.getElementById("sim-ov")?.classList.contains("hidden") || !document.getElementById("dbg-ov")?.classList.contains("hidden")) return;
     if (performance.now() - lastUserInputMs >= 180000) { lastUserInputMs = performance.now(); clearGoTimer(); pushFeed("AFK 3m detected — running Screensaver AI battle.", "#c5b66e"); startScreensaver(); }
