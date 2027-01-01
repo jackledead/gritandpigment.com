@@ -64,6 +64,7 @@
       debugModalEl.innerHTML = `<div class="ov-card" style="width:min(820px,100%);">
         <div class="ov-head"><h1>Verbose Debug &amp; Error Log</h1>
         <div style="display:flex;gap:6px;">
+          <button id="btn-tick-report" type="button" style="background:#21cbc2;color:#080807;">Tick Report</button>
           <button id="dbg-copy" class="act" type="button">Copy Log</button>
           <button id="btn-reset-cap" type="button" style="background:#c5b66e;color:#080807;">Reset Device Cap</button>
           <button id="dbg-clear" type="button">Clear</button>
@@ -73,6 +74,7 @@
       </div>`;
       document.body.appendChild(debugModalEl);
       debugPreEl = document.getElementById("dbg-pre");
+      document.getElementById("btn-tick-report")?.addEventListener("click", () => { if (TD && debugPreEl) debugPreEl.textContent = TD.getReport() + "\n\n" + debugLogs.slice().reverse().join("\n"); });
       document.getElementById("dbg-close").onclick = () => debugModalEl.classList.add("hidden");
       document.getElementById("btn-reset-cap")?.addEventListener("click", () => { if (window.RPTBoot && window.RPTBoot.resetAndReload) window.RPTBoot.resetAndReload(); });
       document.getElementById("dbg-clear").onclick = () => { debugLogs.length = 0; debugErrCount = 0; updateDebugBadge(); debugPreEl.textContent = "Cleared."; };
@@ -102,6 +104,7 @@
   const FX = window.RPTFxGore;
   const WX = window.RPTWeather;
   const CH = window.RPTChatter;
+  const TD = window.RPTTick;
 
     const BOOT = window.RPT_BOOT_PROFILE || null;
   const IS_LOW_SPEC = window.RPT_BOOT_PROFILE ? (window.RPT_BOOT_PROFILE.capTier >= 2) : false;
@@ -217,6 +220,7 @@
   const wcCv = document.getElementById("wc-cv"), wcCtx = wcCv.getContext("2d");
   const terrainCv = document.createElement("canvas"), terrainCtx = terrainCv.getContext("2d");
   const decalCv = document.createElement("canvas"), decalCtx = decalCv.getContext("2d");
+  const atmoCv = document.createElement("canvas"), atmoCtx = atmoCv.getContext("2d");
   let curWeather = null, gameHour = 14;
   const terrainPadX = 64, terrainPadY = 96;
   // Pre-baked SVG Rebar & Broken Pipes stamps poking out of ruins & walls
@@ -262,10 +266,30 @@
   const isBlockedTile = (t) => !t || t.wall || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10;
   const hexFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? HEX_CATS[cat][0] : "";
   const hexRandFromCat = (cat) => (HEX_CATS[cat] && HEX_CATS[cat].length) ? pick(HEX_CATS[cat]) : "";
-  const unitAt = (c, r) => units.find((u) => (u.hp > 0 || u.downed > 0) && u.col === c && u.row === r);
+  let _unitGrid = [];
+  let _unitGridStamp = -1;
+  let _unitGridRev = 0;
+  const markUnitGridDirty = () => { _unitGridRev++; };
+  function syncUnitGrid() {
+    if (_unitGridStamp === _unitGridRev && _unitGrid.length === cols * rows) return;
+    if (_unitGrid.length !== cols * rows) _unitGrid = new Array(cols * rows);
+    else _unitGrid.fill(null);
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      if ((u.hp > 0 || u.downed > 0) && u.col >= 0 && u.col < cols && u.row >= 0 && u.row < rows) {
+        _unitGrid[u.row * cols + u.col] = u;
+      }
+    }
+    _unitGridStamp = _unitGridRev;
+  }
+  const unitAt = (c, r) => {
+    if (c < 0 || c >= cols || r < 0 || r >= rows || !units.length) return null;
+    syncUnitGrid();
+    return _unitGrid[r * cols + c] || null;
+  };
   const getActiveUnit = () => units.find((u) => u.id === selId && u.hp > 0) || null;
   const markDirty = () => { needsDraw = true; };
-  const invalidateReach = () => { reachCache = null; };
+  const invalidateReach = () => { reachCache = null; markUnitGridDirty(); };
   const makeCommBucket = () => ({ focusId: null, reviveClaims: {}, nadeSpots: [] });
   const getComm = (side) => {
     const c = squadComms[side];
@@ -435,6 +459,45 @@
       }
     }
   }
+  let _atmoTimer = null;
+  function scheduleAtmoBake() {
+    if (simActive || !tiles.length) return;
+    if (_atmoTimer) return;
+    _atmoTimer = setTimeout(() => { _atmoTimer = null; bakeAtmosphere(); }, 80);
+  }
+  function bakeAtmosphere() {
+    if (simActive || !tiles.length) return;
+    if (!terrainCv.width || terrainCv.width <= 1) return;
+    if (atmoCv.width !== terrainCv.width || atmoCv.height !== terrainCv.height) {
+      atmoCv.width = terrainCv.width;
+      atmoCv.height = terrainCv.height;
+    }
+    atmoCtx.imageSmoothingEnabled = false;
+    atmoCtx.clearRect(0, 0, atmoCv.width, atmoCv.height);
+    const fCol = curWeather?.id === "sandstorm" ? "182, 138, 80" : "194, 208, 202";
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const tt = tAt(c, r);
+      if (!tt.dark && !tt.fog && !tt.glow) continue;
+      const p = hexCenterWorld(c, r, tt.z);
+      const ax = Math.round(terrainPadX + p.cx), ay = Math.round(terrainPadY + p.cy);
+      if (tt.dark > 0) {
+        hexPath(atmoCtx, ax, ay, RX, RY);
+        atmoCtx.fillStyle = `rgba(6, 8, 16, ${((tt.dark / 7) * 0.72).toFixed(2)})`;
+        atmoCtx.fill();
+      }
+      if (tt.glow) {
+        hexPath(atmoCtx, ax, ay, RX - 1, RY - 1);
+        atmoCtx.fillStyle = tt.glow;
+        atmoCtx.fill();
+      }
+      if (tt.fog > 0) {
+        hexPath(atmoCtx, ax, ay, RX, RY);
+        atmoCtx.fillStyle = `rgba(${fCol}, ${((tt.fog / 7) * 0.50).toFixed(2)})`;
+        atmoCtx.fill();
+      }
+    }
+    markDirty();
+  }
   function recalcLightingAndFog(doDiffuse) {
     if (!tiles.length) return;
     const amb = ambientDarkForHour(gameHour, curWeather);
@@ -473,6 +536,7 @@
         if (t.fog > 0 && Math.random() < ventChance) t.fog = Math.max(0, t.fog - 1);
       }
     }
+    scheduleAtmoBake();
   }
   const hexCenterWorld = (col, row, z) => {
     const tt = (tiles.length && col >= 0 && col < cols && row >= 0 && row < rows) ? tiles[row * cols + col] : null;
@@ -1573,6 +1637,7 @@
     cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr); markDirty();
   }
     let _potatoSuggested = false;
+    let _potatoSuggested = false;
   function updateFps(tNow) {
     fpsFrames++; if (tNow - fpsTimer < 1000) return;
     fpsAvg = Math.round(fpsAvg * 0.4 + fpsFrames * 0.6); fpsFrames = 0; fpsTimer = tNow;
@@ -1613,7 +1678,7 @@
   }
 
   function draw(tNow) {
-    requestAnimationFrame(draw); updateFps(tNow);
+    requestAnimationFrame(draw); updateFps(tNow); const _tdF0 = performance.now(); const _tdBud = TD ? TD.getBudgets() : { floats: 12, particles: 24, rings: 10, animTiles: 24, uiMs: 120 };
     const bootMinMs = (BOOT && BOOT.maxFps) ? Math.floor(1000 / BOOT.maxFps) : 0;
     const _tierMs = gfxTier >= 3 ? 80 : (gfxTier >= 2 || manualLow) ? 48 : gfxTier === 1 ? 28 : 0;
     const minInt = Math.max(bootMinMs, _tierMs);
@@ -1621,7 +1686,7 @@
     const panning = keys["arrowup"] || keys["arrowdown"] || keys["arrowleft"] || keys["arrowright"];
     if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
     if (Math.abs(targetCamX - camX) > 0.4 || Math.abs(targetCamY - camY) > 0.4) { camX += (targetCamX - camX) * 0.18; camY += (targetCamY - camY) * 0.18; needsDraw = true; }
-    if (aiThinkEnd > 0) { const pill = document.getElementById("think-pill"); pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`; pill.classList.add("show"); }
+    if (aiThinkEnd > 0 && (!TD || TD.canRunEvery("think_pill", _tdBud.uiMs, tNow))) { const pill = document.getElementById("think-pill"); if (pill) { pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`; pill.classList.add("show"); } }
     const activeAnim = tracers.length || particles.length || floats.length || rings.length || (FX && FX.hasActiveFx()) || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
     const needChoppyTick = (animTiles.length > 0 && gfxTier < 3) || ((curWeather?.isWet || curWeather?.isSnow) && gfxTier < 2 && !manualLow);
     if (!needsDraw && !activeAnim && (!needChoppyTick || tNow - lastFrameMs < 180)) return; lastFrameMs = tNow; needsDraw = false;
@@ -1652,7 +1717,8 @@
     const drawItems = units.filter((u) => u.hp > 0 || u.downed > 0 || u.looted).map((u) => ({ kind: "unit", sortY: (tAt(u.col, u.row)?.wy || u.drawY) + 1, u }));
     if (FX && !simActive && gfxTier < 3) {
       const lowM = gfxTier >= 2 || manualLow;
-      for (let i = 0; i < animTiles.length; i++) {
+      const _atStep = (gfxTier >= 2 && animTiles.length > _tdBud.animTiles) ? Math.max(1, Math.floor(animTiles.length / _tdBud.animTiles)) : 1;
+      for (let i = (gfxTier >= 2 ? (Math.floor(tNow / 180) % _atStep) : 0); i < animTiles.length; i += _atStep) {
         const at = animTiles[i];
         if (at.p.cx < minWX - 40 || at.p.cx > maxWX + 40 || at.p.cy < minWY - 50 || at.p.cy > maxWY + 40) continue;
         if (at.tt.hz === 1) FX.drawAnimatedFireAt(ctx, at.p.cx, at.p.cy, tNow, at.seed, !lowM);
@@ -1691,7 +1757,7 @@
         const def = SP.PROPS[di.tt.spKey], st = SP.getVariantStamp(di.tt.spKey, biomeId, di.tt.spVar);
         if (def && st) {
           const dw = DRAW_W * def.scale, dh = dw * (st.height / Math.max(1, st.width)), anchorY = def.tallCard ? (di.p.cy + 8 - dh) : (di.p.cy - dh * 0.65 + (def.yOff || 0));
-          const behind = def.tallCard && units.some((u) => u.hp > 0 && u.col === di.col && (u.row === di.row - 1 || u.row === di.row));
+          const _bu0 = def.tallCard ? unitAt(di.col, di.row) : null; const _bu1 = def.tallCard ? unitAt(di.col, di.row - 1) : null; const behind = !!((_bu0 && _bu0.hp > 0) || (_bu1 && _bu1.hp > 0));
           if (behind) ctx.globalAlpha = 0.36;
           ctx.drawImage(st, Math.round(di.p.cx - dw * 0.5), Math.round(anchorY), Math.round(dw), Math.round(dh));
           if (behind) ctx.globalAlpha = 1;
@@ -1703,25 +1769,12 @@
       }
     }
     if (anyMv) needsDraw = true;
-    // Per-hex DF 0/7-7/7 Fog, Darkness & Light Pools (strictly viewport culled — zero rectangle artifact!)
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const tt = tAt(c, r);
-      if (!tt.dark && !tt.fog && !tt.glow) continue;
-      const p = hexCenterWorld(c, r, tt.z);
-      if (p.cx < minWX - 30 || p.cx > maxWX + 30 || p.cy < minWY - 30 || p.cy > maxWY + 30) continue;
-      if (tt.dark > 0) {
-        hexPath(ctx, p.cx, p.cy, RX, RY);
-        ctx.fillStyle = `rgba(6, 8, 16, ${((tt.dark / 7) * 0.72).toFixed(2)})`;
-        ctx.fill();
-      }
-      if (tt.glow) { hexPath(ctx, p.cx, p.cy, RX - 1, RY - 1); ctx.fillStyle = tt.glow; ctx.fill(); ctx.strokeStyle = tt.glow; ctx.lineWidth = 1.5; ctx.stroke(); }
-      if (tt.fog > 0) {
-        hexPath(ctx, p.cx, p.cy, RX, RY);
-        const fCol = curWeather?.id === "sandstorm" ? "182, 138, 80" : "194, 208, 202";
-        ctx.fillStyle = `rgba(${fCol}, ${((tt.fog / 7) * 0.50).toFixed(2)})`;
-        ctx.fill();
-      }
+    // Single-blit pre-baked DF Fog / Darkness / Glow layer (RocketMan optimization: 1 drawImage vs 936 fills!)
+    if (TD) TD.begin("atmo");
+    if (sx1 > sx0 && sy1 > sy0 && atmoCv.width > 1 && atmoCv.height > 1) {
+      ctx.drawImage(atmoCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
     }
+    if (TD) TD.end("atmo");
     if (canAct && hover) {
       const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z);
       if (actionMode === "nade" && !sel.isFeral && sel.nade) {
@@ -1750,13 +1803,41 @@
         }
       }
     }
-    for (let i = rings.length - 1; i >= 0; i--) { const rg = rings[i]; rg.r += (rg.maxR - rg.r) * 0.22; rg.life--; ctx.strokeStyle = rg.col; ctx.globalAlpha = rg.life / 22; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(rg.x, rg.y, rg.r, rg.r * 0.65, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; if (rg.life <= 0) rings.splice(i, 1); }
-    for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.p += tr.speed; tr.tick = (tr.tick || 0) + 1; if (FX && tr.tick % 2 === 0 && gfxTier < 2) FX.emitSmokePuff(tr.x0 + (tr.x1 - tr.x0) * tr.p, tr.y0 + (tr.y1 - tr.y0) * tr.p, gfxTier >= 2 || manualLow); const t0 = clamp(tr.p - 0.35, 0, 1), t1 = clamp(tr.p, 0, 1); if (!FX || !FX.drawProjectileSprite(ctx, tr, t1)) { ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * t0, tr.y0 + (tr.y1 - tr.y0) * t0); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * t1, tr.y0 + (tr.y1 - tr.y0) * t1); ctx.stroke(); } if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); } }
-    if (FX && !simActive) FX.stepAndDrawFx(ctx, tNow, biomeId, viewW, viewH, gfxTier >= 2 || manualLow);
-    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--; ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3); if (pt.life <= 0) particles.splice(i, 1); }
-    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 0.4; f.life--; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#080807"; ctx.fillText(f.txt, f.x + 1, f.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = "left"; if (f.life <= 0) floats.splice(i, 1); }
+    if (TD) TD.begin("fx");
+    if (TD) {
+      TD.runBatch("rings", rings, _tdBud.rings, (rg, idx, sc) => {
+        rg.r += (rg.maxR - rg.r) * Math.min(0.9, 0.22 * sc); rg.life -= sc;
+        if (rg.life <= 0) rings.splice(idx, 1);
+      });
+    } else {
+      for (let i = rings.length - 1; i >= 0; i--) { const rg = rings[i]; rg.r += (rg.maxR - rg.r) * 0.22; rg.life--; if (rg.life <= 0) rings.splice(i, 1); }
+    }
+    for (let i = 0; i < rings.length; i++) { const rg = rings[i]; ctx.strokeStyle = rg.col; ctx.globalAlpha = Math.max(0.1, rg.life / 22); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(Math.round(rg.x), Math.round(rg.y), rg.r, rg.r * 0.65, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.p += tr.speed; tr.tick = (tr.tick || 0) + 1; if (FX && tr.tick % 2 === 0 && gfxTier < 2) FX.emitSmokePuff(tr.x0 + (tr.x1 - tr.x0) * tr.p, tr.y0 + (tr.y1 - tr.y0) * tr.p, gfxTier >= 2 || manualLow); const t0 = clamp(tr.p - 0.35, 0, 1), t1 = clamp(tr.p, 0, 1); if (tr.proj === "hook") { ctx.strokeStyle = "#21cbc2"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tr.x0, tr.y0); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * t1, tr.y0 + (tr.y1 - tr.y0) * t1); ctx.stroke(); ctx.fillStyle = "#c5b66e"; ctx.fillRect(tr.x0 + (tr.x1 - tr.x0) * t1 - 3, tr.y0 + (tr.y1 - tr.y0) * t1 - 3, 6, 6); } else if (!FX || !FX.drawProjectileSprite(ctx, tr, t1)) { ctx.strokeStyle = tr.col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tr.x0 + (tr.x1 - tr.x0) * t0, tr.y0 + (tr.y1 - tr.y0) * t0); ctx.lineTo(tr.x0 + (tr.x1 - tr.x0) * t1, tr.y0 + (tr.y1 - tr.y0) * t1); ctx.stroke(); } if (tr.p >= 1) { const fn = tr.onImpact, mid = tr.matchId; tracers.splice(i, 1); if (fn && mid === matchId) fn(); } }
+    if (FX && !simActive && gfxTier < 3) FX.stepAndDrawFx(ctx, tNow, biomeId, viewW, viewH, gfxTier >= 2 || manualLow);
+    if (TD && _tdBud.particles > 0) {
+      TD.runBatch("particles", particles, _tdBud.particles, (pt, idx, sc) => { pt.x += pt.vx * sc; pt.y += pt.vy * sc; pt.vy += 0.14 * sc; pt.life -= sc; if (pt.life <= 0) particles.splice(idx, 1); });
+    } else if (_tdBud.particles === 0) { particles.length = 0; }
+    for (let i = 0; i < particles.length; i++) { const pt = particles[i]; ctx.fillStyle = pt.col; ctx.fillRect(Math.round(pt.x - 1.5), Math.round(pt.y - 1.5), 3, 3); }
+    // Batched floating text boxes (Sand Sword pattern: only update 3-4/frame, draw all cached positions!)
+    if (TD) {
+      TD.runBatch("floats", floats, _tdBud.floats, (f, idx, sc) => { f.y -= 0.42 * sc; f.life -= sc; if (f.life <= 0) floats.splice(idx, 1); });
+    } else {
+      for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= 0.4; f.life--; if (f.life <= 0) floats.splice(i, 1); }
+    }
+    if (floats.length) {
+      ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+      for (let i = 0; i < floats.length; i++) {
+        const f = floats[i], fx = Math.round(f.x), fy = Math.round(f.y);
+        ctx.fillStyle = "#080807"; ctx.fillText(f.txt, fx + 1, fy + 1);
+        ctx.fillStyle = f.col; ctx.fillText(f.txt, fx, fy);
+      }
+      ctx.textAlign = "left";
+    }
+    if (TD) TD.end("fx");
     ctx.restore();
     if (WX && !simActive && tiles.length) WX.drawFogHazeOverlay(ctx, viewW, viewH, curWeather, tNow);
+    if (TD) TD.endFrame(performance.now() - _tdF0, (msg) => dbgLog("PERF", msg));
     if (FX && !simActive && tiles.length) FX.drawWeatherScreen(ctx, tNow, (curWeather?.isSnow ? "frozen" : curWeather?.isWet ? "marsh" : biomeId), viewW, viewH, gfxTier >= 2 || manualLow);
   }
 
@@ -1912,7 +1993,7 @@
   }
   function openWorldMap() {
     clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    mode = "crawl"; if (terrainCv) { terrainCv.width = 1; terrainCv.height = 1; } if (decalCv) { decalCv.width = 1; decalCv.height = 1; } closeAllOverlays(); wcCamX = crawl.pos.col * WC_COL_STEP; wcCamY = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0); document.getElementById("world-ov").classList.remove("hidden");
+    mode = "crawl"; if (terrainCv) { terrainCv.width = 1; terrainCv.height = 1; } if (decalCv) { decalCv.width = 1; decalCv.height = 1; } if (atmoCv) { atmoCv.width = 1; atmoCv.height = 1; } closeAllOverlays(); wcCamX = crawl.pos.col * WC_COL_STEP; wcCamY = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0); document.getElementById("world-ov").classList.remove("hidden");
     refreshWorldUI(); setTimeout(drawWorldMap, 30);
     if (autoCrawl) scheduleAutoCrawlStep();
   }
@@ -2289,7 +2370,7 @@
   document.getElementById("ws-url").value = defaultRelayUrl();
   document.querySelectorAll(".tab-btn").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`)); if (btn.dataset.tab === "world") updateCrawlSaveInfo(); }; });
 
-    document.getElementById("btn-fps").onclick = () => {
+      document.getElementById("btn-fps").onclick = () => {
     const order = ["full", "mid", "pi", "potato"];
     const curId = (window.RPT_BOOT_PROFILE && window.RPT_BOOT_PROFILE.id) || gfxModePref || "full";
     const nextId = order[(order.indexOf(curId) + 1) % order.length];
