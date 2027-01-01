@@ -13,8 +13,8 @@
       allowPreload: false,
       allowWeatherTex: false,
       allowDecalCanvas: false,
-      allowAutorun: false,
-      allowAfkScreensaver: false,
+      allowAutorun: true,
+      allowAfkScreensaver: true,
       maxMapSizeIdx: 0,
       maxFps: 12,
       dprCap: 0.85
@@ -29,8 +29,8 @@
       allowPreload: false,
       allowWeatherTex: false,
       allowDecalCanvas: true,
-      allowAutorun: false,
-      allowAfkScreensaver: false,
+      allowAutorun: true,
+      allowAfkScreensaver: true,
       maxMapSizeIdx: 0,
       maxFps: 20,
       dprCap: 1.0

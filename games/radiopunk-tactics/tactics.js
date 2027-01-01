@@ -2243,7 +2243,7 @@ function updateFps(tNow) {
     if (isSpectating()) queueNextAiUnit(0);
     if (mode === "net" && mySlot === 0) sendSyncState();
   }
-  const startScreensaver = () => startMatch("screen", pick(Object.keys(BIOMES)), Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2), 2 + ((Math.random() * 3) | 0), null, null);
+  const startScreensaver = () => startMatch("screen", pick(Object.keys(BIOMES)), (BOOT && BOOT.capTier >= 2) ? 0 : (Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2)), (BOOT && BOOT.capTier >= 2) ? (2 + ((Math.random() * 2) | 0)) : (2 + ((Math.random() * 3) | 0)), null, null);
 
   // Conquest, Garrison, Sieges, Game Over, Plant Flag
   function clearGoTimer() { if (goAutoTimer) { clearTimeout(goAutoTimer); goAutoTimer = null; } }
