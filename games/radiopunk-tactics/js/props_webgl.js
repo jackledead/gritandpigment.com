@@ -170,7 +170,7 @@
     entry.img.crossOrigin = "anonymous";
     entry.img.onload = () => { entry.ok = true; checkReady(); };
     entry.img.onerror = () => {
-      if (resolved !== url && entry.img.src !== url) { entry.img.src = url; return; }
+      if (!entry.img._fellBack && resolved !== url) { entry.img._fellBack = true; entry.img.src = url; return; }
       entry.failed = true; checkReady();
     };
     entry.img.src = resolved;

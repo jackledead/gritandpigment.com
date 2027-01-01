@@ -83,7 +83,7 @@
     const resolved = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(src) : src;
     if (!CACHE[resolved]) {
       const im = new Image();
-      im.onerror = () => { if (resolved !== src && im.src !== src) im.src = src; };
+      im.onerror = () => { if (im._fellBack) return; im._fellBack = true; if (resolved !== src) im.src = src; };
       im.src = resolved;
       CACHE[resolved] = im;
     }

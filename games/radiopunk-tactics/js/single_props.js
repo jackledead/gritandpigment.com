@@ -53,7 +53,7 @@
       const url = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(rawUrl) : rawUrl;
       if (imgCache[url]) continue;
       const im = new Image();
-      im.onerror = () => { if (url !== rawUrl && im.src !== rawUrl) im.src = rawUrl; };
+      im.onerror = () => { if (im._fellBack) return; im._fellBack = true; if (url !== rawUrl) im.src = rawUrl; };
       im.onload = () => { if (onLoadCb) onLoadCb(); };
       im.src = url;
       imgCache[url] = im;

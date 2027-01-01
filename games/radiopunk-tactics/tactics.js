@@ -121,7 +121,7 @@
   window.RPT_LOW_SPEC = IS_LOW_SPEC;
 
     window.RPT_POTATO_MODE = (() => {
-    if (BOOT) return !!BOOT.potatoAssets;
+    if (window.RPT_BOOT_PROFILE) return !!window.RPT_BOOT_PROFILE.potatoAssets;
     try {
       const q = new URLSearchParams(location.search).get("potato");
       if (q === "1") return true;
@@ -310,20 +310,48 @@
     if (zr) zr.textContent = `${Math.round(zoom * 100)}%`;
     markDirty();
   }
+  let _bakeTimer = null;
+  function scheduleBake() {
+    if (simActive || !tiles.length) return;
+    if (_bakeTimer) return;
+    _bakeTimer = setTimeout(() => { _bakeTimer = null; if (tiles.length && !simActive) bakeAllTerrain(); }, 110);
+  }
+  function freeImgObj(im) {
+    if (!im) return;
+    try { im.onload = null; im.onerror = null; im.src = ""; } catch (_) {}
+  }
+  function freeCacheMap(obj) {
+    Object.keys(obj).forEach((k) => {
+      if (obj[k] && typeof obj[k].src === "string") freeImgObj(obj[k]);
+      delete obj[k];
+    });
+  }
+  function verifyPotatoPackLive() {
+    if (!window.RPT_POTATO_MODE) return;
+    const probe = "/games/radiopunk-tactics/assets_potato/character-icons/firstman.png";
+    fetch(probe, { method: "HEAD", cache: "no-store" }).then((r) => {
+      if (!r.ok) {
+        dbgLog("ERR", "POTATO PACK 404: " + probe + " (push assets_potato/ to Pi or re-run bake_potato_assets.py)");
+        pushFeed("POTATO PACK MISSING ON SERVER (404) - falling back.", "#d82d22");
+      } else {
+        dbgLog("INFO", "Potato 64px pack verified (200 OK).");
+      }
+    }).catch(() => {});
+  }
   function getImg(src, bakeStamp) {
     if (!src || simActive) return null;
     const url = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(src) : src;
     let im = IMG_CACHE[url];
     if (!im) {
       im = new Image();
-      im.onerror = () => { if (url !== src && im.src !== src) im.src = src; };
+      im.onerror = () => { if (im._fellBack) return; im._fellBack = true; if (url !== src) { im.src = src; } };
       im.onload = () => {
         if (bakeStamp && !STAMP_CACHE[url]) {
           const sc = document.createElement("canvas"); sc.width = DRAW_W; sc.height = DRAW_H;
           const sctx = sc.getContext("2d"); sctx.imageSmoothingEnabled = false; sctx.drawImage(im, 0, 0, DRAW_W, DRAW_H);
           STAMP_CACHE[url] = sc;
         }
-        if (tiles.length && bakeStamp && !simActive) bakeAllTerrain();
+        if (tiles.length && bakeStamp && !simActive) scheduleBake();
         markDirty();
       };
       im.src = url; IMG_CACHE[url] = im;
@@ -335,20 +363,41 @@
     return STAMP_CACHE[url] || STAMP_CACHE[src] || null;
   };
   function applyPotatoMode(on) {
+    const want = !!on;
     const prev = !!window.RPT_POTATO_MODE;
-    window.RPT_POTATO_MODE = !!on;
-    window.RPT_LOW_SPEC = !!on || gfxTier >= 2;
-    try { localStorage.setItem("gp_rpt_potato", on ? "1" : "0"); } catch (_) {}
-    if (prev !== !!on) {
+    window.RPT_POTATO_MODE = want;
+    window.RPT_LOW_SPEC = want || gfxTier >= 2;
+    try { localStorage.setItem("gp_rpt_potato", want ? "1" : "0"); } catch (_) {}
+    if (want) {
+      try { localStorage.setItem("gp_rpt_cap", "potato"); } catch (_) {}
+      decalCv.width = 1; decalCv.height = 1;
+    }
+    if (prev !== want) {
+      if (_bakeTimer) { clearTimeout(_bakeTimer); _bakeTimer = null; }
+      freeCacheMap(IMG_CACHE);
+      Object.keys(STAMP_CACHE).forEach((k) => {
+        try { STAMP_CACHE[k].width = 1; STAMP_CACHE[k].height = 1; } catch (_) {}
+        delete STAMP_CACHE[k];
+      });
       if (FX && FX.clearCache) FX.clearCache();
       if (SP && SP.clearCache) SP.clearCache();
       if (P && P.clearStampCache) P.clearStampCache();
       if (tiles.length && !simActive) {
-        tiles.forEach((tt) => { if (tt.base) getImg(tt.base, true); if (tt.ov) getImg(tt.ov, true); });
-        units.forEach((u) => { if (u.sprite) getImg(u.sprite, false); });
-        bakeAllTerrain();
+        const seenTile = new Set();
+        for (let i = 0; i < tiles.length; i++) {
+          const tt = tiles[i];
+          if (tt.base && !seenTile.has(tt.base)) { seenTile.add(tt.base); getImg(tt.base, true); }
+          if (tt.ov && !seenTile.has(tt.ov)) { seenTile.add(tt.ov); getImg(tt.ov, true); }
+        }
+        const seenSpr = new Set();
+        for (let i = 0; i < units.length; i++) {
+          const sp = units[i].sprite;
+          if (sp && !seenSpr.has(sp)) { seenSpr.add(sp); getImg(sp, false); }
+        }
+        scheduleBake();
       }
-      dbgLog("INFO", on ? "Switched to POTATO 64px / 32-color asset pack." : "Switched back to uncompressed assets.");
+      if (want) verifyPotatoPackLive();
+      dbgLog("INFO", want ? "Switched to POTATO 64px / 32-color pack (old cache freed)." : "Switched to uncompressed pack.");
     }
     resizeCanvas();
     markDirty();
@@ -578,7 +627,7 @@
     rebuildStaticProps();
     recalcLightingAndFog(false);
     invalidateReach();
-    if (!simActive) { terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); if (!BOOT || BOOT.allowDecalCanvas) { decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); } else { decalCv.width = 1; decalCv.height = 1; } bakeAllTerrain(); markDirty(); }
+    if (!simActive) { if (wcCv) { wcCv.width = 1; wcCv.height = 1; } terrainCv.width = Math.ceil(cols * COL_STEP + terrainPadX * 2); terrainCv.height = Math.ceil(rows * ROW_STEP + terrainPadY * 2); if (!BOOT || BOOT.allowDecalCanvas) { decalCv.width = terrainCv.width; decalCv.height = terrainCv.height; decalCtx.clearRect(0, 0, decalCv.width, decalCv.height); } else { decalCv.width = 1; decalCv.height = 1; } bakeAllTerrain(); markDirty(); }
   }
   function drawTileTo(tc, c, r, bio) {
     const t = tAt(c, r), ox = terrainPadX + c * COL_STEP, baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0), oy = baseY - t.z * LAYER_H;
@@ -1204,7 +1253,7 @@
         if (units[i].sprite) keep.add(window.RPT_ASSET_URL(units[i].sprite));
       }
     }
-    Object.keys(IMG_CACHE).forEach((k) => { if (!keep.has(k)) delete IMG_CACHE[k]; });
+    Object.keys(IMG_CACHE).forEach((k) => { if (!keep.has(k)) { freeImgObj(IMG_CACHE[k]); delete IMG_CACHE[k]; } });
     Object.keys(STAMP_CACHE).forEach((k) => { if (!keep.has(k)) delete STAMP_CACHE[k]; });
     if (FX && FX.clearCache) FX.clearCache();
     if (SP && SP.clearCache) SP.clearCache();
@@ -1861,7 +1910,7 @@
       else if (roll < 0.36) { nodeType = "ruin"; name = pick(["Sunken Sub", "Plowshare Cut", "Cinder Yard", "Bile Sump", "Collapsed Shaft", "Old Overpass", "Broken Silo"]); danger = 2; ov = hexFromCat("crater"); }
       else if (bioKey === "marsh" && Math.random() < 0.5) ov = hexFromCat("forest_overlay");
       const base = hexFromCat(bioKey === "frozen" ? "snow" : bioKey === "silt" ? "sand_tan" : bioKey === "marsh" ? "grass_dark" : bioKey === "cargo" ? "rock_gray" : "rock_graybrown");
-      getImg(base, false); if (ov) getImg(ov, false);
+      if (!window.RPT_POTATO_MODE) { getImg(base, false); if (ov) getImg(ov, false); }
       wTiles.push({ col: c, row: r, biome: bioKey, nodeType, name, danger, base, ov, visited: false, cleared: false });
     }
     const st = wTiles[5 * WC_COLS + 2]; st.nodeType = "highrise"; st.name = "Start Highrise"; st.danger = 0; st.ov = hexFromCat("city"); st.visited = true;
@@ -1874,7 +1923,7 @@
   }
   function openWorldMap() {
     clearTimers(); if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
-    mode = "crawl"; closeAllOverlays(); wcCamX = crawl.pos.col * WC_COL_STEP; wcCamY = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0); document.getElementById("world-ov").classList.remove("hidden");
+    mode = "crawl"; if (terrainCv) { terrainCv.width = 1; terrainCv.height = 1; } if (decalCv) { decalCv.width = 1; decalCv.height = 1; } closeAllOverlays(); wcCamX = crawl.pos.col * WC_COL_STEP; wcCamY = crawl.pos.row * WC_ROW_STEP + ((crawl.pos.col & 1) ? WC_ROW_STEP * 0.5 : 0); document.getElementById("world-ov").classList.remove("hidden");
     refreshWorldUI(); setTimeout(drawWorldMap, 30);
     if (autoCrawl) scheduleAutoCrawlStep();
   }
@@ -1960,7 +2009,7 @@
   }
   function drawWorldMap() {
     if (!crawl || document.getElementById("world-ov").classList.contains("hidden")) return;
-    const rect = wcCv.parentElement.getBoundingClientRect(), wDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rect = wcCv.parentElement.getBoundingClientRect(), wDpr = BOOT ? Math.min(BOOT.dprCap, window.devicePixelRatio || 1) : Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(300, rect.width - (window.innerWidth > 860 ? 278 : 0)), h = Math.max(220, window.innerWidth > 860 ? rect.height : rect.height - 220);
     if (wcCv.width !== Math.round(w * wDpr) || wcCv.height !== Math.round(h * wDpr)) { wcCv.width = Math.round(w * wDpr); wcCv.height = Math.round(h * wDpr); }
     wcCtx.setTransform(wDpr, 0, 0, wDpr, 0, 0); wcCtx.imageSmoothingEnabled = false; wcCtx.fillStyle = "#121310"; wcCtx.fillRect(0, 0, w, h);
