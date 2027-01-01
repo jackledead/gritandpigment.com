@@ -1275,11 +1275,11 @@
       if (rem === 0 && activeSide === mySlot) { pushFeed("Time up! Turn ended.", "#d82d22"); endTurn(true); }
     }, 250);
   }
-  function stopAllBackgroundLoops() {
+  function stopAllBackgroundLoops(keepAutoCrawl) {
     clearTimers();
     if (autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; }
     if (mpTimerInterval) { clearInterval(mpTimerInterval); mpTimerInterval = null; }
-    autoCrawl = false;
+    if (!keepAutoCrawl) autoCrawl = false;
     liveSim = null;
   }
   function purgeUnusedCaches() {
@@ -2228,7 +2228,8 @@ function updateFps(tNow) {
     updateCrawlSaveInfo(); refreshUI();
   }
   function startMatch(newMode, bId, sIdx, nf, customParty, encCfg) {
-    matchId++; stopAllBackgroundLoops(); purgeUnusedCaches(); squadComms = {}; combatLoop = W.createLoopTracker(8);
+    const _keepAuto = (newMode === "crawl") && autoCrawl;
+    matchId++; stopAllBackgroundLoops(_keepAuto); purgeUnusedCaches(); squadComms = {}; combatLoop = W.createLoopTracker(8);
     mode = newMode; tracers = []; particles = []; floats = []; rings = []; if (FX) FX.clearFx();
     gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
@@ -2240,7 +2241,7 @@ function updateFps(tNow) {
     setTutStep(mode === "tut" ? 0 : -1);
     if (units[0]) { const p = hexCenterWorld(units[0].col, units[0].row, tAt(units[0].col, units[0].row).z); camX = targetCamX = p.cx; camY = targetCamY = p.cy; }
     refreshUI(); markDirty(); startMpTimer();
-    if (isSpectating()) queueNextAiUnit(0);
+    if (isSpectating()) { dbgLog("INFO", `AI mode active (mode=${mode}, autoCrawl=${autoCrawl})`); queueNextAiUnit(0); }
     if (mode === "net" && mySlot === 0) sendSyncState();
   }
   const startScreensaver = () => startMatch("screen", pick(Object.keys(BIOMES)), (BOOT && BOOT.capTier >= 2) ? 0 : (Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 0 : 2)), (BOOT && BOOT.capTier >= 2) ? (2 + ((Math.random() * 2) | 0)) : (2 + ((Math.random() * 3) | 0)), null, null);
@@ -2406,8 +2407,8 @@ function updateFps(tNow) {
   document.getElementById("m-tut").onclick = () => startMatch("tut", "shaft", 0, 2);
 
   document.getElementById("wc-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, false);
-  document.getElementById("wc-auto-new").onclick = () => newCrawl(document.getElementById("wc-fac").value, true);
-  document.getElementById("btn-sim-autorun").onclick = () => newCrawl(pick(FACTIONS).id, true);
+  document.getElementById("wc-auto-new").onclick = () => { autoCrawl = true; newCrawl(document.getElementById("wc-fac").value, true); };
+  document.getElementById("btn-sim-autorun").onclick = () => { autoCrawl = true; newCrawl(pick(FACTIONS).id, true); };
   document.getElementById("wc-cont").onclick = () => { const s = loadCrawl(); if (s) { crawl = s; autoCrawl = false; ensureCrawlStructs(crawl); crawl.tiles.forEach((t) => { getImg(t.base, false); if (t.ov) getImg(t.ov, false); }); openWorldMap(); } };
   document.getElementById("wc-btn-auto").onclick = () => { autoCrawl = !autoCrawl; if (!autoCrawl && autoCrawlTimer) { clearTimeout(autoCrawlTimer); autoCrawlTimer = null; } refreshWorldUI(); if (autoCrawl) scheduleAutoCrawlStep(); };
   document.getElementById("wc-btn-menu").onclick = () => openMenu("world");
