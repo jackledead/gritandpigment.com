@@ -65,6 +65,7 @@
         <div class="ov-head"><h1>Verbose Debug &amp; Error Log</h1>
         <div style="display:flex;gap:6px;">
           <button id="dbg-copy" class="act" type="button">Copy Log</button>
+          <button id="btn-reset-cap" type="button" style="background:#c5b66e;color:#080807;">Reset Device Cap</button>
           <button id="dbg-clear" type="button">Clear</button>
           <button id="dbg-close" type="button">Close</button>
         </div></div>
@@ -73,6 +74,7 @@
       document.body.appendChild(debugModalEl);
       debugPreEl = document.getElementById("dbg-pre");
       document.getElementById("dbg-close").onclick = () => debugModalEl.classList.add("hidden");
+      document.getElementById("btn-reset-cap")?.addEventListener("click", () => { if (window.RPTBoot && window.RPTBoot.resetAndReload) window.RPTBoot.resetAndReload(); });
       document.getElementById("dbg-clear").onclick = () => { debugLogs.length = 0; debugErrCount = 0; updateDebugBadge(); debugPreEl.textContent = "Cleared."; };
       document.getElementById("dbg-copy").onclick = () => {
         const txt = debugLogs.join("\n");
@@ -102,33 +104,10 @@
   const CH = window.RPTChatter;
 
     const BOOT = window.RPT_BOOT_PROFILE || null;
-  const IS_LOW_SPEC = (() => {
-    if (BOOT) return BOOT.capTier >= 2;
-    try {
-      const q = new URLSearchParams(location.search).get("low");
-      if (q === "1") return true;
-      if (q === "0") return false;
-      if (localStorage.getItem("gp_rpt_low") === "1") return true;
-      const ua = navigator.userAgent || "";
-      const mem = navigator.deviceMemory || 8;
-      const cores = navigator.hardwareConcurrency || 8;
-      if (mem <= 2) return true;
-      if (/aarch64|armv7|armv6|raspbian/i.test(ua)) return true;
-      if (/Linux/i.test(ua) && cores <= 4 && mem <= 4) return true;
-    } catch (_) {}
-    return false;
-  })();
+  const IS_LOW_SPEC = window.RPT_BOOT_PROFILE ? (window.RPT_BOOT_PROFILE.capTier >= 2) : false;
   window.RPT_LOW_SPEC = IS_LOW_SPEC;
 
-    window.RPT_POTATO_MODE = (() => {
-    if (window.RPT_BOOT_PROFILE) return !!window.RPT_BOOT_PROFILE.potatoAssets;
-    try {
-      const q = new URLSearchParams(location.search).get("potato");
-      if (q === "1") return true;
-      if (q === "0") return false;
-      return localStorage.getItem("gp_rpt_potato") === "1";
-    } catch (_) { return false; }
-  })();
+    window.RPT_POTATO_MODE = window.RPT_BOOT_PROFILE ? !!window.RPT_BOOT_PROFILE.potatoAssets : false;
   window.RPT_ASSET_URL = (url) => {
     if (!url || typeof url !== "string" || !window.RPT_POTATO_MODE) return url;
     return url.replace("/games/radiopunk-tactics/assets/", "/games/radiopunk-tactics/assets_potato/");
@@ -250,7 +229,7 @@
   let viewW = 900, viewH = 600, dpr = 1;
   let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0, zoom = 0.96, shake = 0;
   let needsDraw = true, lastFrameMs = 0, lastTickMs = performance.now();
-  let fpsAvg = IS_LOW_SPEC ? 30 : 60, fpsFrames = 0, fpsTimer = performance.now(), fpsBootGrace = performance.now() + 4500, gfxTier = window.RPT_POTATO_MODE ? 3 : (IS_LOW_SPEC ? 2 : 0), manualLow = window.RPT_POTATO_MODE || IS_LOW_SPEC, lowStreak = 0, highStreak = 0, gfxModePref = window.RPT_POTATO_MODE ? 'potato' : (IS_LOW_SPEC ? 'pi' : 'auto');
+  let fpsAvg = (window.RPT_BOOT_PROFILE && window.RPT_BOOT_PROFILE.maxFps) ? window.RPT_BOOT_PROFILE.maxFps : (IS_LOW_SPEC ? 20 : 60), fpsFrames = 0, fpsTimer = performance.now(), fpsBootGrace = performance.now() + 5000, gfxTier = window.RPT_BOOT_PROFILE ? window.RPT_BOOT_PROFILE.capTier : (IS_LOW_SPEC ? 2 : 0), manualLow = true, lowStreak = 0, highStreak = 0, gfxModePref = window.RPT_BOOT_PROFILE ? window.RPT_BOOT_PROFILE.id : (window.RPT_POTATO_MODE ? 'potato' : (IS_LOW_SPEC ? 'pi' : 'full'));
 
   let ITEMS = FALLBACK_ITEMS, ROSTER = {}, ac = null;
   let cols = 54, rows = 38, biomeId = "shaft", sizeIdx = 1;
@@ -1593,15 +1572,25 @@
     viewW = Math.max(320, st.clientWidth); viewH = Math.max(240, st.clientHeight);
     cv.width = Math.round(viewW * dpr); cv.height = Math.round(viewH * dpr); markDirty();
   }
+    let _potatoSuggested = false;
   function updateFps(tNow) {
     fpsFrames++; if (tNow - fpsTimer < 1000) return;
     fpsAvg = Math.round(fpsAvg * 0.4 + fpsFrames * 0.6); fpsFrames = 0; fpsTimer = tNow;
-    if (!manualLow) {
-      if (fpsAvg < 22) { lowStreak++; highStreak = 0; if (lowStreak >= 3 && gfxTier < 3) { gfxTier++; lowStreak = 0; window.RPT_LOW_SPEC = gfxTier >= 2; resizeCanvas(); markDirty(); } }
-      else if (fpsAvg > 38) { highStreak++; lowStreak = 0; if (highStreak >= 4 && gfxTier > 0) { gfxTier--; highStreak = 0; resizeCanvas(); } }
+    const isPotato = !!window.RPT_POTATO_MODE || gfxTier >= 3;
+    if (!isPotato && tNow > fpsBootGrace && fpsAvg < 16) {
+      lowStreak++;
+      if (lowStreak >= 5 && !_potatoSuggested) {
+        _potatoSuggested = true;
+        pushFeed("Low FPS detected. Click FPS badge to reload in Potato 64px mode.", "#d9ff3b");
+      }
+    } else if (fpsAvg > 28) {
+      lowStreak = 0;
     }
-    const pill = document.getElementById("btn-fps"), tag = manualLow ? "LOW" : gfxTier === 2 ? "PI" : gfxTier === 1 ? "MID" : "";
-    pill.textContent = `FPS ${fpsAvg}${tag ? ` ${tag}` : ""}`; pill.classList.toggle("low", manualLow || gfxTier > 0);
+    const pill = document.getElementById("btn-fps");
+    if (!pill) return;
+    const tag = isPotato ? "POTATO" : (gfxModePref || (gfxTier === 2 ? "PI" : gfxTier === 1 ? "MID" : "FULL")).toUpperCase();
+    pill.textContent = `FPS ${fpsAvg} ${tag}`;
+    pill.classList.toggle("low", isPotato || gfxTier >= 2);
   }
   function drawUnit(u, tNow) {
     const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z), dx = pos.cx - u.drawX, dy = pos.cy - u.drawY, mv = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
@@ -2300,15 +2289,20 @@
   document.getElementById("ws-url").value = defaultRelayUrl();
   document.querySelectorAll(".tab-btn").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn)); document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${btn.dataset.tab}`)); if (btn.dataset.tab === "world") updateCrawlSaveInfo(); }; });
 
-  document.getElementById("btn-fps").onclick = () => {
-    const order = ["auto", "pi", "potato", "full"];
-    gfxModePref = order[(order.indexOf(gfxModePref) + 1) % order.length];
-    if (gfxModePref === "auto") { manualLow = false; gfxTier = 0; applyPotatoMode(false); try { localStorage.setItem("gp_rpt_low", "0"); } catch (_) {} }
-    else if (gfxModePref === "pi") { manualLow = true; gfxTier = 2; applyPotatoMode(false); try { localStorage.setItem("gp_rpt_low", "1"); } catch (_) {} }
-    else if (gfxModePref === "potato") { manualLow = true; gfxTier = 3; applyPotatoMode(true); try { localStorage.setItem("gp_rpt_low", "1"); } catch (_) {} }
-    else { manualLow = true; gfxTier = 0; applyPotatoMode(false); try { localStorage.setItem("gp_rpt_low", "0"); } catch (_) {} }
-    const pill = document.getElementById("btn-fps");
-    if (pill) pill.textContent = `FPS ${fpsAvg} ${gfxModePref === "potato" ? "POTATO" : gfxModePref.toUpperCase()}`;
+    document.getElementById("btn-fps").onclick = () => {
+    const order = ["full", "mid", "pi", "potato"];
+    const curId = (window.RPT_BOOT_PROFILE && window.RPT_BOOT_PROFILE.id) || gfxModePref || "full";
+    const nextId = order[(order.indexOf(curId) + 1) % order.length];
+    if (window.RPTBoot && window.RPTBoot.lockAndReload) {
+      window.RPTBoot.lockAndReload(nextId);
+    } else {
+      try {
+        localStorage.setItem("gp_rpt_cap", nextId);
+        localStorage.setItem("gp_rpt_potato", nextId === "potato" ? "1" : "0");
+        localStorage.setItem("gp_rpt_low", (nextId === "potato" || nextId === "pi") ? "1" : "0");
+      } catch (_) {}
+      window.location.replace(window.location.pathname);
+    }
   };
   document.getElementById("btn-menu").onclick = () => openMenu();
   document.getElementById("m-resume").onclick = () => { closeAllOverlays(); markDirty(); if (isSpectating()) queueNextAiUnit(0); };
