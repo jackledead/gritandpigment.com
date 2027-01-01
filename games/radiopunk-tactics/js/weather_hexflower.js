@@ -55,8 +55,8 @@
   let globalFlowerNode = 7; // Start inclined toward active weather!
 
   function preloadTextures(onReady) {
-    if (!hImg) { hImg = new Image(); hImg.onload = () => { snowNoisePat = null; if (onReady) onReady(); }; hImg.src = TEX_HEIGHT; }
-    if (!dImg) { dImg = new Image(); dImg.onload = () => { puddleNoisePat = null; if (onReady) onReady(); }; dImg.src = TEX_DIFF; }
+    if (!hImg) { hImg = new Image(); hImg.onload = () => { snowNoisePat = null; if (onReady) onReady(); }; hImg.src = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(TEX_HEIGHT) : TEX_HEIGHT; }
+    if (!dImg) { dImg = new Image(); dImg.onload = () => { puddleNoisePat = null; if (onReady) onReady(); }; dImg.src = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(TEX_DIFF) : TEX_DIFF; }
   }
 
   function initOverworldWeather(crawl, cols, rows) {

@@ -32,7 +32,7 @@
     },
     {
       "epoch": "Epoch III",
-      "era": "1999-2030 Polar Creep",
+      "era": "1990s-2030 Polar Creep",
       "title": "The Apathy",
       "accent": "#d82d22",
       "tex_class": "tex-moldy",
@@ -42,7 +42,7 @@
     },
     {
       "epoch": "Epoch IV",
-      "era": "Post-2040 Permafrost",
+      "era": "2040-2090 Permafrost",
       "title": "Radiopunk: Descent",
       "accent": "#21cbc2",
       "tex_class": "tex-trim",

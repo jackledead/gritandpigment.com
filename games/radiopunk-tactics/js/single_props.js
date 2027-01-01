@@ -49,9 +49,11 @@
     if (cb) onLoadCb = cb;
     if (window.RPT_LOW_SPEC && !lazyKey) return;
     for (const def of Object.values(PROPS)) {
-      const url = enc(def.file);
+      const rawUrl = enc(def.file);
+      const url = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(rawUrl) : rawUrl;
       if (imgCache[url]) continue;
       const im = new Image();
+      im.onerror = () => { if (url !== rawUrl && im.src !== rawUrl) im.src = rawUrl; };
       im.onload = () => { if (onLoadCb) onLoadCb(); };
       im.src = url;
       imgCache[url] = im;
@@ -67,7 +69,8 @@
     const key = `${propKey}|${bio}|${vi}`;
     if (variantCache[key]) return variantCache[key];
 
-    const url = enc(def.file);
+    const rawUrl = enc(def.file);
+    const url = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(rawUrl) : rawUrl;
     const im = imgCache[url];
     if (!im || !im.complete || im.naturalWidth === 0) {
       if (!im) loadAll(null, true);
@@ -81,6 +84,7 @@
     const cv = document.createElement("canvas");
     cv.width = sw; cv.height = sh;
     const cx = cv.getContext("2d");
+    cx.imageSmoothingEnabled = false;
     cx.drawImage(im, 0, 0, sw, sh);
 
     if (!window.RPT_LOW_SPEC) {
@@ -107,5 +111,5 @@
     return pool[(Math.random() * pool.length) | 0];
   };
 
-  window.RPTSingleProps = { PROPS, BIOME_POOLS, BIOME_TINTS, loadAll, getVariantStamp, pickForRole };
+  window.RPTSingleProps = { PROPS, BIOME_POOLS, BIOME_TINTS, loadAll, getVariantStamp, pickForRole, clearCache: () => { Object.keys(imgCache).forEach((k) => delete imgCache[k]); Object.keys(variantCache).forEach((k) => delete variantCache[k]); } };
 })();

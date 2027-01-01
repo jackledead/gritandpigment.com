@@ -1,211 +1,201 @@
-/* assets/css/gp-live-polish.css
-   Part 1 live polish:
-   - Hide thebreathingsea nav toggle button (preserves ?view=sea and data/thebreathingsea.json).
-   - Dynamic fluid margins from 1024x700 Pi up to ultrawide displays.
-   - Toned-down card tilts (keep intentional skew on main hero marker & tape only).
-   - Wide Tactics/game embed frame.
-*/
+/* assets/css/gp-live-polish.css (Part 2 exact site.css rules) */
 
-/* Hide Layout B toggle button cleanly without hiding #view-sea */
+/* Hide B: thebreathingsea nav button (preserves #view-sea & ?view=sea) */
+.gp-layout-switch,
 #gp-nav button[data-layout-toggle],
-#gp-nav a[data-layout-toggle],
-#gp-nav [id*="layout-toggle"],
-#gp-nav [id*="sea-toggle"],
-#gp-nav [class*="sea-toggle"],
-#gp-nav [class*="layout-toggle"],
-#gp-nav button[onclick*="sea"],
 #gp-nav a[href*="view=sea"],
 .gp-hide-sea-btn {
   display: none !important;
 }
 
-/* Dynamic fluid widths & margins (1024x700 Pi -> 2560px+ ultrawide) */
+/* Fluid dynamic margins from 1024x700 Pi up to ultrawide monitors */
 :root {
   --gp-fluid-w: clamp(320px, 95vw, 1840px);
-  --gp-fluid-pad: clamp(10px, 2vw, 34px);
+  --gp-fluid-pad: clamp(10px, 2vw, 32px);
 }
 
-.page-wrap,
-.gp-inner,
+.gp-banner-zone,
 .gp-spotlight-wrap,
+.gp-inner,
 .gp-feed-band,
 .gp-floor,
 .gp-portal-strip,
+.page-wrap,
 .gp-priority-wrap {
-  width: min(var(--gp-fluid-w), calc(100% - (var(--gp-fluid-pad) * 1.4))) !important;
+  width: min(var(--gp-fluid-w), calc(100% - (var(--gp-fluid-pad) * 1.2))) !important;
   max-width: 1840px !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
 
-.gp-spotlight-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(230px, 21vw, 340px), 1fr)) !important;
-  gap: clamp(12px, 1.6vw, 22px) !important;
+.wa-timeline {
+  max-width: min(94vw, 1480px) !important;
 }
 
+.gp-marker-card {
+  max-width: min(92vw, 920px) !important;
+  transform: rotate(-0.9deg) !important;
+}
+
+.gp-tape {
+  transform: rotate(-0.45deg) !important;
+}
+
+/* Wider, cleaner Radiopunk Tactics / arcade game frame */
+.play-cab {
+  width: 100% !important;
+  padding: clamp(8px, 1vw, 14px) !important;
+}
+
+.play-frame {
+  width: 100% !important;
+  height: clamp(500px, 84dvh, 1080px) !important;
+  min-height: 500px !important;
+}
+
+/* Grids scale fluidly on wide screens instead of capping at 1180px */
 .gp-box-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 20vw, 360px), 1fr)) !important;
-  gap: clamp(12px, 1.5vw, 22px) !important;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(230px, 20vw, 390px), 1fr)) !important;
 }
 
-.gp-floor {
-  gap: clamp(14px, 2vw, 28px) !important;
+.arcade-grid {
+  grid-template-columns: repeat(auto-fit, minmax(clamp(280px, 23vw, 420px), 1fr)) !important;
 }
 
-/* Priority launchpad strip at top of homepage */
-.gp-priority-wrap {
-  margin-top: clamp(14px, 2vw, 26px);
-  margin-bottom: clamp(16px, 2vw, 26px);
+.gp-spotlight-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(240px, 21vw, 380px), 1fr)) !important;
+  align-items: stretch !important;
 }
 
-.gp-priority-head {
+.pin-masonry {
+  columns: auto clamp(260px, 21vw, 360px) !important;
+}
+
+/* Tone down excessive tilting on secondary cards, keep subtle hand-pasted feel on hero only */
+.gp-crown-emblem,
+.y2k-marquee-wrap,
+.y2k-sticker-gif,
+.spot-card,
+.spot-card:nth-child(odd),
+.spot-card:nth-child(even),
+.gp-box-item,
+.gp-box-item.is-apathy,
+.gp-box-item.is-rpd,
+.gp-box-item.is-sand,
+.gp-box-item.is-lite,
+.arcade-cab,
+.arcade-cab:nth-child(odd),
+.arcade-cab:nth-child(even),
+.g-card,
+.g-card:nth-child(odd),
+.g-card:nth-child(even),
+.pin-card,
+.pin-card:nth-child(3n+1),
+.pin-card:nth-child(3n+2),
+.gp-flyer,
+.gp-crt,
+.gp-support-slab,
+.zine-room-hero,
+.zine-scrap,
+.zine-scrap:nth-child(odd),
+.zine-scrap:nth-child(even),
+.zine-shot-mat,
+.zine-shot-mat:nth-child(odd),
+.zine-shot-mat:nth-child(even),
+.wa-event.is-left,
+.wa-event.is-right,
+.il-card,
+.il-card:nth-child(odd),
+.il-card:nth-child(even) {
+  transform: none !important;
+}
+
+.gp-mascot-stamp {
+  transform: rotate(4deg) !important;
+}
+
+.spot-card:hover,
+.gp-box-item:hover,
+.arcade-cab:hover,
+.g-card:hover,
+.pin-card:hover,
+.zine-shot-mat:hover {
+  transform: translate(-2px, -2px) !important;
+}
+
+/* Calm down loud orange diagonal stripes behind /games/ so game cards pop */
+body[data-layout="gp"].room-arcade {
+  background-image: linear-gradient(rgba(16, 15, 13, 0.72), rgba(14, 14, 12, 0.80)), var(--tex-peel) !important;
+  background-size: auto, 192px 192px !important;
+}
+
+/* Single random featured GIF slot (never a wall of GIFs at top of homepage) */
+#gp-single-gif-slot {
+  width: 100%;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 10px;
+  justify-content: center;
+  margin: 12px auto 6px;
+  padding: 0 12px;
 }
 
+#gp-single-gif-slot img,
+#y2k-gif-bar .y2k-sticker-gif.is-picked-one {
+  display: block !important;
+  width: auto !important;
+  max-width: min(300px, 86vw) !important;
+  max-height: 240px !important;
+  height: auto !important;
+  image-rendering: pixelated;
+  border: 4px solid #080807;
+  box-shadow: 6px 6px 0 #000;
+  background: #080807;
+  transform: none !important;
+}
+
+#y2k-gif-bar .y2k-sticker-gif:not(.is-picked-one) {
+  display: none !important;
+}
+
+/* Priority launchpad strip */
+.gp-priority-wrap {
+  margin-top: clamp(12px, 1.8vw, 24px);
+  margin-bottom: clamp(14px, 1.8vw, 24px);
+}
+.gp-priority-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px;
+}
 .gp-priority-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 21vw, 360px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 21vw, 390px), 1fr));
   gap: clamp(10px, 1.4vw, 18px);
 }
-
 .gp-pri-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--paper, #f2ede2);
-  color: var(--ink, #080807);
-  border: 4px solid var(--ink, #080807);
-  box-shadow: 6px 6px 0 #000;
-  padding: clamp(12px, 1.4vw, 18px);
-  text-decoration: none;
-  transform: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--paper, #f2ede2); color: var(--ink, #080807);
+  border: 4px solid var(--ink, #080807); box-shadow: 6px 6px 0 #000;
+  padding: clamp(12px, 1.3vw, 18px); text-decoration: none; transform: none !important;
 }
-
-.gp-pri-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #000;
-}
-
+.gp-pri-card:hover { transform: translate(-2px, -2px) !important; box-shadow: 8px 8px 0 #000; }
 .gp-pri-card.is-tactics { background: #141714; color: #f2ede2; border-color: #d9ff3b; }
 .gp-pri-card.is-synth { background: #102022; color: #f2ede2; border-color: #21cbc2; }
 .gp-pri-card.is-sand { background: #261e12; color: #f2ede2; border-color: #c5b66e; }
 .gp-pri-card.is-tiles { background: #f2ede2; color: #080807; border-color: #080807; }
-
-.gp-pri-kicker {
-  font-family: var(--mono, "Courier New", monospace);
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: var(--ochre, #c5b66e);
-  margin-bottom: 4px;
-}
-
+.gp-pri-kicker { font-family: var(--mono); font-size: 0.72rem; font-weight: 900; color: var(--ochre); margin-bottom: 4px; }
 .gp-pri-card.is-tiles .gp-pri-kicker { color: #5b4c18; }
-
-.gp-pri-card h3 {
-  font-family: var(--poster, "Silkscreen", sans-serif);
-  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
-  line-height: 1.08;
-  margin: 0 0 8px 0;
-  text-transform: uppercase;
-}
-
-.gp-pri-card p {
-  font-family: var(--mono, "Courier New", monospace);
-  font-size: clamp(0.76rem, 0.9vw, 0.86rem);
-  line-height: 1.42;
-  margin: 0 0 12px 0;
-}
-
-.gp-pri-cta {
-  display: inline-block;
-  align-self: flex-start;
-  font-family: var(--mono, "Courier New", monospace);
-  font-weight: 900;
-  font-size: 0.76rem;
-  padding: 5px 10px;
-  border: 2px solid #080807;
-  background: #d9ff3b;
-  color: #080807;
-}
-
+.gp-pri-card h3 { font-family: var(--pix), var(--poster); font-size: clamp(1.02rem, 1.4vw, 1.35rem); line-height: 1.1; margin: 0 0 8px; text-transform: uppercase; }
+.gp-pri-card p { font-family: var(--mono); font-size: 0.79rem; line-height: 1.42; margin: 0 0 12px; }
+.gp-pri-cta { display: inline-block; align-self: flex-start; font-family: var(--mono); font-weight: 900; font-size: 0.75rem; padding: 5px 10px; border: 2px solid #080807; background: #d9ff3b; color: #080807; }
 .gp-pri-card.is-synth .gp-pri-cta { background: #21cbc2; }
 .gp-pri-card.is-sand .gp-pri-cta { background: #c5b66e; }
 .gp-pri-card.is-tiles .gp-pri-cta { background: #080807; color: #f2ede2; }
-
-.gp-tiles-mini {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.gp-tiles-mini a {
-  font-family: var(--mono, "Courier New", monospace);
-  font-size: 0.72rem;
-  font-weight: 900;
-  padding: 3px 7px;
-  border: 2px solid #080807;
-  background: #c5b66e;
-  color: #080807;
-  text-decoration: none;
-}
-
+.gp-tiles-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.gp-tiles-mini a { font-family: var(--mono); font-size: 0.72rem; font-weight: 900; padding: 3px 7px; border: 2px solid #080807; background: #c5b66e; color: #080807; text-decoration: none; }
 .gp-tiles-mini a:hover { background: #21cbc2; }
 
-/* Tone back excessive tilting across secondary cards (keep hero marker + tape skewed!) */
-.il-card,
-.il-card:nth-child(odd),
-.il-card:nth-child(even),
-.pin-card,
-.pin-card:nth-child(odd),
-.pin-card:nth-child(even),
-.gp-box-item,
-.gp-box-item:nth-child(odd),
-.gp-box-item:nth-child(even),
-.gp-spot-card,
-.gp-spotlight-grid > *,
-.gp-flyer,
-.gp-crt,
-.gp-support-slab,
-.gp-mm-row,
-.game-card,
-.arcade-card,
-.y2k-stamp-pill {
-  transform: none !important;
-}
-
-.gp-marker-card { transform: rotate(-1.1deg); }
-.gp-tape { transform: rotate(-0.6deg); }
-
-.il-card:hover,
-.pin-card:hover,
-.gp-box-item:hover,
-.game-card:hover,
-.arcade-card:hover {
-  transform: translate(-2px, -2px) !important;
-}
-
-/* Softer background behind games listing so cards read effortlessly */
-body.room-games {
-  background-color: #1f201d !important;
-  background-blend-mode: multiply;
-}
-
-/* Pi 1024x700 tuning */
+/* Raspberry Pi 1024x700 viewport tuning */
 @media (max-width: 1120px) {
-  :root {
-    --gp-fluid-w: 98vw;
-    --gp-fluid-pad: 8px;
-  }
-  .gp-marker-card { transform: none; }
-  .gp-tape { transform: none; }
+  :root { --gp-fluid-w: 98vw; --gp-fluid-pad: 8px; }
+  .gp-marker-card, .gp-tape { transform: none !important; }
+  .play-frame { height: calc(100dvh - 110px) !important; min-height: 480px !important; }
 }

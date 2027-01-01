@@ -1,9 +1,85 @@
 [
   {
+    "id": "radiopunk-tactics-live",
+    "title": "Radiopunk Tactics: Cone Skirmish & World Crawl",
+    "kind": "game",
+    "featured": true,
+    "tags": [
+      "radiopunk-tactics",
+      "playable",
+      "hex",
+      "tactics",
+      "world-crawl"
+    ],
+    "lore_year": 2045,
+    "lore_era": "Epoch IV",
+    "posted_at": "2027-01-01",
+    "url": "/games/play/radiopunk-tactics/",
+    "body": "Turn-based hex skirmish and World Crawl with weather fronts, tall perches, contested STR/DEX/CON rolls, breaching hooks, and Potato 64px mode.",
+    "pin_style": "trim"
+  },
+  {
+    "id": "synthartia-tool-spot",
+    "title": "SynthArtia: 3D Audio & Paint Tool",
+    "kind": "tool",
+    "featured": true,
+    "tags": [
+      "synthartia",
+      "tool",
+      "audio",
+      "3d-paint",
+      "itch"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2027-01-01",
+    "url": "https://jackledead.itch.io/synthartia",
+    "body": "Paint floating 3D ribbon strokes wired to synesthetic tangent-angle audio synthesis. Available on itch.io.",
+    "pin_style": "moldy"
+  },
+  {
+    "id": "mandalsand-tool-spot",
+    "title": "MandalSand: Sand and Symmetry",
+    "kind": "tool",
+    "featured": true,
+    "tags": [
+      "mandalsand",
+      "tool",
+      "symmetry",
+      "sand",
+      "itch"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2027-01-01",
+    "url": "https://jackledead.itch.io/mandalsand-sand-and-symmetry",
+    "body": "Radial sand-grain symmetry painter and choir synth instrument for tactile geometric studies.",
+    "pin_style": "snake"
+  },
+  {
+    "id": "jacklecha-tilesets-spot",
+    "title": "Jacklecha Hex Tilesets (A, Earth & Kit B)",
+    "kind": "tool",
+    "featured": true,
+    "tags": [
+      "tileset",
+      "jacklecha",
+      "hex",
+      "tabletop",
+      "itch"
+    ],
+    "lore_year": null,
+    "lore_era": "",
+    "posted_at": "2027-01-01",
+    "url": "https://jackledead.itch.io/jacklecha",
+    "body": "Flat-top hand-made hex map packs powering Radiopunk Tactics and tabletop crawls, available on itch.io.",
+    "pin_style": "fir"
+  },
+  {
     "id": "pickxel-mecha-launch",
     "title": "Play Pickxel Mecha In-Browser!",
     "kind": "game",
-    "featured": true,
+    "featured": false,
     "tags": [
       "pickxel-mecha",
       "playable",
@@ -20,9 +96,9 @@
   },
   {
     "id": "meat-pond-v27-live",
-    "title": "Meat Pond v27  -  Apex Seasons Sim",
+    "title": "Meat Pond v27: Apex Seasons Sim",
     "kind": "game",
-    "featured": true,
+    "featured": false,
     "tags": [
       "meat-pond",
       "playable",
@@ -38,9 +114,9 @@
   },
   {
     "id": "meat-pixels-v24-live",
-    "title": "Meat Pixels v24  -  The Meat Grows and Eats",
+    "title": "Meat Pixels v24: The Meat Grows and Eats",
     "kind": "game",
-    "featured": true,
+    "featured": false,
     "tags": [
       "meat-pixels",
       "playable",
@@ -56,9 +132,9 @@
   },
   {
     "id": "apathy-flat-1",
-    "title": "The Apathy  -  Three Doors in Leo's Flat",
+    "title": "The Apathy: Three Doors in Leo's Flat",
     "kind": "game",
-    "featured": true,
+    "featured": false,
     "tags": [
       "the-apathy",
       "leo",
@@ -76,7 +152,7 @@
   },
   {
     "id": "sand-sword-airy",
-    "title": "Sand Sword  -  Procedural Deities & Airy Desert",
+    "title": "Sand Sword: Procedural Deities & Airy Desert",
     "kind": "game",
     "tags": [
       "sand-sword",
@@ -95,7 +171,7 @@
   },
   {
     "id": "pappy-ledgers-1944",
-    "title": "Armor & Artillery  -  Pappy's War Ledgers",
+    "title": "Armor & Artillery: Pappy's War Ledgers",
     "kind": "lore",
     "tags": [
       "armor-and-artillery",
@@ -113,7 +189,7 @@
   },
   {
     "id": "eddy-lamont-2002",
-    "title": "Lamont Chronicle  -  Before the Northwest Closure",
+    "title": "Lamont Chronicle: Before the Northwest Closure",
     "kind": "game",
     "tags": [
       "the-apathy",
@@ -132,7 +208,7 @@
   },
   {
     "id": "wallace-weston-2004",
-    "title": "The Deerhunter  -  Weston Post-Closure 2004",
+    "title": "The Deerhunter: Weston Post-Closure 2004",
     "kind": "lore",
     "tags": [
       "the-apathy",
@@ -150,7 +226,7 @@
   },
   {
     "id": "neotokyo-2030",
-    "title": "Neo-Tokyo Pulse  -  Polar Creep Closes Japan",
+    "title": "Neo-Tokyo Pulse: Polar Creep Closes Japan",
     "kind": "lore",
     "tags": [
       "the-apathy",
@@ -168,7 +244,7 @@
   },
   {
     "id": "rpd-descent-2045",
-    "title": "Radiopunk: Descent  -  Downscraper Strata",
+    "title": "Radiopunk: Descent: Downscraper Strata",
     "kind": "game",
     "tags": [
       "radiopunk",

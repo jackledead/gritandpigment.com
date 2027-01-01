@@ -80,12 +80,14 @@
 
   function getImg(src) {
     if (!src) return null;
-    if (!CACHE[src]) {
+    const resolved = window.RPT_ASSET_URL ? window.RPT_ASSET_URL(src) : src;
+    if (!CACHE[resolved]) {
       const im = new Image();
-      im.src = src;
-      CACHE[src] = im;
+      im.onerror = () => { if (resolved !== src && im.src !== src) im.src = src; };
+      im.src = resolved;
+      CACHE[resolved] = im;
     }
-    return CACHE[src];
+    return CACHE[resolved];
   }
 
   function preload(isLowSpec) {
@@ -116,6 +118,7 @@
       const w = Math.min(56, Math.max(24, im.naturalWidth * (scale || 0.58)));
       const h = w * (im.naturalHeight / Math.max(1, im.naturalWidth));
       decalCtx.save();
+      decalCtx.imageSmoothingEnabled = false;
       decalCtx.globalAlpha = alpha ?? 0.94;
       decalCtx.translate(padX + worldX, padY + worldY);
       if (rotRad) decalCtx.rotate(rotRad);
@@ -358,6 +361,7 @@
     drawAnimatedFireAt, drawAnimatedSmokeAt, drawAnimatedAcidAt, drawCoilZapAt,
     drawWeatherScreen, drawProjectileSprite,
     clearFx: () => { activeFx.length = 0; },
+    clearCache: () => { Object.keys(CACHE).forEach((k) => delete CACHE[k]); },
     hasActiveFx: () => activeFx.length > 0,
   };
 })();

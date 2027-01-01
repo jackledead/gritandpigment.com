@@ -164,13 +164,17 @@
   let pbrLoaded = false;
 
   function loadImg(url) {
-    if (imgCache[url]) return imgCache[url];
+    const resolved = (window.RPT_ASSET_URL && !String(url).includes("car_1_masks")) ? window.RPT_ASSET_URL(url) : url;
+    if (imgCache[resolved]) return imgCache[resolved];
     const entry = { img: new Image(), ok: false, failed: false };
     entry.img.crossOrigin = "anonymous";
     entry.img.onload = () => { entry.ok = true; checkReady(); };
-    entry.img.onerror = () => { entry.failed = true; checkReady(); };
-    entry.img.src = url;
-    imgCache[url] = entry;
+    entry.img.onerror = () => {
+      if (resolved !== url && entry.img.src !== url) { entry.img.src = url; return; }
+      entry.failed = true; checkReady();
+    };
+    entry.img.src = resolved;
+    imgCache[resolved] = entry;
     return entry;
   }
 
@@ -340,6 +344,7 @@
     const outCv = document.createElement("canvas");
     outCv.width = w; outCv.height = h;
     const oc = outCv.getContext("2d");
+    oc.imageSmoothingEnabled = false;
     oc.drawImage(bestFb, 0, 0, w, h);
     if (baseE.ok) {
       try {

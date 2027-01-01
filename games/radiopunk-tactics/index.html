@@ -19,7 +19,7 @@
       <button id="btn-zoom-in" type="button" title="Zoom In (+)">+</button>
       <button id="btn-cam-center" type="button" title="Center on active unit (C)">Center</button>
     </div>
-    <button id="btn-fps" type="button" title="Auto-scales under 28 FPS. Click to toggle Pi Low mode.">FPS --</button>
+    <button id="btn-fps" type="button" title="Click to cycle: Auto -> Pi Low -> Potato 64px (32-color) -> Full">FPS --</button>
     <button id="btn-side-toggle" type="button">Unit</button>
     <span id="time-pill" class="wc-stat" style="display:none;color:var(--ochre);">14:00</span>
     <span id="weather-pill" class="wc-stat" style="display:none;color:var(--cyan);">CLEAR</span>
@@ -203,6 +203,8 @@
               <p style="font-size:10px;line-height:1.5;color:#d6d0c1;">
                 Watches one AI-driven squad roam Highrises, trade scrap, recruit crew, and fight scaled encounters with medium intelligence and a 1d4 goal weight engine.
               </p>
+              <div class="form-row"><label for="sim-camp-days">Master Log Day Cap:</label><select id="sim-camp-days"><option value="10" selected>10 Days (or Until Failure)</option><option value="20">20 Days (or Until Failure)</option><option value="30">30 Days (or Until Failure)</option></select></div>
+              <button id="btn-run-camp-master" class="act" type="button">Run Campaign Master Log (.md)</button>
               <button id="btn-sim-autorun" style="background:var(--ochre);" type="button">Launch Auto-Runner Continuum</button>
             </div>
           </div>
