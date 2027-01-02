@@ -200,7 +200,7 @@
       st.blockadedBy = null;
       const links = POL_LINKS[st.polNode || 0] || POL_LINKS[0];
       // Faction leaning: Vaster/Mutants lean aggro, Firstman/Scavs lean grow/chill/expand
-      const facBias = (st.ownerFacId === "vaster" || st.ownerFacId === "mutants") ? 1 : 0;
+      const facBias = (st.ownerFacId === "modredites" || st.ownerFacId === "vaster" || st.ownerFacId === "lurkers") ? 1 : 0;
       st.polNode = links[(Math.random() < 0.6 ? facBias : ((Math.random() * links.length) | 0)) % links.length];
       const act = POL_FLOWER[st.polNode];
 
@@ -224,7 +224,7 @@
             logs.push(`${st.name} blockaded & converted ${tgt.name} to ${st.ownerFacName}!`);
           }
         }
-      } else if (act === "raid" && spawnWarbandFn && (crawl.warbands || []).filter((w) => !w.defeated).length < 5 && Math.random() < 0.35) {
+      } else if (act === "raid" && spawnWarbandFn && (crawl.warbands || []).filter((w) => !w.defeated).length < 6 && Math.random() < (st.ownerFacId === "modredites" ? 0.65 : 0.35)) {
         const fObj = factions.find((f) => f.id === st.ownerFacId);
         if (fObj) {
           const wb = spawnWarbandFn(fObj, st.col, st.row);

@@ -29,11 +29,14 @@
     ruin_ex:  encodeURI(HB + "Markers/Jacklecha Tileset 2044.png"),
     skull:    encodeURI(HB + "Markers/Jacklecha Tileset 2096.png"),
     flags: {
-      firstman: encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // blue flag
-      scavs:    encodeURI(HB + "Markers/Jacklecha Tileset 2151.png"), // white/bright flag
-      vaster:   encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"), // red flag
-      mutants:  encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"), // green flag
-      saurians: encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"),
+      firstman:   encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // blue flag
+      scavs:      encodeURI(HB + "Markers/Jacklecha Tileset 2151.png"), // white/bright flag
+      lurkers:    encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"), // green flag
+      vaster:     encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"), // red flag
+      frozen:     encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // cold blue flag
+      modredites: encodeURI(HB + "Markers/Jacklecha Tileset 2096.png"), // skull marker
+      mutants:    encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"),
+      saurians:   encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"),
     },
   };
 

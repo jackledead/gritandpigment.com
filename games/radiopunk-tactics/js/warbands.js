@@ -9,7 +9,7 @@
     const pool = N.cleanRosterPool(rosterObj, facObj.id);
     const sentPool = pool.filter((s) => !N.resolveSpriteMeta(s).isFeral);
     const usedN = new Set();
-    const leaderSpriteObj = pick(sentPool.length ? sentPool : pool);
+    const leaderSpriteObj = N.pickFactionSprite ? N.pickFactionSprite(rosterObj, facObj.id, { isLeader: true, noFeral: true }) : pick(sentPool.length ? sentPool : pool);
     const leaderProf = buildMemberFn(facObj.id, leaderSpriteObj, Math.min(12, avgLv + 1), Math.min(240, avgBudget + 35), usedN);
     const squads = [];
     for (let s = 0; s < squadCount; s++) {
@@ -19,7 +19,7 @@
       for (let i = 0; i < cnt; i++) {
         members.push(isLeaderWave && i === 0
           ? leaderProf
-          : buildMemberFn(facObj.id, pick(pool), isLeaderWave ? Math.min(12, avgLv + 1) : avgLv, avgBudget, usedN));
+          : buildMemberFn(facObj.id, N.pickFactionSprite ? N.pickFactionSprite(rosterObj, facObj.id, {}) : pick(pool), isLeaderWave ? Math.min(12, avgLv + 1) : avgLv, avgBudget, usedN));
       }
       squads.push({ label: isLeaderWave ? `${leaderProf.name}'s Guard` : `Escort Wave ${s + 1}`, members });
     }
