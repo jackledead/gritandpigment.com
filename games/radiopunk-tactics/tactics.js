@@ -297,7 +297,7 @@
   let cols = 54, rows = 38, biomeId = "shaft", sizeIdx = 1;
   let tiles = [], units = [], tracers = [], particles = [], floats = [], rings = [], matchId = 0;
   let nFactions = 2, turn = 1, activeSide = 0, selId = null, selItemIdx = 0, actionMode = "primary", hover = null;
-  let mode = "solo", gameOver = false, tutStep = -1, screenLoopTimer = null;
+  let mode = "solo", gameOver = false, stagnationRounds = 0, dmgThisRound = false, tutStep = -1, screenLoopTimer = null;
   let aiTimer = null, aiThinkEnd = 0, aiRoll = 3;
   let mpTurnTimerSec = 0, mpTurnEnd = 0, mpTimerInterval = null;
   let reachCache = null, squadComms = {}, mapProps = [], staticPropList = [], animTiles = [], activeGauntlet = null;
@@ -1205,7 +1205,7 @@
       name: N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames), species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
       resists: initSpeciesResists(meta), level: Math.min(12, lv), xp: 0, str: 5 + Math.floor(lv / 3), dex: 5 + Math.floor(lv / 3), con: 5 + Math.floor(lv / 3),
       hp: 28 + (lv - 1) * 5, maxHp: 28 + (lv - 1) * 5, skill: 4 + Math.min(8, lv - 1), baseMove: 8 + Math.floor((lv - 1) / 3), dmgBonus: dmgCap,
-      weapon: w, melee: m, nade: n, items: itSlots, kills: 0,
+      weapon: w, melee: m, nade: n, items: itSlots, revivesUsed: 0, kills: 0,
     };
   }
   function findSpawnHex(bc, br, used) {
@@ -1247,7 +1247,7 @@
         baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
-        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
+        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, revivesUsed: prof.revivesUsed || 0, owCooldown: 0, nadeCooldown: 0, campTurns: 0, dealtDmgThisTurn: false, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
       if (!customList) {
@@ -1589,10 +1589,20 @@
       pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return;
     }
     u.hp = Math.max(0, u.hp - dmg);
+    if (dmg > 0) { dmgThisRound = true; stagnationRounds = 0; }
     const attacker = srcUnit || units.find((x) => x.name === srcName);
-    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantSquadXp(attacker.side, 25, attacker, 'hit'); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
+    if (attacker && attacker.side !== u.side) { attacker.dealtDmgThisTurn = true; attacker._simDmg = (attacker._simDmg || 0) + dmg; grantSquadXp(attacker.side, 25, attacker, 'hit'); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
+      if ((u.revivesUsed || 0) >= 2) {
+        u.downed = 0; u.hp = 0; invalidateReach();
+        if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
+        shake = Math.max(shake, 6); beep(95, 0.25, "sawtooth");
+        addFloat(u.col, u.row, "FATAL! 2/2 REV", "#d82d22");
+        pushFeed(`${srcName} (${wepName}) KILLED ${u.name}! (2/2 revives spent)`, "#d82d22");
+        if (attacker) { attacker.kills = (attacker.kills || 0) + 1; grantSquadXp(attacker.side, 80, attacker, "kill"); }
+        markDirty(); return;
+      }
       u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
       if (attacker) {
         attacker.kills = (attacker.kills || 0) + 1; attacker._simDowns = (attacker._simDowns || 0) + 1;
@@ -1634,9 +1644,12 @@
   }
   function detonateNade(u, cc, cr, nade, broadcast) {
     if (u.isFeral) { doBark(u, broadcast); return; }
-    if (!nade || u.nadeUses <= 0 || !u.canMoveOrNade) return;
+    if (!nade || u.nadeUses <= 0 || !u.canMoveOrNade || (u.nadeCooldown || 0) > 0) {
+      if ((u.nadeCooldown || 0) > 0) addFloat(u.col, u.row, "ARM TIRED", "#ff9b3b");
+      return;
+    }
     if (nade.color === "blue" && tAt(cc, cr).wall) { addFloat(cc, cr, "WALL!", "#d82d22"); return; }
-    u.canMoveOrNade = false; u.nadeUses--; simRecGrenade(nade.name, "uses", 1);
+    u.canMoveOrNade = false; u.nadeUses--; u.nadeCooldown = 2; simRecGrenade(nade.name, "uses", 1);
     if (!simActive) {
       fireTracer(u.col, u.row, cc, cr, nade.hex, () => resolveNadeImpact(u, cc, cr, nade, broadcast), "firebomb", true);
       return;
@@ -1849,9 +1862,9 @@
   function doItemOrRevive(u, tc, tr, broadcast) {
     if (!u.canItem) return;
     const adj = unitAt(tc, tr), idx = (u.items[selItemIdx] && u.itemUses[selItemIdx] > 0) ? selItemIdx : u.itemUses.findIndex((cnt, i) => u.items[i] && cnt > 0);
-    if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && hexDist(u.col, u.row, tc, tr) <= 1) {
-      if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
-      u._simRevives = (u._simRevives || 0) + 1; grantSquadXp(u.side, 50, u, 'revive'); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
+    if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && (adj.revivesUsed || 0) < 2 && hexDist(u.col, u.row, tc, tr) <= 1) {
+      if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.revivesUsed = (adj.revivesUsed || 0) + 1; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
+      u._simRevives = (u._simRevives || 0) + 1; grantSquadXp(u.side, 50, u, 'revive'); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp} (${adj.revivesUsed}/2)`, "#52ff96");
     } else if (idx >= 0) {
       const it = u.items[idx]; u.canItem = false; u.itemUses[idx]--; beep(540, 0.12, "sine");
       if (it.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${it.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
@@ -1920,7 +1933,16 @@
     clearTimers(); invalidateReach();
     activeSide = (activeSide + 1) % nFactions;
     squadComms[activeSide] = makeCommBucket();
-    if (activeSide === 0) { turn++; tickHazardsRound(); recalcLightingAndFog(true); if (CH && !simActive && units.length) { const sp = units.find((x) => x.hp > 0); if (sp) CH.maybeSpeak(sp, "round", { weather: curWeather, dark: tAt(sp.col, sp.row)?.dark }, turn, pushFeed, addFloat); } }
+    if (activeSide === 0) {
+      turn++;
+      if (turn > 2 && !dmgThisRound) {
+        stagnationRounds++;
+        if (stagnationRounds >= 2) {
+          pushFeed(`STAGNANT ROUND (${stagnationRounds}t no blood) - campers lose focus!`, "#ff9b3b");
+        }
+      }
+      dmgThisRound = false;
+      tickHazardsRound(); recalcLightingAndFog(true); if (CH && !simActive && units.length) { const sp = units.find((x) => x.hp > 0); if (sp) CH.maybeSpeak(sp, "round", { weather: curWeather, dark: tAt(sp.col, sp.row)?.dark }, turn, pushFeed, addFloat); } }
     units.filter((u) => u.side === activeSide).forEach((u) => {
       if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
       if (u.hp <= 0) return;
@@ -1932,6 +1954,18 @@
         else { damageUnit(u, 3, "Vine Trap", "Thorns", "#52ff96"); u.acDebuff = Math.max(u.acDebuff, 2); u.aimDebuff = Math.max(u.aimDebuff, 2); }
       }
       u.overwatch = false;
+      if ((u.owCooldown || 0) > 0) u.owCooldown--;
+      if ((u.nadeCooldown || 0) > 0) u.nadeCooldown--;
+      if (turn > 1 && !u.movedThisTurn && !u.dealtDmgThisTurn) {
+        u.campTurns = (u.campTurns || 0) + 1;
+        if (u.campTurns >= 2) {
+          u.aimDebuff = Math.min(4, (u.aimDebuff || 0) + 1);
+          addFloat(u.col, u.row, "STAGNANT! -AIM", "#ff9b3b");
+        }
+      } else {
+        u.campTurns = 0;
+      }
+      u.dealtDmgThisTurn = false;
       u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
       u.movedThisTurn = false; u.moveRange = Math.max(2, Math.round(u.baseMove * getPoseDef(u).moveMult));
       if (u.scared > 0 && --u.scared === 0) u.scaredStacks = 0;
@@ -2001,7 +2035,7 @@
 
     const reach = getReach(u);
     // 2. Priority ally revive
-    const downedAllies = units.filter((a) => a.side === u.side && a.downed > 0 && !a.looted && (!comm.reviveClaims[a.id] || comm.reviveClaims[a.id] === u.id));
+    const downedAllies = units.filter((a) => a.side === u.side && a.downed > 0 && !a.looted && (a.revivesUsed || 0) < 2 && (!comm.reviveClaims[a.id] || comm.reviveClaims[a.id] === u.id));
     downedAllies.sort((a, b) => a.downed - b.downed);
     if (downedAllies.length && u.canItem && u.canMoveOrNade) {
       const da = downedAllies[0];
@@ -2036,7 +2070,7 @@
     }
 
     // 4. Tactical grenade foreplay before moving/shooting
-    if (u.canMoveOrNade && u.nade && u.nadeUses > 0 && dTgt <= 12) {
+    if (u.canMoveOrNade && u.nade && u.nadeUses > 0 && (u.nadeCooldown || 0) === 0 && dTgt <= 12) {
       const nc = u.nade.color;
       const clusterHit = foes.some((f) => f.id !== tgt.id && hexDist(f.col, f.row, tgt.col, tgt.row) <= 1);
       const tgtCover = coverBonus(tgt.col, tgt.row, u.col, u.row) > 0;
@@ -2076,6 +2110,9 @@
           isLadder: !!(t.ladder || t.kind === 11),
           isBridge: !!t.bridge,
           targetZ: tAt(tgt.col, tgt.row).z,
+          stagnation: stagnationRounds,
+          campTurns: u.campTurns || 0,
+          isCurTile: (nd.col === u.col && nd.row === u.row),
         });
         if (t.kind === 6) sc += 26;
         if (nearAllies.length && hexDist(nd.col, nd.row, nearAllies[0].col, nearAllies[0].row) <= 4) sc += 2.5;
@@ -2113,11 +2150,12 @@
       const shot = (tgt.hp > 0 && hexDist(u.col, u.row, tgt.col, tgt.row) <= calcEffMaxRange(u, tAt(tgt.col, tgt.row).z) && hasLoS(u.col, u.row, tgt.col, tgt.row))
         ? tgt
         : foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
+      const _canAiOw = !!(u.hasOverwatch && (u.owCooldown || 0) === 0 && u.canAttack && u.weapon && stagnationRounds === 0 && (u.movedThisTurn || dTgt <= 10));
       if (shot) {
-        if (smart && u.hasOverwatch && u.weapon && (tAt(u.col, u.row).z >= tAt(shot.col, shot.row).z + 2 || Math.random() < 0.25)) {
+        if (smart && _canAiOw && tAt(u.col, u.row).z >= tAt(shot.col, shot.row).z + 2 && Math.random() < 0.35) {
           enterOverwatch(u);
         } else doAttack(u, shot.col, shot.row, false);
-      } else if (u.hasOverwatch && u.canAttack && u.weapon) {
+      } else if (_canAiOw) {
         enterOverwatch(u);
       }
     }
@@ -2183,7 +2221,7 @@
     document.getElementById("turn-banner").textContent = `TURN ${turn} · ${isSpectating() ? "SPECTATE AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
     document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
     document.getElementById("btn-end").disabled = !human;
-    const _owBtn = document.getElementById("btn-overwatch"); if (_owBtn && sel) { const okOw = human && !sel.isFeral && !!sel.hasOverwatch && sel.canAttack; _owBtn.disabled = !okOw; _owBtn.textContent = sel.overwatch ? "[O] OW ARMED" : sel.hasOverwatch ? "[O] Overwatch" : "[O] OW (LV 3+)"; _owBtn.classList.toggle("ow-on", !!sel.overwatch); }
+    const _owBtn = document.getElementById("btn-overwatch"); if (_owBtn && sel) { const _owCd = sel.owCooldown || 0; const okOw = human && !sel.isFeral && !!sel.hasOverwatch && sel.canAttack && _owCd === 0; _owBtn.disabled = !okOw; _owBtn.textContent = sel.overwatch ? "[O] OW ARMED" : _owCd > 0 ? `[O] OW CD:${_owCd}` : sel.hasOverwatch ? "[O] Overwatch" : "[O] OW (LV 3+)"; _owBtn.classList.toggle("ow-on", !!sel.overwatch); }
     const _snBtn = document.getElementById("btn-snap-toggle"); if (_snBtn) { _snBtn.classList.toggle("is-on", autoSnapTarget); _snBtn.textContent = autoSnapTarget ? "SNAP: ON" : "SNAP: OFF"; }
     const tp = document.getElementById("time-pill"); if (tp) { tp.style.display = "inline-block"; tp.textContent = `${String(gameHour).padStart(2, "0")}:00 ${gameHour >= 20 || gameHour <= 5 ? "NIGHT" : gameHour <= 7 || gameHour >= 17 ? "DUSK" : "DAY"}`; }
     const wp = document.getElementById("weather-pill");
@@ -2237,6 +2275,7 @@
       if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
       if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
+      tags.push(`<span class="st-tag${(sel.revivesUsed || 0) >= 2 ? " bad" : ""}">REV ${sel.revivesUsed || 0}/2</span>`);
       if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
       if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
       document.getElementById("act-status").innerHTML = tags.join("");
@@ -2256,7 +2295,7 @@
       const bAtk = document.getElementById("btn-atk"), bNad = document.getElementById("btn-nade"), bItm = document.getElementById("btn-itm");
       bAtk.textContent = sel.isFeral ? "[1] Bite / Dash" : "[1] Shoot / Hit"; bAtk.disabled = !human || !sel.canAttack;
       if (sel.isFeral) { bNad.textContent = sel.barkUsed ? `[2] ${sel.vocal} (USED)` : `[2] ${sel.vocal}`; bNad.style.background = sel.colHex; bNad.style.color = "#080807"; bNad.disabled = !human || sel.barkUsed; }
-      else { bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black")) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0; }
+      else { const _nCd = sel.nadeCooldown || 0; bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : _nCd > 0 ? `[2] ${sel.nade.name} (CD:${_nCd})` : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0 && _nCd === 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black") && _nCd === 0) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0 || _nCd > 0; }
       const hasAny = sel.items.some((it, i) => it && sel.itemUses[i] > 0), adjDown = units.some((a) => a.side === sel.side && a.downed > 0 && !a.looted && hexDist(sel.col, sel.row, a.col, a.row) <= 1);
       bItm.textContent = adjDown ? "[3] Revive Pal" : (hasAny ? "[3] Use Item" : "[3] No Items"); bItm.disabled = !human || !sel.canItem || (!hasAny && !adjDown);
     }
@@ -2574,8 +2613,8 @@ function updateFps(tNow) {
     else if (sel.isFeral && sel.canAttack) doAttack(sel, col, row, mode === "net");
   }
   function enterOverwatch(u) {
-    if (!u || u.hp <= 0 || u.isFeral || !u.hasOverwatch || !u.canAttack) return;
-    u.overwatch = true; u.canAttack = false; u.canMoveOrNade = false;
+    if (!u || u.hp <= 0 || u.isFeral || !u.hasOverwatch || !u.canAttack || (u.owCooldown || 0) > 0) return;
+    u.overwatch = true; u.owCooldown = 4; u.canAttack = false; u.canMoveOrNade = false;
     if ((u.pose || "standing") === "standing") { u.pose = "crouching"; u.poseHeight = 4; }
     addFloat(u.col, u.row, "OVERWATCH!", "#21cbc2");
     pushFeed(`${u.name} locks down on OVERWATCH (${POSE_DEFS[u.pose].label}).`, "#21cbc2");
@@ -2952,7 +2991,7 @@ function updateFps(tNow) {
     for (let i = 0; i < crawl.party.length; i++) {
       const orig = crawl.party[i], u = units.find((x) => x.side === 0 && x.partyIdx === i);
       if (!u) { nextP.push(orig); continue; }
-      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac; orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo; orig.resists = cloneObj(u.resists); if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; nextP.push(orig); }
+      if (u.hp > 0 || (u.downed > 0 && !u.looted && won)) { if (won) grantXp(u, 30); orig.hp = u.hp > 0 ? Math.min(u.maxHp, u.hp + (won ? 4 : 0)) : 6; orig.maxHp = u.maxHp; orig.level = u.level; orig.xp = u.xp; orig.str = u.str; orig.dex = u.dex; orig.con = u.con; orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac; orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo; orig.resists = cloneObj(u.resists); if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; } orig.kills = u.kills || 0; orig.revivesUsed = u.revivesUsed || 0; nextP.push(orig); }
     }
     if (!nextP.length || (!won && activeGauntlet)) {
       crawl.party = []; saveCrawl(); triggerGameOver(activeGauntlet ? "Your squad was broken inside a warband gauntlet." : "Every fighter died in combat. No mercy respawn."); return;
@@ -3025,7 +3064,7 @@ function updateFps(tNow) {
     const _keepAuto = (newMode === "crawl") && autoCrawl;
     matchId++; stopAllBackgroundLoops(_keepAuto); purgeUnusedCaches(); squadComms = {}; combatLoop = W.createLoopTracker(8);
     mode = newMode; tracers = []; particles = []; floats = []; rings = []; if (FX) FX.clearFx();
-    gameOver = false; turn = 1; activeSide = 0; selItemIdx = 0; actionMode = "primary";
+    gameOver = false; turn = 1; activeSide = 0; stagnationRounds = 0; dmgThisRound = false; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
     const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
     const baseFac = FACTIONS.find((f) => f.id === cid) || FACTIONS[0], ordered = [baseFac].concat(FACTIONS.filter((f) => f.id !== baseFac.id).sort(() => Math.random() - 0.5)).slice(0, nFactions);
@@ -3643,7 +3682,7 @@ function updateFps(tNow) {
           orig.str = u.str; orig.dex = u.dex; orig.con = u.con;
           orig.skill = u.skill; orig.baseMove = u.baseMove; orig.ac = u.ac;
           orig.dmgBonus = u.dmgBonus || 0; orig.maxAmmo = u.maxAmmo;
-          orig.resists = cloneObj(u.resists); orig.kills = u.kills || 0;
+          orig.resists = cloneObj(u.resists); orig.kills = u.kills || 0; orig.revivesUsed = u.revivesUsed || 0;
           orig.items = u.items.map((it, idx) => (it && u.itemUses[idx] > 0 ? cloneObj(it) : null));
           if (u.isFeral) { orig.naturalAtk = u.naturalAtk; orig.barkPower = u.barkPower; }
           if ((orig.level || 1) > prevLv) {

@@ -307,7 +307,11 @@
     const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive";
     const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.6 : 1.8) : (smart ? 5.6 : 3.0);
     const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -11 : -22) : 0;
-    let sc = -Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * covMult) + exposedPen;
+        const _stag = stagnation || 0;
+    const _camp = campTurns || 0;
+    const stagPush = (_stag > 0 || _camp > 0) ? Math.max(0, 18 - distToFoe) * ((_stag * 0.65) + (_camp * 0.45)) : 0;
+    const campHoldPen = isCurTile ? -((_camp * 26) + (_stag * 18)) : 0;
+    let sc = stagPush + campHoldPen - Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;
