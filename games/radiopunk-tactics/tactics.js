@@ -2029,6 +2029,8 @@
     emitCombatSound(u.col, u.row, 14, u.side);
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
+    const _isHook = u.weapon && (/breaching_hook|climbing_leash/i.test(String(u.weapon.id || "")) || /breaching hook|climbing leash/i.test(String(u.weapon.display_name || "")));
+    if (d > 1 && !_isHook && (u.jamTurns || 0) > 0) { addFloat(u.col, u.row, "GUN JAMMED!", "#ff9b3b"); return; }
     const _badWx = !!(curWeather && (curWeather.isWet || curWeather.isSnow || curWeather.id === "sandstorm"));
     const _jamChance = (_badWx ? 0.08 : 0.02) + (u.weapon?.flaw?.jamAdd || 0);
     if (d > 1 && !_isHook && Math.random() < _jamChance) {
@@ -2047,7 +2049,6 @@
     if (_rS) _rS.row.shots += _sCnt;
     simRecWeapon(u.weapon.display_name, "shots", _sCnt);
 
-    const _isHook = u.weapon && (/breaching_hook|climbing_leash/i.test(String(u.weapon.id || "")) || /breaching hook|climbing leash/i.test(String(u.weapon.display_name || "")));
     if (_isHook && d <= Math.min(10, calcEffMaxRange(u, tAt(tc, tr).z)) && hasLoS(u.col, u.row, tc, tr)) {
       u.canAttack = false; simRecWeapon(u.weapon.display_name, "shots", 1);
       if (tgt && tgt.side !== u.side) {
@@ -2378,7 +2379,7 @@
         if (!best) for (const nd of reach.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < bd) { bd = df; best = nd; } }
         if (best && (best.col !== u.col || best.row !== u.row)) doMove(u, best.col, best.row, false, false);
       }
-      if (u.canAttack) {
+      if (u.canAttack && (u.jamTurns || 0) === 0) {
         const adj = foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1);
         if (adj) doAttack(u, adj.col, adj.row, false);
         else { const dr = Math.max(5, Math.round(u.baseMove * 0.65)), dashR = getReach(u, dr); let db = null, dd = hexDist(u.col, u.row, tgt.col, tgt.row); for (const nd of dashR.list) { const df = hexDist(nd.col, nd.row, tgt.col, tgt.row); if (df < dd) { dd = df; db = nd; } } if (db) doMove(u, db.col, db.row, false, true); }
