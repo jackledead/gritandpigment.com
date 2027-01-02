@@ -246,6 +246,7 @@
       "js/weather_hexflower.js",
       "js/chatter.js",
       "js/tick_director.js",
+      "js/tooltips.js",
       "tactics.js"
     );
 

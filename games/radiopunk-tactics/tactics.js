@@ -46,6 +46,7 @@
       debugBadgeEl.id = "btn-dbg-log";
       debugBadgeEl.type = "button";
       debugBadgeEl.title = "Open verbose debug log / caught errors";
+      debugBadgeEl.setAttribute("data-tip", "ui_log");
       debugBadgeEl.style.cssText = "padding:3px 6px;font-size:9px;box-shadow:none;";
       updateDebugBadge();
       const sideBtn = document.getElementById("btn-side-toggle");
@@ -105,6 +106,7 @@
   const WX = window.RPTWeather;
   const CH = window.RPTChatter;
   const TD = window.RPTTick;
+  const TT = window.RPTTooltips;
 
     const BOOT = window.RPT_BOOT_PROFILE || null;
   const IS_LOW_SPEC = window.RPT_BOOT_PROFILE ? (window.RPT_BOOT_PROFILE.capTier >= 2) : false;
@@ -2625,6 +2627,44 @@
     snappedTarget = best;
     return best;
   }
+  function buildItemTipBody(it) {
+    if (!it) return "Empty slot.";
+    if (it.color) return `${it.desc || "Tactical grenade."} (1-turn arm cooldown).`;
+    const parts = [];
+    if (it.damage) parts.push(`DMG ${it.damage}`);
+    if (it.role === "sniper" || it.role === "gun") parts.push(`Range ${getWeaponClassRange(it)}`);
+    else if (it.range && it.range > 1) parts.push(`Range ${it.range}`);
+    if (it.knockback) parts.push("Knockback");
+    if (it.flaw) parts.push(`Flaw: ${it.flaw.label}`);
+    if (it.description) parts.push(it.description);
+    return parts.join(" | ") || "Field equipment.";
+  }
+  function buildCanvasHoverTip() {
+    if (!hover || !tiles.length || !inB(hover.col, hover.row)) return null;
+    const t = tAt(hover.col, hover.row);
+    const u = unitAt(hover.col, hover.row);
+    if (u) {
+      const pDef = getPoseDef(u);
+      const tp = u.thermalPref || 0;
+      const thTxt = Math.abs(tp) >= 20 ? (tp > 0 ? `Pyro +${tp}` : `Frost ${tp}`) : "Thermal 0";
+      const crTxt = u.crushName ? ` | Crush: ${u.crushName.split(" ")[0]}` : "";
+      const wTxt = u.isFeral ? (u.naturalAtk?.display_name || "Feral") : `${u.weapon ? u.weapon.display_name : "Unarmed"}${u.weapon?.flaw ? " [" + u.weapon.flaw.label + "]" : ""}`;
+      return {
+        title: `${u.name} (${u.facName})`,
+        tag: `LV ${u.level || 1}`,
+        body: `${u.species}, ${u.personality}. HP ${u.hp}/${u.maxHp}, AC ${u.ac}, ${pDef.label} ${pDef.height}/7, REV ${u.revivesUsed || 0}/2, ${thTxt}${crTxt}. Gear: ${wTxt}.`
+      };
+    }
+    const mp = TILE_PROPS[t.mat] || TILE_PROPS.concrete;
+    const names = ["Ground", "Wall", "Vaster Crate (+4/+5 AC)", "Explosive Drum", "Acid Pool", "Ramp", "Loot Cache", "Deep Water", "Rubble", "Wrecked Car (2x2 Boom)", "Tall Tree", "Steel Ladder (6Z fast)", "Climbable Tree Trunk", "Door (blocks LoS shut, OW on open)"];
+    const lbl = t.bridge ? "Skywalk Bridge" : (t.ziplineTo ? "Zipline Anchor" : (names[t.kind] || mp.label));
+    const dropTxt = (t.droppedLoot && t.droppedLoot.length) ? ` Loot on hex: ${t.droppedLoot.map((x) => x.display_name || x.name).join(", ")}.` : "";
+    return {
+      title: `${lbl} (${hover.col},${hover.row})`,
+      tag: `Z${t.z}`,
+      body: `Material: ${mp.label} (Move Cost ${t.moveCost || 1}${t.puddle ? ", Wet Puddle" : ""}). Fog ${t.fog || 0}/7, Dark ${t.dark || 0}/7. Fire smoke factor: +${mp.fireFog} fog.${dropTxt}`
+    };
+  }
   function refreshUI() {
     if (simActive) return;
     const sel = getActiveUnit(), human = isHumanTurn();
@@ -2672,30 +2712,30 @@
       const imgEl = document.getElementById("act-img"); imgEl.src = sel.sprite || ""; imgEl.style.display = sel.sprite ? "block" : "none";
       document.getElementById("act-name").textContent = sel.name;
       document.getElementById("act-sub").textContent = `${sel.species} · LV ${sel.level || 1}${sel.isBoss ? " BOSS" : ""} · ${sel.personality}`;
-      const facEl = document.getElementById("act-fac"); const _afIcon = sel.facIcon || getFacIcon(sel.facId); facEl.innerHTML = `${_afIcon ? `<img class="fac-badge-xs" src="${esc(_afIcon)}" alt="" />` : ""}${esc(sel.facName)}`; facEl.style.background = sel.colHex;
+      const facEl = document.getElementById("act-fac"); const _fidTip = N && N.normalizeFacId ? N.normalizeFacId(sel.facId) : sel.facId; facEl.setAttribute("data-tip", "fac_" + _fidTip); const _afIcon = sel.facIcon || getFacIcon(sel.facId); facEl.innerHTML = `${_afIcon ? `<img class="fac-badge-xs" src="${esc(_afIcon)}" alt="" />` : ""}${esc(sel.facName)}`; facEl.style.background = sel.colHex;
       document.getElementById("act-hp-fill").style.width = `${clamp((sel.hp / sel.maxHp) * 100, 0, 100)}%`;
       document.getElementById("act-hp-txt").textContent = `HP ${sel.hp}/${sel.maxHp}`;
       document.getElementById("act-elev").textContent = `Z${tAt(sel.col, sel.row).z}`;
       document.getElementById("act-xp").textContent = `${sel.xp || 0}/${xpNeededForNextLevel(sel.level || 1)} XP`;
-      const _pDef = getPoseDef(sel); document.getElementById("act-stats").innerHTML = `<span class="st-tag">STR ${sel.str}</span><span class="st-tag">DEX ${sel.dex}</span><span class="st-tag">CON ${sel.con}</span><span class="st-tag">AC ${Math.max(4, sel.ac + sel.acBuff - sel.acDebuff + _pDef.ac)}</span>${sel.isFeral ? "" : `<button type="button" id="btn-pose-chip" class="pose-chip${_pDef.height <= 2 ? " is-prone" : _pDef.height <= 4 ? " is-low" : ""}" title="Cycle pose [P]">${_pDef.label} ${_pDef.height}/7</button>`}`; const _tPref = sel.thermalPref || 0; if (Math.abs(_tPref) >= 20) { const _tpEl = document.createElement("span"); _tpEl.className = "st-tag"; _tpEl.style.background = _tPref > 0 ? "#ff9b3b" : "#89d4ff"; _tpEl.textContent = _tPref > 0 ? `PYRO +${_tPref}` : `FROST ${_tPref}`; document.getElementById("act-stats").appendChild(_tpEl); }
+      const _pDef = getPoseDef(sel); document.getElementById("act-stats").innerHTML = `<span class="st-tag" data-tip="stat_str">STR ${sel.str}</span><span class="st-tag" data-tip="stat_dex">DEX ${sel.dex}</span><span class="st-tag" data-tip="stat_con">CON ${sel.con}</span><span class="st-tag" data-tip="stat_ac">AC ${Math.max(4, sel.ac + sel.acBuff - sel.acDebuff + _pDef.ac)}</span>${sel.isFeral ? "" : `<button type="button" id="btn-pose-chip" data-tip="pose_${_pDef.id}" class="pose-chip${_pDef.height <= 2 ? " is-prone" : _pDef.height <= 4 ? " is-low" : ""}" title="Cycle pose [P]">${_pDef.label} ${_pDef.height}/7</button>`}`; const _tPref = sel.thermalPref || 0; if (Math.abs(_tPref) >= 20) { const _tpEl = document.createElement("span"); _tpEl.className = "st-tag"; _tpEl.style.background = _tPref > 0 ? "#ff9b3b" : "#89d4ff"; _tpEl.textContent = _tPref > 0 ? `PYRO +${_tPref}` : `FROST ${_tPref}`; _tpEl.setAttribute("data-tip", _tPref > 0 ? "therm_pyro" : "therm_frost"); document.getElementById("act-stats").appendChild(_tpEl); }
       document.getElementById("btn-pose-chip")?.addEventListener("click", () => { if (isHumanTurn()) cycleUnitPose(sel); });
       const tags = [];
-      if (sel.aimBuff > 0) tags.push(`<span class="st-tag good">+${sel.aimBuff * 5}% AIM</span>`);
-      if (sel.aimDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.aimDebuff * 5}% AIM</span>`);
-      if (sel.acBuff > 0) tags.push(`<span class="st-tag good">+${sel.acBuff} AC</span>`);
-      if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
-      if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
-      if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
-      if (sel.jamTurns > 0) tags.push(`<span class="st-tag bad">JAMMED (${sel.jamTurns}T)</span>`);
-      if (sel.legCrippled > 0) tags.push(`<span class="st-tag bad">LEG CRIPPLE</span>`);
-      if (sel.armCrippled > 0) tags.push(`<span class="st-tag bad">ARM NO-NADE</span>`);
-      tags.push(`<span class="st-tag${(sel.revivesUsed || 0) >= 2 ? " bad" : ""}">REV ${sel.revivesUsed || 0}/2</span>`);
-      if (sel.crushName) { const _cd = getCrushDist(sel); tags.push(`<span class="st-tag${_cd <= 2 ? " good" : ""}">&lt;3 ${esc(sel.crushName.split(" ")[0])}${_cd <= 2 ? " (+)" : ""}</span>`); }
-      if (sel.adrenalTurns > 0) tags.push(`<span class="st-tag good">${sel.adrenalMode === "fight" ? "FIGHT" : "FLIGHT"} SURGE</span>`);
-      if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
-      if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
+      if (sel.aimBuff > 0) tags.push(`<span class="st-tag good" data-tip="st_aim_up">+${sel.aimBuff * 5}% AIM</span>`);
+      if (sel.aimDebuff > 0) tags.push(`<span class="st-tag bad" data-tip="st_aim_dn">-${sel.aimDebuff * 5}% AIM</span>`);
+      if (sel.acBuff > 0) tags.push(`<span class="st-tag good" data-tip="st_ac_up">+${sel.acBuff} AC</span>`);
+      if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad" data-tip="st_ac_dn">-${sel.acDebuff} AC</span>`);
+      if (sel.poison > 0) tags.push(`<span class="st-tag bad" data-tip="st_poison">POISON ${sel.poison}T</span>`);
+      if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad" data-tip="st_scared">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
+      if (sel.jamTurns > 0) tags.push(`<span class="st-tag bad" data-tip="st_jam">JAMMED (${sel.jamTurns}T)</span>`);
+      if (sel.legCrippled > 0) tags.push(`<span class="st-tag bad" data-tip="st_leg">LEG CRIPPLE</span>`);
+      if (sel.armCrippled > 0) tags.push(`<span class="st-tag bad" data-tip="st_arm">ARM NO-NADE</span>`);
+      tags.push(`<span class="st-tag${(sel.revivesUsed || 0) >= 2 ? " bad" : ""}" data-tip="stat_rev">REV ${sel.revivesUsed || 0}/2</span>`);
+      if (sel.crushName) { const _cd = getCrushDist(sel); tags.push(`<span class="st-tag${_cd <= 2 ? " good" : ""}" data-tip="st_crush">&lt;3 ${esc(sel.crushName.split(" ")[0])}${_cd <= 2 ? " (+)" : ""}</span>`); }
+      if (sel.adrenalTurns > 0) tags.push(`<span class="st-tag good" data-tip="${sel.adrenalMode === "fight" ? "st_fight" : "st_flight"}">${sel.adrenalMode === "fight" ? "FIGHT" : "FLIGHT"} SURGE</span>`);
+      if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good" data-tip="st_dmg">+${sel.dmgBonus} DMG</span>`);
+      if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag" data-tip="res_${rk.toLowerCase().slice(0, 4)}">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
       document.getElementById("act-status").innerHTML = tags.join("");
-      const gl = (it, x) => `<div class="gear-line">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "Unarmed")} ${x || ""}</span></div>`;
+      const gl = (it, x) => `<div class="gear-line" data-tip-title="${esc(it?.display_name || "Unarmed")}" data-tip-tag="${esc(it?.role || "GEAR")}" data-tip-body="${esc(buildItemTipBody(it))}">${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it?.display_name || "Unarmed")} ${x || ""}</span></div>`;
       if (sel.isFeral) {
         document.getElementById("act-gear").innerHTML = gl(sel.naturalAtk, `(${sel.naturalAtk.damage} dmg)`) + `<div class="gear-line"><span>${esc(sel.vocal)}: -${sel.barkPower} AC (7 hex)</span></div>`;
         document.getElementById("act-items-bar").innerHTML = "";
@@ -2703,7 +2743,7 @@
         document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})${sel.weapon.flaw ? ` [${sel.weapon.flaw.label}]` : ""}` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage + (sel.dmgBonus || 0)} dmg)` : "");
         document.getElementById("act-items-bar").innerHTML = sel.items.map((it, idx) => {
           const ok = it && sel.itemUses[idx] > 0;
-          return `<button type="button" class="itm-slot${idx === selItemIdx ? " sel" : ""}" data-islot="${idx}" ${!ok ? "disabled" : ""}>${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it ? N.shortItemLabel(it.display_name) : "Empty")}</span></button>`;
+          return `<button type="button" class="itm-slot${idx === selItemIdx ? " sel" : ""}" data-islot="${idx}" data-tip-title="${esc(it ? (it.display_name || it.name) : "Empty Slot")}" data-tip-tag="${esc(it ? (it.role || "ITEM") : "")}" data-tip-body="${esc(buildItemTipBody(it))}" ${!ok ? "disabled" : ""}>${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it ? N.shortItemLabel(it.display_name) : "Empty")}</span></button>`;
         }).join("");
         document.querySelectorAll("[data-islot]").forEach((b) => { b.onclick = () => { selItemIdx = Number(b.dataset.islot); setActionMode("item"); refreshUI(); }; });
       }
@@ -2711,7 +2751,8 @@
       const bAtk = document.getElementById("btn-atk"), bNad = document.getElementById("btn-nade"), bItm = document.getElementById("btn-itm");
       bAtk.textContent = sel.isFeral ? "[1] Bite / Dash" : "[1] Shoot / Hit"; bAtk.disabled = !human || !sel.canAttack;
       if (sel.isFeral) { bNad.textContent = sel.barkUsed ? `[2] ${sel.vocal} (USED)` : `[2] ${sel.vocal}`; bNad.style.background = sel.colHex; bNad.style.color = "#080807"; bNad.disabled = !human || sel.barkUsed; }
-      else { const _nCd = sel.nadeCooldown || 0; bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : _nCd > 0 ? `[2] ${sel.nade.name} (CD:${_nCd})` : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0 && _nCd === 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black") && _nCd === 0) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0 || _nCd > 0; }
+      else { const _nCd = sel.nadeCooldown || 0; bNad.textContent = (!sel.nade || sel.nadeUses <= 0) ? "[2] No Nade" : _nCd > 0 ? `[2] ${sel.nade.name} (CD:${_nCd})` : `[2] ${sel.nade.name} (${sel.nadeUses})`; bNad.style.background = (sel.nade && sel.nadeUses > 0 && _nCd === 0) ? sel.nade.hex : ""; bNad.style.color = (sel.nade && (sel.nade.color === "red" || sel.nade.color === "black") && _nCd === 0) ? "#fff" : "#080807"; bNad.disabled = !human || !sel.canMoveOrNade || !sel.nade || sel.nadeUses <= 0 || _nCd > 0;
+      bNad.setAttribute("data-tip", sel.nade ? ("nade_" + sel.nade.color) : "act_nade"); }
       const hasAny = sel.items.some((it, i) => it && sel.itemUses[i] > 0), adjDown = units.some((a) => a.side === sel.side && a.downed > 0 && !a.looted && hexDist(sel.col, sel.row, a.col, a.row) <= 1);
       bItm.textContent = adjDown ? "[3] Revive Pal" : (hasAny ? "[3] Use Item" : "[3] No Items"); bItm.disabled = !human || !sel.canItem || (!hasAny && !adjDown);
     }
@@ -2721,7 +2762,7 @@
     document.getElementById("alive-count").textContent = `${units.filter((u) => u.hp > 0).length} UP`;
     document.getElementById("roster").innerHTML = units.map((u) => {
       const dead = u.hp <= 0 && u.downed <= 0, ic = u.sprite ? `<img src="${esc(u.sprite)}" alt="" />` : `<div style="width:32px;height:32px;background:${u.colHex};"></div>`;
-      return `<div class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(u.facIcon || getFacIcon(u.facId)) ? `<img class="fac-badge-xs" src="${esc(u.facIcon || getFacIcon(u.facId))}" alt="" />` : ""}${u.id === selId ? "> " : ""}${esc(u.name)}${u.looted ? " [X]" : ""}</div><div style="font-size:9px;color:#ccc;">${dead ? (u.looted ? "LOOTED" : "DEAD") : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · LV${u.level || 1}`}</div></div></div>`;
+      return `<div data-tip="roster_unit" class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(u.facIcon || getFacIcon(u.facId)) ? `<img class="fac-badge-xs" src="${esc(u.facIcon || getFacIcon(u.facId))}" alt="" />` : ""}${u.id === selId ? "> " : ""}${esc(u.name)}${u.looted ? " [X]" : ""}</div><div style="font-size:9px;color:#ccc;">${dead ? (u.looted ? "LOOTED" : "DEAD") : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · LV${u.level || 1}`}</div></div></div>`;
     }).join("");
     document.querySelectorAll("[data-uid]").forEach((r) => { r.onclick = () => { const u = units.find((x) => x.id === r.dataset.uid); if (u && (u.hp > 0 || u.downed > 0)) { if (u.side === activeSide && u.hp > 0) { selId = u.id; selItemIdx = 0; invalidateReach(); } focusTile(u.col, u.row); refreshUI(); markDirty(); } }; });
     document.getElementById("m-resume").style.display = tiles.length && !gameOver ? "inline-block" : "none";
@@ -3130,7 +3171,7 @@ function updateFps(tNow) {
     }
     lastPtr = { x: e.clientX, y: e.clientY };
     const nh = pickHexAtScreen(e.clientX - r.left, e.clientY - r.top);
-    if ((nh?.col !== hover?.col) || (nh?.row !== hover?.row)) { hover = nh; updateHoverMsg(); markDirty(); }
+    if ((nh?.col !== hover?.col) || (nh?.row !== hover?.row)) { hover = nh; updateHoverMsg(); if (TT && !isDragging) TT.scheduleCanvasTip(e.clientX, e.clientY, buildCanvasHoverTip); markDirty(); } else if (TT && isDragging) TT.hideTip();
   });
   const endPtr = (e) => {
     activePtrs.delete(e.pointerId);
@@ -3140,6 +3181,7 @@ function updateFps(tNow) {
     }
   };
   cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+  cv.addEventListener("pointerleave", () => { if (TT) TT.hideTip(); });
   cv.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY > 0 ? 0.9 : 1.1)); }, { passive: false });
 
   // Double-Confirm Possess Squad
@@ -3449,7 +3491,7 @@ function updateFps(tNow) {
     document.getElementById("shop-creds").textContent = `${crawl.creds} V`;
     document.getElementById("shop-buy").innerHTML = shopStock.map((it, i) => {
       const cost = clamp(Math.round(itemVal(it) * 0.8), 10, 120);
-      return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}${it.damage ? ` · ${it.damage} dmg` : ""}</div></div><button class="act" data-buy="${i}" data-cost="${cost}" ${crawl.creds < cost ? "disabled" : ""} type="button">${cost} V</button></div>`;
+      return `<div class="shop-row" data-tip-title="${esc(it.display_name || it.name)}" data-tip-body="${esc(buildItemTipBody(it))}">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}${it.damage ? ` · ${it.damage} dmg` : ""}</div></div><button class="act" data-buy="${i}" data-cost="${cost}" ${crawl.creds < cost ? "disabled" : ""} type="button">${cost} V</button></div>`;
     }).join("") || '<div style="color:#888;padding:8px;">Sold out!</div>';
     document.querySelectorAll("[data-buy]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.buy), cost = Number(b.dataset.cost), it = shopStock[i]; if (!it || crawl.creds < cost) return; crawl.creds -= cost; crawl.stash.push(cloneObj(it)); shopStock.splice(i, 1); beep(520, 0.08, "sine"); saveCrawl(); refreshWorldUI(); renderShop(); if (it.role !== "resource") { document.getElementById("be-msg").textContent = `You bought ${it.display_name || it.name}. Equip it in Squad Loadout now?`; document.getElementById("buy-equip-ov").classList.remove("hidden"); } }; });
     document.getElementById("shop-stash-sell").innerHTML = crawl.stash.map((it, i) => { const val = Math.max(5, Math.round(itemVal(it) * 0.5)); return `<div class="shop-row">${it.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<div style="flex:1;min-width:0;"><strong>${esc(it.display_name || it.name)}</strong><div style="font-size:9px;color:#bbb;">${esc(it.color ? "grenade" : it.role)}</div></div><button data-sell="${i}" data-val="${val}" type="button">Sell +${val} V</button></div>`; }).join("") || '<div style="color:#888;padding:8px;">Stash empty. Unequip gear in Loadout to sell.</div>';

@@ -12,25 +12,25 @@
 <body>
   <header class="top">
     <strong class="brand">RADIOPUNK TACTICS</strong>
-    <button id="btn-menu" type="button">Menu</button>
-    <button id="btn-world-toggle" type="button" style="display:none;background:var(--ochre);">World Map</button>
-    <button id="btn-possess" type="button">Possess Squad</button>
+    <button id="btn-menu" data-tip="ui_menu" type="button">Menu</button>
+    <button id="btn-world-toggle" data-tip="ui_world" type="button" style="display:none;background:var(--ochre);">World Map</button>
+    <button id="btn-possess" data-tip="ui_possess" type="button">Possess Squad</button>
     <div class="cam-btns">
-      <button id="btn-zoom-out" type="button" title="Zoom Out (-)">-</button>
-      <button id="btn-zoom-reset" type="button" title="Reset Zoom (0)">100%</button>
-      <button id="btn-zoom-in" type="button" title="Zoom In (+)">+</button>
-      <button id="btn-cam-center" type="button" title="Center on active unit (C)">Center</button>
-      <button id="btn-z-down" type="button" title="Slice view down ([)">Z-</button>
-      <button id="btn-z-label" type="button" title="Click to show all Z-levels">Z:ALL</button>
-      <button id="btn-z-up" type="button" title="Slice view up (])">Z+</button>
+      <button id="btn-zoom-out" data-tip="ui_zoom_out" type="button" title="Zoom Out (-)">-</button>
+      <button id="btn-zoom-reset" data-tip="ui_zoom_reset" type="button" title="Reset Zoom (0)">100%</button>
+      <button id="btn-zoom-in" data-tip="ui_zoom_in" type="button" title="Zoom In (+)">+</button>
+      <button id="btn-cam-center" data-tip="ui_center" type="button" title="Center on active unit (C)">Center</button>
+      <button id="btn-z-down" data-tip="ui_z_down" type="button" title="Slice view down ([)">Z-</button>
+      <button id="btn-z-label" data-tip="ui_z_label" type="button" title="Click to show all Z-levels">Z:ALL</button>
+      <button id="btn-z-up" data-tip="ui_z_up" type="button" title="Slice view up (])">Z+</button>
     </div>
-    <button id="btn-timescale" type="button" title="Cycle game speed: 0.5x, 1x, 2x, 3x">1x</button>
-    <button id="btn-fps" type="button" title="Click to cycle: Auto -> Pi Low -> Potato 64px (32-color) -> Full">FPS --</button>
+    <button id="btn-timescale" data-tip="ui_timescale" type="button" title="Cycle game speed: 0.5x, 1x, 2x, 3x">1x</button>
+    <button id="btn-fps" data-tip="ui_fps" type="button" title="Click to cycle: Auto -> Pi Low -> Potato 64px (32-color) -> Full">FPS --</button>
     <button id="btn-side-toggle" type="button">Unit</button>
-    <span id="time-pill" class="wc-stat" style="display:none;color:var(--ochre);">14:00</span>
-    <span id="weather-pill" class="wc-stat" style="display:none;color:var(--cyan);">CLEAR</span>
+    <span id="time-pill" data-tip="ui_time" class="wc-stat" style="display:none;color:var(--ochre);">14:00</span>
+    <span id="weather-pill" data-tip="ui_weather" class="wc-stat" style="display:none;color:var(--cyan);">CLEAR</span>
     <span id="mp-timer-pill">TIMER 40s</span>
-    <span id="turn-banner" class="turn-badge">TURN 1</span>
+    <span id="turn-banner" data-tip="ui_turn" class="turn-badge">TURN 1</span>
   </header>
 
   <div class="main">
@@ -59,7 +59,7 @@
         </div>
       </div>
       <div class="bot-strip">
-        <span id="think-pill">d6=3</span>
+        <span id="think-pill" data-tip="ui_think">d6=3</span>
         <span id="bot-msg">Hold Space or Middle-Mouse to pan. Wheel to zoom. Tab switches units.</span>
         <button id="btn-skip-tut" type="button" style="display:none;background:var(--cyan);">Exit Tutorial</button>
       </div>
@@ -74,7 +74,7 @@
           <div id="act-fac" class="act-fac">Ready</div>
           <div class="hp-track"><div id="act-hp-fill" class="hp-fill" style="width:100%;"></div></div>
           <div class="act-meta">
-            <span id="act-hp-txt">HP 0/0</span> &middot; <span id="act-elev">Z0</span> &middot; <span id="act-xp">0/100 XP</span>
+            <span id="act-hp-txt">HP 0/0</span> &middot; <span id="act-elev" data-tip="stat_elev">Z0</span> &middot; <span id="act-xp" data-tip="stat_xp">0/100 XP</span>
           </div>
         </div>
         <div id="act-stats" class="act-status"></div>
@@ -86,19 +86,19 @@
       <div class="box">
         <div class="box-head"><span>ACTIONS</span><span id="act-ap-label">3 LEFT</span></div>
         <div class="pips">
-          <div id="pip-mov" class="pip on">MOV / NADE</div>
-          <div id="pip-atk" class="pip on">SHOOT / HIT</div>
-          <div id="pip-itm" class="pip on">ITEM / REV</div>
+          <div id="pip-mov" data-tip="pip_mov" class="pip on">MOV / NADE</div>
+          <div id="pip-atk" data-tip="pip_atk" class="pip on">SHOOT / HIT</div>
+          <div id="pip-itm" data-tip="pip_itm" class="pip on">ITEM / REV</div>
         </div>
         <div class="act-grid">
-          <button class="act on" id="btn-atk" data-act="primary" type="button">[1] Shoot / Hit</button>
-          <button class="act" id="btn-nade" data-act="nade" type="button">[2] Grenade</button>
-          <button class="act" id="btn-itm" data-act="item" type="button">[3] Item / Rev</button>
-          <button id="btn-overwatch" type="button" title="Spend turn to watch & auto-shoot moving foes [O]">[O] Overwatch</button>
-          <button id="btn-snap-toggle" type="button" title="Toggle auto target-snap highlight">SNAP: ON</button>
-          <button id="btn-aim-part" type="button" title="Called Shot body part [B]">AIM: BODY</button>
-          <button id="btn-tab" type="button">[TAB] Next</button>
-          <button id="btn-end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[E] End Turn</button>
+          <button class="act on" id="btn-atk" data-tip="act_primary" data-act="primary" type="button">[1] Shoot / Hit</button>
+          <button class="act" id="btn-nade" data-tip="act_nade" data-act="nade" type="button">[2] Grenade</button>
+          <button class="act" id="btn-itm" data-tip="act_item" data-act="item" type="button">[3] Item / Rev</button>
+          <button id="btn-overwatch" data-tip="act_ow" type="button" title="Spend turn to watch & auto-shoot moving foes [O]">[O] Overwatch</button>
+          <button id="btn-snap-toggle" data-tip="act_snap" type="button" title="Toggle auto target-snap highlight">SNAP: ON</button>
+          <button id="btn-aim-part" data-tip="act_part" type="button" title="Called Shot body part [B]">AIM: BODY</button>
+          <button id="btn-tab" data-tip="act_tab" type="button">[TAB] Next</button>
+          <button id="btn-end" data-tip="act_end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[E] End Turn</button>
         </div>
       </div>
 
@@ -337,16 +337,16 @@
     <div class="world-wrap">
       <div class="wc-top">
         <strong style="color:var(--acid);">WORLD CRAWL</strong>
-        <span id="wc-goal-pill" class="wc-stat">Goal: Survive</span>
-        <span id="wc-day" class="wc-stat">Day 1 08:00</span>
-        <span id="wc-fuel" class="wc-stat">Fuel 12</span>
-        <span id="wc-food" class="wc-stat">Food 12</span>
-        <span id="wc-creds" class="wc-stat" style="color:var(--acid);">65 V</span>
-        <span id="wc-biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
-        <span id="wc-inside-pill" class="wc-stat">OUTSIDE</span>
-        <span id="wc-fac-pill" class="wc-stat" style="color:var(--ochre);">Independent</span>
-        <span id="wc-weather-pill" class="wc-stat" style="color:var(--cyan);">Clear 1019mb</span>
-        <button id="wc-btn-auto" type="button" style="background:var(--ochre);">Auto: OFF</button>
+        <span id="wc-goal-pill" data-tip="wc_goal" class="wc-stat">Goal: Survive</span>
+        <span id="wc-day" data-tip="wc_day" class="wc-stat">Day 1 08:00</span>
+        <span id="wc-fuel" data-tip="wc_fuel" class="wc-stat">Fuel 12</span>
+        <span id="wc-food" data-tip="wc_food" class="wc-stat">Food 12</span>
+        <span id="wc-creds" data-tip="wc_creds" class="wc-stat" style="color:var(--acid);">65 V</span>
+        <span id="wc-biome" data-tip="wc_biome" class="wc-stat" style="color:var(--cyan);">Shaft</span>
+        <span id="wc-inside-pill" data-tip="wc_walls" class="wc-stat">OUTSIDE</span>
+        <span id="wc-fac-pill" data-tip="wc_fac" class="wc-stat" style="color:var(--ochre);">Independent</span>
+        <span id="wc-weather-pill" data-tip="wc_weather" class="wc-stat" style="color:var(--cyan);">Clear 1019mb</span>
+        <button id="wc-btn-auto" data-tip="wc_auto" type="button" style="background:var(--ochre);">Auto: OFF</button>
         <button id="wc-btn-possess" type="button" style="display:none;background:var(--cyan);">Possess Squad</button>
         <button id="wc-btn-menu" type="button" style="margin-left:auto;">Menu</button>
       </div>
@@ -356,16 +356,16 @@
           <div class="box">
             <div class="box-head"><span id="wc-node-name">Start Highrise</span><span id="wc-node-tag">SAFE</span></div>
             <p id="wc-node-info" style="font-size:10px;line-height:1.45;color:#d6d0c1;margin-bottom:6px;">Click any glowing neighbor hex to travel.</p>
-            <div id="wc-claims-box" style="font-size:9px;color:var(--acid);border:1px solid #35372e;background:#10110e;padding:5px;margin-bottom:7px;line-height:1.4;">Unclaimed Wasteland</div>
+            <div id="wc-claims-box" data-tip="wc_claims" style="font-size:9px;color:var(--acid);border:1px solid #35372e;background:#10110e;padding:5px;margin-bottom:7px;line-height:1.4;">Unclaimed Wasteland</div>
             <div style="display:grid;gap:5px;">
-              <button id="wc-btn-enter" class="act" type="button">Take Contract Skirmish</button>
-              <button id="wc-btn-loadout" type="button" style="background:var(--cyan);">Squad Loadout &amp; Stash</button>
-              <button id="wc-btn-shop" type="button">Trade Gear &amp; Scrap</button>
-              <button id="wc-btn-hub" type="button" style="background:var(--ochre);">Fief / Garrison / Siege</button>
-              <button id="wc-btn-walls" type="button">Step Inside Walls</button>
-              <button id="wc-btn-recruit" type="button">Recruit Fighter (35 V)</button>
-              <button id="wc-btn-buy-sup" type="button">Buy +4 Fuel &amp; +4 Food (18 V)</button>
-              <button id="wc-btn-rest" type="button">Rest Party (2 Food, +10 HP)</button>
+              <button id="wc-btn-enter" data-tip="wc_enter" class="act" type="button">Take Contract Skirmish</button>
+              <button id="wc-btn-loadout" data-tip="wc_loadout" type="button" style="background:var(--cyan);">Squad Loadout &amp; Stash</button>
+              <button id="wc-btn-shop" data-tip="wc_shop" type="button">Trade Gear &amp; Scrap</button>
+              <button id="wc-btn-hub" data-tip="wc_hub" type="button" style="background:var(--ochre);">Fief / Garrison / Siege</button>
+              <button id="wc-btn-walls" data-tip="wc_step_w" type="button">Step Inside Walls</button>
+              <button id="wc-btn-recruit" data-tip="wc_recruit" type="button">Recruit Fighter (35 V)</button>
+              <button id="wc-btn-buy-sup" data-tip="wc_buysup" type="button">Buy +4 Fuel &amp; +4 Food (18 V)</button>
+              <button id="wc-btn-rest" data-tip="wc_rest" type="button">Rest Party (2 Food, +10 HP)</button>
             </div>
           </div>
           <div class="box" style="flex:1;overflow-y:auto;">
