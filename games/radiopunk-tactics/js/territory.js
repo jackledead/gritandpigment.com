@@ -29,14 +29,14 @@
     ruin_ex:  encodeURI(HB + "Markers/Jacklecha Tileset 2044.png"),
     skull:    encodeURI(HB + "Markers/Jacklecha Tileset 2096.png"),
     flags: {
-      firstman:   encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // blue flag
-      scavs:      encodeURI(HB + "Markers/Jacklecha Tileset 2151.png"), // white/bright flag
-      lurkers:    encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"), // green flag
-      vaster:     encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"), // red flag
-      frozen:     encodeURI(HB + "Markers/Jacklecha Tileset 2149.png"), // cold blue flag
-      modredites: encodeURI(HB + "Markers/Jacklecha Tileset 2096.png"), // skull marker
-      mutants:    encodeURI(HB + "Markers/Jacklecha Tileset 2148.png"),
-      saurians:   encodeURI(HB + "Markers/Jacklecha Tileset 2153.png"),
+      firstman:   "/games/radiopunk-tactics/assets/faction-ui/firstmans-icon.png",
+      scavs:      "/games/radiopunk-tactics/assets/faction-ui/scavs-icon.png",
+      lurkers:    "/games/radiopunk-tactics/assets/faction-ui/rotten-icon.png",
+      vaster:     "/games/radiopunk-tactics/assets/faction-ui/vaster-icon.png",
+      frozen:     "/games/radiopunk-tactics/assets/faction-ui/frozens-icon.png",
+      modredites: "/games/radiopunk-tactics/assets/faction-ui/mords-icon.png",
+      mutants:    "/games/radiopunk-tactics/assets/faction-ui/rotten-icon.png",
+      saurians:   "/games/radiopunk-tactics/assets/faction-ui/frozens-icon.png",
     },
   };
 
@@ -219,6 +219,8 @@
         wcCtx.fillStyle = "#080807"; wcCtx.fillRect(cx - 13, cy - 20, 26, 26);
         wcCtx.drawImage(im, cx - 12, cy - 19, 24, 24);
         wcCtx.strokeStyle = borderCol; wcCtx.lineWidth = 2.4; wcCtx.strokeRect(cx - 13, cy - 20, 26, 26);
+        const wFim = getImgFn ? getImgFn(SYMBOLS.flags[wb.facId] || "", false) : null;
+        if (wFim && wFim.complete && wFim.naturalWidth > 0) { wcCtx.fillStyle = "#080807"; wcCtx.fillRect(cx + 3, cy - 22, 13, 13); wcCtx.drawImage(wFim, cx + 4, cy - 21, 11, 11); }
       } else {
         const sim = getImgFn ? getImgFn(SYMBOLS.skull, false) : null;
         if (sim && sim.complete && sim.naturalWidth > 0) wcCtx.drawImage(sim, cx - 14, cy - 18, 28, 24);

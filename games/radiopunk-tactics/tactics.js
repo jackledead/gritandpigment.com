@@ -127,13 +127,22 @@
     { label: "Sprawl",   cols: 76, rows: 52, zoom: 0.80 },
   ];
 
+  const FACTION_ICONS = {
+    firstman:   "/games/radiopunk-tactics/assets/faction-ui/firstmans-icon.png",
+    scavs:      "/games/radiopunk-tactics/assets/faction-ui/scavs-icon.png",
+    lurkers:    "/games/radiopunk-tactics/assets/faction-ui/rotten-icon.png",
+    vaster:     "/games/radiopunk-tactics/assets/faction-ui/vaster-icon.png",
+    frozen:     "/games/radiopunk-tactics/assets/faction-ui/frozens-icon.png",
+    modredites: "/games/radiopunk-tactics/assets/faction-ui/mords-icon.png",
+  };
+  const getFacIcon = (facId) => FACTION_ICONS[N && N.normalizeFacId ? N.normalizeFacId(facId) : facId] || "";
   const FACTIONS = [
-    { id: "firstman",   name: "Firstman Remnants", col: "#21cbc2" },
-    { id: "scavs",      name: "Sea of Scavs",      col: "#d9ff3b" },
-    { id: "lurkers",    name: "Rotten Lurkers",    col: "#9a5bc4" },
-    { id: "vaster",     name: "Vaster Loyalists",  col: "#d82d22" },
-    { id: "frozen",     name: "Frozen Survivors",  col: "#7db7cf" },
-    { id: "modredites", name: "Modredites",        col: "#ff5c1a" },
+    { id: "firstman",   name: "Firstman Remnants", col: "#21cbc2", icon: FACTION_ICONS.firstman },
+    { id: "scavs",      name: "Sea of Scavs",      col: "#d9ff3b", icon: FACTION_ICONS.scavs },
+    { id: "lurkers",    name: "Rotten Lurkers",    col: "#9a5bc4", icon: FACTION_ICONS.lurkers },
+    { id: "vaster",     name: "Vaster Loyalists",  col: "#d82d22", icon: FACTION_ICONS.vaster },
+    { id: "frozen",     name: "Frozen Survivors",  col: "#7db7cf", icon: FACTION_ICONS.frozen },
+    { id: "modredites", name: "Modredites",        col: "#ff5c1a", icon: FACTION_ICONS.modredites },
   ];
 
   const COLOR_NADES = [
@@ -805,12 +814,12 @@
       const spot = findSpawnHex(bc, br, usedC);
       let prof = customList ? customList[i] : null;
       if (!prof) { let sp = N.pickFactionSprite ? N.pickFactionSprite(ROSTER, facObj.id, { isLeader: i === 0, usedSet: usedS }) : pick(pool); usedS.add(sp.img || sp.file); prof = buildMemberProfile(facObj.id, sp, avgLevel || 1, avgBudget || 100, usedN); }
-      getImg(prof.sprite, false);
+      getImg(prof.sprite, false); const _fIc = facObj.icon || getFacIcon(facObj.id); if (_fIc) getImg(_fIc, false);
       const p = hexCenterWorld(spot.col, spot.row, tAt(spot.col, spot.row).z);
       const itemSlots = (prof.items || [null, null, null]).slice(0, 3).map((it) => it ? cloneObj(it) : null);
       while (itemSlots.length < 3) itemSlots.push(null);
       const u = {
-        id: `${side}-${i}`, side, facName: facObj.name, colHex: facObj.col,
+        id: `${side}-${i}`, side, facId: facObj.id, facIcon: facObj.icon || getFacIcon(facObj.id), facName: facObj.name, colHex: facObj.col,
         name: prof.name, species: prof.species || "Survivor", isFeral: !!prof.isFeral, personality: prof.personality || "bold",
         vocal: prof.vocal || "BARK", barkPower: prof.barkPower || 2, barkUsed: false,
         naturalAtk: prof.naturalAtk ? cloneObj(prof.naturalAtk) : null, lootDrop: prof.lootDrop ? cloneObj(prof.lootDrop) : null,
@@ -1131,7 +1140,27 @@
     checkWin(); refreshMaybe();
   }
   function doMove(u, tc, tr, broadcast, isDash) {
+    const _useWalkAnim = !simActive && !window.RPT_POTATO_MODE && gfxTier < 3 && (u.col !== tc || u.row !== tr);
+    let _walkPts = [];
+    if (_useWalkAnim) {
+      const _r = (reachCache && reachCache.uid === u.id && reachCache.col === u.col && reachCache.row === u.row) ? reachCache : getReach(u, Math.max(u.moveRange, hexDist(u.col, u.row, tc, tr) + 2));
+      _walkPts = getWalkPath(_r, tc, tr);
+    }
     u.col = tc; u.row = tr;
+    if (_useWalkAnim && _walkPts.length >= 2) {
+      u.walkPath = _walkPts;
+      u.walkSeg = 0;
+      u.walkT = 0;
+      u.walkSpeed = isDash ? 0.24 : 0.14;
+      u.drawX = _walkPts[0].x;
+      u.drawY = _walkPts[0].y;
+      const _stepMs = Math.max(45, Math.round((isDash ? 95 : 145) / Math.max(0.25, timeScale)));
+      u._walkEndMs = performance.now() + (_walkPts.length - 1) * _stepMs;
+      markDirty();
+    } else {
+      u.walkPath = null;
+      u._walkEndMs = 0;
+    }
     if (isDash) { u.canAttack = false; u._simDashes = (u._simDashes || 0) + 1; } else { u.canMoveOrNade = false; u.movedThisTurn = true; }
     beep(isDash ? 390 : 310, 0.05, "triangle"); invalidateReach();
     const t = tAt(tc, tr);
@@ -1149,10 +1178,15 @@
   }
   function fireTracer(sc, sr, tc, tr, col, onImpact, projKind, arc) {
     if (simActive) { onImpact(); return; }
-    const a = hexCenterWorld(sc, sr, tAt(sc, sr).z), b = hexCenterWorld(tc, tr, tAt(tc, tr).z);
+    const _sh = unitAt(sc, sr);
+    const _delay = (_sh && _sh._walkEndMs && _sh._walkEndMs > performance.now()) ? Math.min(1400, _sh._walkEndMs - performance.now()) : 0;
+    const _spawn = () => {
+      const a = hexCenterWorld(sc, sr, tAt(sc, sr).z), b = hexCenterWorld(tc, tr, tAt(tc, tr).z);
     if (FX && projKind !== "firebomb" && gfxTier < 2) FX.emitSmokePuff(a.cx, a.cy - 12, gfxTier >= 2 || manualLow);
-    tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: arc ? 0.085 : 0.12, proj: projKind || "rifle", arc: !!arc, tick: 0, onImpact });
-    markDirty();
+      tracers.push({ matchId, x0: a.cx, y0: a.cy - 12, x1: b.cx, y1: b.cy - 10, col: col || "#d9ff3b", p: 0, speed: arc ? 0.085 : 0.12, proj: projKind || "rifle", arc: !!arc, tick: 0, onImpact });
+      markDirty();
+    };
+    if (_delay > 40) { const _mid = matchId; setTimeout(() => { if (_mid === matchId) _spawn(); }, _delay); } else _spawn();
   }
   function doAttack(u, tc, tr, broadcast, forcedRoll) {
     if (!u.canAttack) return;
@@ -1369,7 +1403,8 @@
       aiThinkEnd = 0; document.getElementById("think-pill")?.classList.remove("show");
       try { executeAiUnit(u, aiRoll); }
       catch (err) { dbgLog("ERR", `AI error (${u.name}): ${err.message}`, err.stack || ""); }
-      aiTimer = setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx + 1); }, tsWait(isSpectating() ? 780 : 300, 60));
+      const _wRem = (u._walkEndMs && u._walkEndMs > performance.now()) ? Math.min(1800, u._walkEndMs - performance.now() + 90) : 0;
+      aiTimer = setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx + 1); }, Math.max(_wRem, tsWait(isSpectating() ? 780 : 300, 60)));
     }, waitMs);
   }
 
@@ -1589,7 +1624,7 @@
       const imgEl = document.getElementById("act-img"); imgEl.src = sel.sprite || ""; imgEl.style.display = sel.sprite ? "block" : "none";
       document.getElementById("act-name").textContent = sel.name;
       document.getElementById("act-sub").textContent = `${sel.species} · LV ${sel.level || 1}${sel.isBoss ? " BOSS" : ""} · ${sel.personality}`;
-      const facEl = document.getElementById("act-fac"); facEl.textContent = sel.facName; facEl.style.background = sel.colHex;
+      const facEl = document.getElementById("act-fac"); const _afIcon = sel.facIcon || getFacIcon(sel.facId); facEl.innerHTML = `${_afIcon ? `<img class="fac-badge-xs" src="${esc(_afIcon)}" alt="" />` : ""}${esc(sel.facName)}`; facEl.style.background = sel.colHex;
       document.getElementById("act-hp-fill").style.width = `${clamp((sel.hp / sel.maxHp) * 100, 0, 100)}%`;
       document.getElementById("act-hp-txt").textContent = `HP ${sel.hp}/${sel.maxHp}`;
       document.getElementById("act-elev").textContent = `Z${tAt(sel.col, sel.row).z}`;
@@ -1630,7 +1665,7 @@
     document.getElementById("alive-count").textContent = `${units.filter((u) => u.hp > 0).length} UP`;
     document.getElementById("roster").innerHTML = units.map((u) => {
       const dead = u.hp <= 0 && u.downed <= 0, ic = u.sprite ? `<img src="${esc(u.sprite)}" alt="" />` : `<div style="width:32px;height:32px;background:${u.colHex};"></div>`;
-      return `<div class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.id === selId ? "▸ " : ""}${esc(u.name)}${u.looted ? " [X]" : ""}</div><div style="font-size:9px;color:#ccc;">${dead ? (u.looted ? "LOOTED" : "DEAD") : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · LV${u.level || 1}`}</div></div></div>`;
+      return `<div class="unit-row${u.id === selId ? " sel" : ""}${u.downed > 0 ? " down" : ""}${dead ? " dead" : ""}" data-uid="${u.id}">${ic}<div style="min-width:0;flex:1;"><div style="color:${u.colHex};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(u.facIcon || getFacIcon(u.facId)) ? `<img class="fac-badge-xs" src="${esc(u.facIcon || getFacIcon(u.facId))}" alt="" />` : ""}${u.id === selId ? "> " : ""}${esc(u.name)}${u.looted ? " [X]" : ""}</div><div style="font-size:9px;color:#ccc;">${dead ? (u.looted ? "LOOTED" : "DEAD") : u.downed > 0 ? `DOWN (${u.downed}t)` : `HP ${u.hp}/${u.maxHp} · LV${u.level || 1}`}</div></div></div>`;
     }).join("");
     document.querySelectorAll("[data-uid]").forEach((r) => { r.onclick = () => { const u = units.find((x) => x.id === r.dataset.uid); if (u && (u.hp > 0 || u.downed > 0)) { if (u.side === activeSide && u.hp > 0) { selId = u.id; selItemIdx = 0; invalidateReach(); } focusTile(u.col, u.row); refreshUI(); markDirty(); } }; });
     document.getElementById("m-resume").style.display = tiles.length && !gameOver ? "inline-block" : "none";
@@ -1666,18 +1701,70 @@ function updateFps(tNow) {
     pill.classList.toggle("low", isPotato || gfxTier >= 2);
   }
   function drawUnit(u, tNow) {
-    const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z), dx = pos.cx - u.drawX, dy = pos.cy - u.drawY, mv = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
-    if (gfxTier >= 3) { u.drawX = pos.cx; u.drawY = pos.cy; } else if (mv) { const _mvSp = Math.min(0.92, (gfxTier >= 2 ? 0.5 : 0.28) * timeScale); u.drawX += dx * _mvSp; u.drawY += dy * _mvSp; } else { u.drawX = pos.cx; u.drawY = pos.cy; }
-    const isSel = u.id === selId && u.hp > 0, bob = (isSel && gfxTier === 0 && !manualLow) ? Math.round(Math.sin(tNow * 0.007) * 2) : 0, x = Math.round(u.drawX), y = Math.round(u.drawY);
-    hexPath(ctx, x, y, isSel ? RX - 2 : RX - 4, isSel ? RY - 1 : RY - 3);
-    if (isSel) { ctx.fillStyle = "rgba(217,255,59,0.28)"; ctx.fill(); }
-    ctx.strokeStyle = isSel ? "#d9ff3b" : u.side === activeSide ? u.colHex : "rgba(0,0,0,0.5)"; ctx.lineWidth = isSel ? 2.8 : 1.5; ctx.stroke();
-    const sz = isSel ? 30 : 25, sy = y - sz + 7 + bob;
-    ctx.fillStyle = u.looted ? "#262626" : u.downed > 0 ? "#4a0b0b" : "#080807"; ctx.fillRect(x - sz / 2 - 1.5, sy - 1.5, sz + 3, sz + 3);
+    const pos = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z);
+    let mv = false, hopY = 0;
+    if (window.RPT_POTATO_MODE || gfxTier >= 3) {
+      u.walkPath = null; u.drawX = pos.cx; u.drawY = pos.cy;
+    } else if (u.walkPath && u.walkPath.length >= 2) {
+      mv = true;
+      const a = u.walkPath[u.walkSeg], b = u.walkPath[u.walkSeg + 1];
+      u.walkT += (u.walkSpeed || 0.14) * Math.min(2.6, timeScale);
+      if (u.walkT >= 1) {
+        u.walkSeg++; u.walkT = 0;
+        if (u.walkSeg >= u.walkPath.length - 1) {
+          u.walkPath = null; u.drawX = pos.cx; u.drawY = pos.cy; mv = false;
+        }
+      }
+      if (u.walkPath) {
+        const p0 = u.walkPath[u.walkSeg], p1 = u.walkPath[u.walkSeg + 1];
+        u.drawX = p0.x + (p1.x - p0.x) * u.walkT;
+        u.drawY = p0.y + (p1.y - p0.y) * u.walkT;
+        hopY = -Math.round(Math.sin(u.walkT * Math.PI) * 4);
+      }
+    } else {
+      const dx = pos.cx - u.drawX, dy = pos.cy - u.drawY;
+      mv = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
+      if (mv) { const _mvSp = Math.min(0.92, (gfxTier >= 2 ? 0.5 : 0.28) * timeScale); u.drawX += dx * _mvSp; u.drawY += dy * _mvSp; }
+      else { u.drawX = pos.cx; u.drawY = pos.cy; }
+    }
+
+    const isSel = u.id === selId && u.hp > 0;
+    const isAllySide = (!isSpectating() && mode !== "hotseat") ? (u.side === 0) : (u.side === activeSide);
+    const bob = (isSel && gfxTier === 0 && !manualLow && !mv) ? Math.round(Math.sin(tNow * 0.007) * 2) : 0;
+    const x = Math.round(u.drawX), y = Math.round(u.drawY);
+
+    // Distinct Friend / Foe / Selected hex floor rings!
+    hexPath(ctx, x, y, isSel ? RX - 1.5 : RX - 3.5, isSel ? RY - 1 : RY - 2.5);
+    if (isSel) { ctx.fillStyle = "rgba(217,255,59,0.34)"; ctx.fill(); }
+    else if (u.hp > 0) { ctx.fillStyle = isAllySide ? "rgba(33,203,194,0.14)" : "rgba(216,45,34,0.16)"; ctx.fill(); }
+    ctx.strokeStyle = isSel ? "#d9ff3b" : isAllySide ? (u.side === activeSide ? "#21cbc2" : u.colHex) : "#d82d22";
+    ctx.lineWidth = isSel ? 3 : isAllySide ? 2 : 1.8;
+    ctx.stroke();
+    if (isSel) {
+      hexPath(ctx, x, y, RX - 4.5, RY - 4);
+      ctx.strokeStyle = "#080807"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    const sz = isSel ? 30 : 25, sy = y - sz + 7 + bob + hopY;
+    ctx.fillStyle = u.looted ? "#262626" : u.downed > 0 ? "#4a0b0b" : "#080807";
+    ctx.fillRect(Math.round(x - sz / 2 - 2), Math.round(sy - 2), sz + 4, sz + 4);
     const im = getImg(u.sprite, false); ctx.imageSmoothingEnabled = false;
-    if (im && im.complete && im.naturalWidth > 0) { if (u.looted) ctx.globalAlpha = 0.45; ctx.drawImage(im, x - sz / 2, sy, sz, sz); ctx.globalAlpha = 1; }
-    else { ctx.fillStyle = u.colHex; ctx.fillRect(x - sz / 2, sy, sz, sz); }
-    ctx.strokeStyle = isSel ? "#d9ff3b" : u.colHex; ctx.lineWidth = isSel ? 2.2 : 1.4; ctx.strokeRect(x - sz / 2 - 1.5, sy - 1.5, sz + 3, sz + 3);
+    if (im && im.complete && im.naturalWidth > 0) { if (u.looted) ctx.globalAlpha = 0.45; ctx.drawImage(im, Math.round(x - sz / 2), Math.round(sy), sz, sz); ctx.globalAlpha = 1; }
+    else { ctx.fillStyle = u.colHex; ctx.fillRect(Math.round(x - sz / 2), Math.round(sy), sz, sz); }
+    ctx.strokeStyle = isSel ? "#d9ff3b" : u.colHex; ctx.lineWidth = isSel ? 2.4 : 1.6;
+    ctx.strokeRect(Math.round(x - sz / 2 - 1.5), Math.round(sy - 1.5), sz + 3, sz + 3);
+
+    // Real 32x32 Faction UI Badge pinned cleanly on portrait top-left corner!
+    const fUrl = u.facIcon || getFacIcon(u.facId);
+    if (fUrl) {
+      const fim = getImg(fUrl, false);
+      if (fim && fim.complete && fim.naturalWidth > 0) {
+        const bSz = isSel ? 13 : 11;
+        const bx = Math.round(x - sz / 2 - 4), by = Math.round(sy - 4);
+        ctx.fillStyle = "#080807"; ctx.fillRect(bx - 1, by - 1, bSz + 2, bSz + 2);
+        ctx.drawImage(fim, bx, by, bSz, bSz);
+      }
+    }
     if (u.looted) { ctx.strokeStyle = "#d82d22"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, sy + 2); ctx.lineTo(x + 10, sy + sz - 2); ctx.stroke(); }
     else if (u.downed > 0) { ctx.fillStyle = "#d82d22"; ctx.fillRect(x - 14, sy - 10, 28, 8); ctx.fillStyle = "#fff"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center"; ctx.fillText(`DN${u.downed}`, x, sy - 3); ctx.textAlign = "left"; }
     else if (u.hp > 0) { ctx.fillStyle = "#080807"; ctx.fillRect(x - 13, sy - 6, 26, 4); ctx.fillStyle = u.hp > u.maxHp * 0.45 ? "#52ff96" : "#d82d22"; ctx.fillRect(x - 12, sy - 5, Math.max(2, (24 * u.hp) / u.maxHp), 2); [u.canMoveOrNade, u.canAttack, u.canItem].forEach((ok, i) => { ctx.fillStyle = ok ? "#d9ff3b" : "#3a3a35"; ctx.fillRect(x - 8 + i * 6, y + 8, 4, 3); }); }
@@ -1695,7 +1782,8 @@ function updateFps(tNow) {
     if (panning) { const sp = 11 / zoom; if (keys["arrowup"]) targetCamY -= sp; if (keys["arrowdown"]) targetCamY += sp; if (keys["arrowleft"]) targetCamX -= sp; if (keys["arrowright"]) targetCamX += sp; needsDraw = true; }
     if (Math.abs(targetCamX - camX) > 0.4 || Math.abs(targetCamY - camY) > 0.4) { camX += (targetCamX - camX) * 0.18; camY += (targetCamY - camY) * 0.18; needsDraw = true; }
     if (aiThinkEnd > 0 && (!TD || TD.canRunEvery("think_pill", _tdBud.uiMs, tNow))) { const pill = document.getElementById("think-pill"); if (pill) { pill.textContent = `d6=${aiRoll} ${aiRoll <= 2 ? "IMPULSIVE" : aiRoll <= 4 ? "STEADY" : "SMART"} ${Math.max(0, (aiThinkEnd - performance.now()) / 1000).toFixed(1)}s`; pill.classList.add("show"); } }
-    const activeAnim = tracers.length || particles.length || floats.length || rings.length || (FX && FX.hasActiveFx()) || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
+    const _anyWalk = (!window.RPT_POTATO_MODE && gfxTier < 3) && units.some((u) => u.walkPath && u.walkPath.length >= 2);
+    const activeAnim = _anyWalk || tracers.length || particles.length || floats.length || rings.length || (FX && FX.hasActiveFx()) || shake > 0.2 || (gfxTier === 0 && !manualLow && selId !== null);
     const needChoppyTick = (animTiles.length > 0 && gfxTier < 3) || ((curWeather?.isWet || curWeather?.isSnow) && gfxTier < 2 && !manualLow);
     if (!needsDraw && !activeAnim && (!needChoppyTick || tNow - lastFrameMs < 180)) return; lastFrameMs = tNow; needsDraw = false;
     const bio = BIOMES[biomeId] || BIOMES.shaft;
@@ -2020,11 +2108,9 @@ function updateFps(tNow) {
         if (dec.type === "raid_village") {
           const stR = crawl.settlements?.[`${cur.col},${cur.row}`];
           if (stR) {
-            const lootV = 22 + ((Math.random() * 28) | 0);
-            const lootF = 1 + ((Math.random() * 3) | 0);
-            stR.foodStock = Math.max(0, (stR.foodStock ?? 60) - 18);
-            stR.militia = Math.max(0, (stR.militia ?? 40) - 10);
-            crawl.creds += lootV; crawl.food += lootF;
+            const _rl = (ST && ST.applyRaidLoot) ? ST.applyRaidLoot(stR, crawl.facId === "modredites" ? 1.25 : 1.0) : { lootV: 24, partyFood: 2, partyFuel: 1, lootScrap: 1, rawFoodTaken: 10 };
+            const lootV = _rl.lootV, lootF = _rl.partyFood;
+            crawl.creds += lootV; crawl.food += lootF; crawl.fuel += _rl.partyFuel;
             if (TR) TR.addClaim(cur, crawl.facId, 28);
             logWorld(`RAIDED ${stR.name}: +${lootV} V, +${lootF} Food (militia ${stR.militia}, food ${stR.foodStock})`);
             pushFeed(`${crawl.facName} RAIDED ${stR.name}! (+${lootV}V, +${lootF} Food)`, "#ff5c1a");
@@ -2350,7 +2436,17 @@ function updateFps(tNow) {
     const cur = wcTile(crawl.pos.col, crawl.pos.row), st = crawl.settlements?.[`${cur.col},${cur.row}`];
     if (!st) { document.getElementById("wc-msg").textContent = "Step onto a Highrise, Outpost, or Dock first."; return; }
     document.getElementById("hub-title").textContent = `${st.name} (${st.nodeType})`;
-    document.getElementById("hub-owner").textContent = `Held by ${st.ownerFacName}${crawl.joinedFaction === st.ownerFacId ? " (ALLY - 0% TAX)" : " (30% TAX)"}`;
+    if (ST && ST.ensureHubStocks) ST.ensureHubStocks(st);
+    const _hIcon = getFacIcon(st.ownerFacId);
+    const _hStat = ST && ST.getStockStatus ? ST.getStockStatus(st) : "STEADY";
+    const _hCont = ST && ST.isSettlementContested && ST.isSettlementContested(crawl, st);
+    document.getElementById("hub-owner").innerHTML = `${_hIcon ? `<img class="fac-badge-xs" src="${esc(_hIcon)}" alt="" />` : ""}Held by ${esc(st.ownerFacName)}${crawl.joinedFaction === st.ownerFacId ? " (ALLY 0% TAX)" : " (30% TAX)"} | ${_hStat}${_hCont ? " | CONTESTED" : ""}`;
+    let _stkBar = document.getElementById("hub-stock-strip");
+    if (!_stkBar) {
+      _stkBar = document.createElement("div"); _stkBar.id = "hub-stock-strip"; _stkBar.className = "hub-stock-strip";
+      const _sg = document.getElementById("hub-siege-box"); if (_sg && _sg.parentNode) _sg.parentNode.insertBefore(_stkBar, _sg);
+    }
+    _stkBar.innerHTML = `<span class="hub-stock-pill${st.vStock < 25 ? " low" : st.vStock >= 120 ? " rich" : ""}">Vredits ${st.vStock ?? 0}/${st.maxV ?? 150}</span><span class="hub-stock-pill${st.foodStock < 20 ? " low" : st.foodStock >= 75 ? " rich" : ""}">Food ${st.foodStock ?? 0}/${st.maxFood ?? 100}</span><span class="hub-stock-pill${st.fuelStock < 8 ? " low" : ""}">Fuel ${st.fuelStock ?? 0}/${st.maxFuel ?? 50}</span><span class="hub-stock-pill">Scrap ${st.scrapStock ?? 0}/${st.maxScrap ?? 60}</span><span class="hub-stock-pill">Militia ${st.militia ?? 0}</span>`;
     const jfBtn = document.getElementById("hub-join-fac");
     jfBtn.disabled = crawl.joinedFaction === st.ownerFacId;
     jfBtn.textContent = crawl.joinedFaction === st.ownerFacId ? "Allied" : `Join ${st.ownerFacName}`;
@@ -2461,7 +2557,7 @@ function updateFps(tNow) {
     saveCrawl(); refreshWorldUI();
   });
   document.getElementById("wc-btn-recruit").onclick = () => ensureInsideSettlement("Recruit", () => { if (!crawl || crawl.party.length >= 6 || crawl.creds < 35) return; const pr = buildMemberProfile(crawl.facId, N.pickFactionSprite ? N.pickFactionSprite(ROSTER, crawl.facId, { isLeader: false }) : pick(N.cleanRosterPool(ROSTER, crawl.facId)), 1, 100, new Set(crawl.party.map((x) => x.name))); crawl.creds -= 35; crawl.party.push(pr); beep(580, 0.1, "sine"); logWorld(`Recruited ${pr.name} (${pr.species})`); document.getElementById("wc-msg").textContent = `Recruited ${pr.name} (${pr.species})!`; saveCrawl(); refreshWorldUI(); drawWorldMap(); });
-  document.getElementById("wc-btn-buy-sup").onclick = () => ensureInsideSettlement("Buy Supplies", () => { if (!crawl || crawl.creds < 18) return; crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; beep(490, 0.08, "sine"); logWorld("Bought +4 Fuel / +4 Food (-18 V)"); document.getElementById("wc-msg").textContent = "Bought +4 Fuel and +4 Food."; saveCrawl(); refreshWorldUI(); });
+  document.getElementById("wc-btn-buy-sup").onclick = () => ensureInsideSettlement("Buy Supplies", () => { if (!crawl || crawl.creds < 18) return; const _curSt = crawl.settlements?.[`${crawl.pos.col},${crawl.pos.row}`]; if (_curSt && ST && ST.ensureHubStocks) { ST.ensureHubStocks(_curSt); if (_curSt.foodStock < 4 && _curSt.fuelStock < 2) { document.getElementById("wc-msg").textContent = `${_curSt.name} is depleted! Move to another hub.`; return; } const fBuy = Math.min(4, _curSt.foodStock); const fuBuy = Math.min(4, _curSt.fuelStock); _curSt.foodStock -= fBuy; _curSt.fuelStock -= fuBuy; crawl.creds -= 18; crawl.fuel += fuBuy; crawl.food += fBuy; } else { crawl.creds -= 18; crawl.fuel += 4; crawl.food += 4; } beep(490, 0.08, "sine"); logWorld("Bought +4 Fuel / +4 Food (-18 V)"); document.getElementById("wc-msg").textContent = "Bought +4 Fuel and +4 Food."; saveCrawl(); refreshWorldUI(); });
   document.getElementById("wc-btn-rest").onclick = () => { if (!crawl || crawl.food < 2) return; const pd = crawl.day; crawl.food -= 2; crawl.hour += 8; while (crawl.hour >= 24) { crawl.hour -= 24; crawl.day++; } crawl.party.forEach((p) => { p.hp = Math.min(p.maxHp, p.hp + 10); }); if (crawl.day > pd) tickConquestDay(); logWorld("Rested 8h (+10 HP each)"); document.getElementById("wc-msg").textContent = "Rested 8h (+10 HP each)."; saveCrawl(); refreshWorldUI(); };
 
   document.getElementById("wc-btn-log")?.addEventListener("click", () => {
@@ -2864,11 +2960,9 @@ function updateFps(tNow) {
           const won = stR.militia < 15 ? true : runRealSkirmish(cur.biome, null, clamp(crawl.party.length, 2, 5), avgLv, avgB, `Raid ${stR.name}`);
           if (won) {
             wins++;
-            const lootV = 28 + ((Math.random() * 34) | 0);
-            const lootF = 2 + ((Math.random() * 3) | 0);
-            crawl.creds += lootV; crawl.food += lootF; crawl.fuel += 1;
-            stR.foodStock = Math.max(0, (stR.foodStock ?? 60) - 22);
-            stR.militia = Math.max(0, (stR.militia ?? 40) - 14);
+            const _rs = (ST && ST.applyRaidLoot) ? ST.applyRaidLoot(stR, crawl.facId === "modredites" ? 1.25 : 1.0) : { lootV: 30, partyFood: 2, partyFuel: 1, lootScrap: 2, rawFoodTaken: 12 };
+            const lootV = _rs.lootV, lootF = _rs.partyFood;
+            crawl.creds += lootV; crawl.food += lootF; crawl.fuel += _rs.partyFuel;
             if (TR) TR.addClaim(cur, crawl.facId, 38);
             logWorld(`RAIDED & LOOTED ${stR.name} (+${lootV} V, +${lootF} Food, +1 Fuel; town food ${stR.foodStock})`);
             highlights.push(`[D${crawl.day}] Sacked ${stR.name} (+${lootV} V, +${lootF} Food)`);

@@ -127,16 +127,42 @@
     const opts = [];
     const pen = (k) => countRecent(loopTracker, k) * 52;
 
-    // Modredites & Violent squads perform SUSTAINED raiding/looting of non-allied settlements until drained!
-    if (safe && st && st.ownerFacId !== (crawl.joinedFaction || fId) && (isMod || g.id === "violent") && hpPct >= 0.42 && (st.foodStock === undefined || st.foodStock > 8 || st.militia > 10)) {
-      const k = `raid:${st.col},${st.row}`;
-      const raidPen = isMod ? countRecent(loopTracker, k) * 14 : countRecent(loopTracker, k) * 34;
-      opts.push({
-        type: "raid_village",
-        key: k,
-        score: (88 * Math.max(1.2, w.raid || 0.5)) + (isMod ? 48 : 14) + jitter(12) - raidPen,
-        reason: `Raiding & looting ${st.name}`
-      });
+    // Natural cross-faction raiding: driven by choice philosophy, finite town wealth,
+    // contested harassment, blockades, sieges, or desperation (never infinite farming on empty towns).
+    if (safe && st && st.ownerFacId !== (crawl.joinedFaction || fId) && hpPct >= 0.42) {
+      const vAvail = typeof st.vStock === "number" ? st.vStock : 60;
+      const fAvail = typeof st.foodStock === "number" ? st.foodStock : 45;
+      const hasLoot = vAvail >= 16 || fAvail >= 14;
+      const contested = !!(window.RPTSettlements && window.RPTSettlements.isSettlementContested && window.RPTSettlements.isSettlementContested(crawl, st));
+      const chaosBonus = (st.siege ? 26 : 0) + (st.blockadedBy ? 18 : 0) + (contested ? 18 : 0);
+      const desperate = (crawl.food <= 2 || (crawl.fuel <= 1 && crawl.creds < 18));
+      const weakTarget = (st.militia || 40) <= 38;
+      const richTarget = vAvail >= 65 || fAvail >= 55;
+
+      let canRaid = false;
+      let raidBase = 0;
+      let reasonTag = "Opportunistic raid";
+
+      if (hasLoot) {
+        if (isMod) { canRaid = true; raidBase = 112; reasonTag = contested || st.siege ? "Warband pillage" : "Sustained raid"; }
+        else if (g.id === "violent") { canRaid = true; raidBase = 76; reasonTag = st.siege ? "Sacking besieged town" : "Violent raid"; }
+        else if (g.id === "greedy" && (richTarget && (weakTarget || contested || st.siege))) { canRaid = true; raidBase = 58; reasonTag = "Greedy plunder"; }
+        else if (g.id === "lustful" && weakTarget && (contested || st.siege || Math.random() < 0.25)) { canRaid = true; raidBase = 40; reasonTag = "Weak-gate raid"; }
+        else if (g.id === "survive" && desperate) { canRaid = true; raidBase = 74; reasonTag = "Desperation raid"; }
+        else if (chaosBonus >= 18 && weakTarget && Math.random() < 0.35) { canRaid = true; raidBase = 44; reasonTag = "Contested harassment"; }
+      }
+
+      if (canRaid) {
+        const k = `raid:${st.col},${st.row}`;
+        const rPen = isMod ? countRecent(loopTracker, k) * 16 : countRecent(loopTracker, k) * 42;
+        const lootBoost = Math.min(28, (vAvail * 0.14) + (fAvail * 0.12));
+        opts.push({
+          type: "raid_village",
+          key: k,
+          score: raidBase + chaosBonus + lootBoost + jitter(14) - rPen,
+          reason: `${reasonTag} at ${st.name}`
+        });
+      }
     }
 
     if (st && st.siege && hpPct >= 0.44) {

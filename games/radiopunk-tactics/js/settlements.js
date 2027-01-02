@@ -70,6 +70,51 @@
     6: [1, 0, 5, 2],
   };
 
+  function defaultHubStocks(nodeType) {
+    if (nodeType === "highrise") return { vStock: 185, maxV: 240, foodStock: 82, maxFood: 115, fuelStock: 36, maxFuel: 52, scrapStock: 38, maxScrap: 60 };
+    if (nodeType === "dock")     return { vStock: 105, maxV: 155, foodStock: 105, maxFood: 145, fuelStock: 46, maxFuel: 65, scrapStock: 26, maxScrap: 45 };
+    return                              { vStock: 75,  maxV: 125, foodStock: 68,  maxFood: 98,  fuelStock: 26, maxFuel: 42, scrapStock: 52, maxScrap: 78 };
+  }
+  function ensureHubStocks(st) {
+    if (!st) return;
+    const d = defaultHubStocks(st.nodeType);
+    for (const k of Object.keys(d)) {
+      if (typeof st[k] !== "number" || Number.isNaN(st[k])) st[k] = d[k];
+    }
+  }
+  function getStockStatus(st) {
+    ensureHubStocks(st);
+    const ratio = ((st.vStock / Math.max(1, st.maxV)) + (st.foodStock / Math.max(1, st.maxFood))) * 0.5;
+    if (st.vStock < 16 && st.foodStock < 14) return "DEPLETED";
+    if (ratio < 0.36) return "STRAINED";
+    if (ratio >= 0.72) return "RICH";
+    return "STEADY";
+  }
+  function isSettlementContested(crawl, st) {
+    if (!st || !crawl || !crawl.tiles) return false;
+    const tile = crawl.tiles.find((x) => x.col === st.col && x.row === st.row);
+    if (!tile || !tile.claims) return false;
+    for (const [id, pct] of Object.entries(tile.claims)) {
+      if (id !== st.ownerFacId && pct >= 25) return true;
+    }
+    return false;
+  }
+  function applyRaidLoot(st, powerMult) {
+    ensureHubStocks(st);
+    const m = Math.max(0.5, powerMult || 1);
+    const lootV = Math.min(st.vStock, Math.round((16 + Math.random() * 24) * m));
+    const lootF = Math.min(st.foodStock, Math.round((6 + Math.random() * 10) * m));
+    const lootFuel = Math.min(st.fuelStock, Math.round((1 + Math.random() * 4) * m));
+    const lootScrap = Math.min(st.scrapStock, Math.round((2 + Math.random() * 5) * m));
+    st.vStock -= lootV;
+    st.foodStock -= lootF;
+    st.fuelStock -= lootFuel;
+    st.scrapStock -= lootScrap;
+    const partyFood = Math.max(0, Math.round(lootF * 0.25));
+    const partyFuel = Math.max(0, Math.round(lootFuel * 0.4));
+    st.militia = Math.max(0, (st.militia || 30) - Math.round((6 + Math.random() * 8) * m));
+    return { lootV, partyFood, partyFuel, lootScrap, rawFoodTaken: lootF };
+  }
   const TAX_RATE = 0.30;
   const settlementKey = (tile) => `${tile.col},${tile.row}`;
   const allowedTypesFor = (nodeType) => Object.values(IMPROVEMENTS).filter((im) => im.biomes.includes(nodeType));
@@ -91,12 +136,14 @@
           blockadedBy: null,
           siege: null,
         };
+        ensureHubStocks(crawl.settlements[k]);
       } else {
         const s = crawl.settlements[k];
         if (!Array.isArray(s.garrison)) s.garrison = [];
         if (typeof s.militia !== "number") s.militia = t.nodeType === "highrise" ? 70 : 48;
         if (typeof s.foodStock !== "number") s.foodStock = 70;
         if (typeof s.polNode !== "number") s.polNode = 0;
+        ensureHubStocks(s);
       }
     }
   }
@@ -165,6 +212,21 @@
     const feePct = courierTier > 0 ? IMPROVEMENTS.courier_station.tiers[courierTier - 1].feePct : 1;
     const logs = [];
     for (const st of Object.values(crawl.settlements || {})) {
+      ensureHubStocks(st);
+      if (!st.siege && !st.blockadedBy) {
+        const inv = st.improvement;
+        const fGain = (st.nodeType === "dock" ? 8 : 5) + (inv?.id === "fishery" ? inv.tier * 4 : 0);
+        const vGain = (st.nodeType === "highrise" ? 12 : 7) + (inv?.id === "machinery" || inv?.id === "brothel" ? inv.tier * 5 : 0);
+        const fuGain = (st.nodeType === "dock" ? 4 : 2) + (inv?.id === "machinery" ? inv.tier * 2 : 0);
+        const scGain = (st.nodeType === "outpost" ? 5 : 3) + (inv?.id === "forge" || inv?.id === "tannery" ? inv.tier * 3 : 0);
+        const upkeepF = 3 + (st.garrison?.length || 0);
+        st.foodStock = Math.max(0, Math.min(st.maxFood, st.foodStock + fGain - upkeepF));
+        st.vStock = Math.min(st.maxV, st.vStock + vGain);
+        st.fuelStock = Math.min(st.maxFuel, st.fuelStock + fuGain);
+        st.scrapStock = Math.min(st.maxScrap, st.scrapStock + scGain);
+      } else {
+        st.foodStock = Math.max(0, st.foodStock - (2 + (st.garrison?.length || 0)));
+      }
       // Only heal stationed wardens if city isn't starving under siege!
       if (!st.siege || st.foodStock > 0) {
         for (const g of (st.garrison || [])) if (g.hp < g.maxHp) g.hp = Math.min(g.maxHp, g.hp + 6);
@@ -292,6 +354,7 @@
     IMPROVEMENTS, TAX_RATE, POL_FLOWER, allowedTypesFor, settlementKey,
     initSettlements, getCourierTier, garrisonPower,
     investOrUpgrade, stationUnit, withdrawUnit,
+    defaultHubStocks, ensureHubStocks, getStockStatus, isSettlementContested, applyRaidLoot,
     collectAtSettlement, processDailyPayouts, stepSettlementDiplomacy, tickSieges,
   };
 })();

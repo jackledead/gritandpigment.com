@@ -84,6 +84,12 @@
 
       const st = crawl.settlements?.[`${wb.col},${wb.row}`];
       if (st && st.ownerFacId !== wb.facId && !st.siege) {
+        if (window.RPTSettlements && window.RPTSettlements.applyRaidLoot && Math.random() < (wb.facId === "modredites" ? 0.75 : 0.35)) {
+          const rLoot = window.RPTSettlements.applyRaidLoot(st, wb.facId === "modredites" ? 1.1 : 0.7);
+          if (rLoot.lootV > 0 || rLoot.rawFoodTaken > 0) {
+            logs.push(`${wb.leaderName}'s ${wb.gangName || "band"} harassed ${st.name} (-${rLoot.lootV}V, -${rLoot.rawFoodTaken} town food)`);
+          }
+        }
         st.siege = {
           wbId: wb.id, attackerName: wb.leaderName, attackerSprite: wb.leaderSprite || "",
           facId: wb.facId, facName: wb.facName,

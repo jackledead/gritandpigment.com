@@ -474,3 +474,45 @@ table.srv-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
   .wc-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
   .wc-side { border-left: none; border-top: 3px solid var(--ink); }
 }
+/* Part 8: Faction UI badge icons & finite stock pills */
+.fac-badge-sm {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+  vertical-align: -3px;
+  margin-right: 4px;
+  border: 1px solid #080807;
+  background: #080807;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.fac-badge-xs {
+  width: 12px;
+  height: 12px;
+  image-rendering: pixelated;
+  vertical-align: -2px;
+  margin-right: 3px;
+  border: 1px solid #080807;
+  background: #080807;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.act-fac {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.hub-stock-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 9px;
+  margin-bottom: 8px;
+  padding: 5px 6px;
+  background: #10110e;
+  border: 2px solid #35372e;
+  color: #f2ede2;
+}
+.hub-stock-pill { padding: 1px 5px; border: 1px solid #444; background: #1c1d19; }
+.hub-stock-pill.low { border-color: #d82d22; color: #ff695e; }
+.hub-stock-pill.rich { border-color: #d9ff3b; color: #d9ff3b; }
