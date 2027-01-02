@@ -284,7 +284,7 @@
   function scoreCombatTile(params) {
     const {
       t, distToFoe, optRange, cover, hasLoS, impulsive, smart, personality, goalId, hpPct, repeatCount,
-      dex, con, isCold, nearWarmth, hasHook, hasSniper, climbRisk
+      dex, con, isCold, nearWarmth, hasHook, hasSniper, climbRisk, foeNearDrop, isLadder, isBridge, targetZ
     } = params;
     const hp = typeof hpPct === "number" ? hpPct : 1;
     const uDex = typeof dex === "number" ? dex : 5;
@@ -295,9 +295,15 @@
     if (personality === "brawler") rangePref = Math.max(1, optRange - 4);
     if (personality === "sniper" || hasSniper || (goalId === "survive" && hp < 0.7)) rangePref = optRange + 2;
 
-    const zWeight = (hasSniper || personality === "sniper") ? (smart ? 6.0 : 3.2) : (smart ? 3.8 : 1.6);
-    const perchBonus = t.z >= 3 ? (hasSniper ? 14 : (smart ? 7 : 3)) : 0;
-    let sc = -Math.abs(distToFoe - rangePref) * 1.15 + (t.z * zWeight) + perchBonus + (cover * (smart ? 3.1 : 1.35));
+    const tZ = typeof targetZ === "number" ? targetZ : 0;
+    const zAdv = t.z - tZ;
+    const zWeight = (hasSniper || personality === "sniper") ? (smart ? 4.4 : 2.6) : (smart ? 2.4 : 1.2);
+    const perchBonus = (zAdv >= 4 ? (hasSniper ? 22 : 12) : zAdv >= 2 ? (hasSniper ? 12 : 6) : 0) + (zAdv <= -4 ? -12 : 0);
+    const ladderBonus = (isLadder && zAdv < 4) ? (smart ? 9 : 4) : 0;
+    const bridgeBonus = (isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
+    const zipBonus = (params.isZipline && smart) ? 8 : 0;
+    const shoveBonus = (foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
+    let sc = -Math.abs(distToFoe - rangePref) * 1.15 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * (smart ? 3.1 : 1.35));
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;
@@ -309,6 +315,7 @@
     }
     if (hasHook && t.z >= 2 && hasLoS) sc += 10;
 
+    if (t.moveCost && t.moveCost >= 1.8) sc -= smart ? 5 : 2;
     if (t.kind === 6) sc += (goalId === "greedy" || personality === "scavenger") ? 18 : 8;
     if (t.hz === 1 || t.kind === 4) sc -= smart ? 44 : 16;
     if (t.hz === 2) sc -= smart ? 30 : 12;

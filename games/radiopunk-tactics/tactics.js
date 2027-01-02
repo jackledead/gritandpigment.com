@@ -118,6 +118,7 @@
 
   const DRAW_W = 42, DRAW_H = 26, RX = 21, RY = 13;
   const COL_STEP = 31, ROW_STEP = 26, LAYER_H = 8;
+  let layerH = 8;
   const WORLD_SAVE_KEY = "gp_rp_tactics_crawl_v3";
   const RANGE_MULT = 1.65;
 
@@ -205,11 +206,37 @@
     return out;
   }
 
+  // Per-tile material properties: move speed drag, fire->fog generation, shadow weight & fuel
+  const TILE_PROPS = {
+    concrete:     { label: "Concrete",      cost: 0.80, fireFog: 1, shadow: 1.0, fuel: 0.05 },
+    tile_floor:   { label: "Hospital Tile", cost: 0.72, fireFog: 1, shadow: 0.8, fuel: 0.05 },
+    steel_bridge: { label: "Skywalk Deck",  cost: 0.85, fireFog: 0, shadow: 1.4, fuel: 0.00 },
+    gravel:       { label: "Gravel/Rubble", cost: 1.38, fireFog: 2, shadow: 1.1, fuel: 0.10 },
+    grass:        { label: "Brush/Grass",   cost: 1.18, fireFog: 4, shadow: 1.3, fuel: 0.35 },
+    mud:          { label: "Mud/Sump",      cost: 2.05, fireFog: 5, shadow: 1.2, fuel: 0.05 },
+    water:        { label: "Flood Water",   cost: 2.45, fireFog: 5, shadow: 0.9, fuel: 0.00 },
+    acid:         { label: "Acid Pool",     cost: 1.95, fireFog: 4, shadow: 1.0, fuel: 0.00 },
+    sand:         { label: "Loose Silt",    cost: 1.42, fireFog: 2, shadow: 1.0, fuel: 0.05 },
+    snow:         { label: "Packed Snow",   cost: 1.55, fireFog: 3, shadow: 0.9, fuel: 0.00 },
+    ladder:       { label: "Steel Ladder",  cost: 1.00, fireFog: 0, shadow: 1.1, fuel: 0.00 },
+    tree_trunk:   { label: "Thick Trunk",   cost: 2.15, fireFog: 4, shadow: 1.5, fuel: 0.45 },
+    wood_deck:    { label: "Treehouse Deck",cost: 0.85, fireFog: 3, shadow: 1.2, fuel: 0.40 },
+  };
+  // Unit stance / pose foundation (occupies Z-height out of 7 for LoS, cover & future stealth)
+  const POSE_DEFS = {
+    standing:  { id: "standing",  label: "STAND", height: 6, ac: 0, aim: 0,  moveMult: 1.00 },
+    crouching: { id: "crouching", label: "CROUCH",height: 4, ac: 1, aim: 1,  moveMult: 0.78 },
+    prone:     { id: "prone",     label: "PRONE", height: 2, ac: 3, aim: 2,  moveMult: 0.45 },
+    crawling:  { id: "crawling",  label: "CRAWL", height: 1, ac: 3, aim: -1, moveMult: 0.35 },
+  };
+  const POSE_ORDER = ["standing", "crouching", "prone", "crawling"];
+  const getPoseDef = (u) => POSE_DEFS[(u && u.pose) || "standing"] || POSE_DEFS.standing;
   const BIOMES = {
     shaft:  { name: "Shaft 04 Pit",      bg: "#121310", floorA: "rock_graybrown", floorB: "rock_gray",      high: "rock_gray",     wall: "rock_red",       road: "cracked",   acid: "water_shallow_green", water: "water_deep",    ov: "",               sideLo: ["#3b372e","#2b2821","#1c1a15"], sideHi: ["#4a4c4b","#353736","#232524"] },
     frozen: { name: "Frozen Overpass",   bg: "#11181d", floorA: "snow",           floorB: "rock_blue",      high: "glacier_blue",  wall: "rock_blue",      road: "rock_gray", acid: "swamp_cold",          water: "water_deep",    ov: "forest_snow",    sideLo: ["#4b5e6d","#364450","#222c34"], sideHi: ["#617e94","#455b6b","#2c3b46"] },
     silt:   { name: "Silt Crossing",     bg: "#1a140d", floorA: "sand_tan",       floorB: "sand_dark",      high: "rock_yellow",   wall: "rock_orange",    road: "cracked",   acid: "swamp_warm",          water: "water_shallow", ov: "forest_warm",    sideLo: ["#735837","#543f26","#362817"], sideHi: ["#85472d","#63331f","#402013"] },
     cargo:  { name: "Vaster Cargo Deck", bg: "#111413", floorA: "rock_gray",      floorB: "rock_graybrown", high: "cracked",       wall: "rock_red",       road: "city",      acid: "water_shallow_green", water: "water_deep",    ov: "",               sideLo: ["#3d4442","#2b302f","#1a1e1d"], sideHi: ["#524f40","#3b392e","#24231c"] },
+    hospital: { name: "St. Vaster Ruin", bg: "#101314", floorA: "rock_gray", floorB: "cracked", high: "abstract_light", wall: "rock_graybrown", road: "abstract_dark", acid: "water_shallow_green", water: "water_deep", ov: "", sideLo: ["#3e4547","#2b3032","#1b1f21"], sideHi: ["#5a6366","#41494c","#2a3033"] },
     marsh:  { name: "Lowland Marsh",     bg: "#0f1510", floorA: "grass_dark",     floorB: "grass_dry",      high: "grass_green",   wall: "rock_graybrown", road: "sand_dark", acid: "swamp_warm",          water: "water_shallow", ov: "forest_overlay", sideLo: ["#35412d","#242d1e","#161c12"], sideHi: ["#524a39","#3c3629","#252119"] },
   };
 
@@ -232,12 +259,16 @@
   const decalCv = document.createElement("canvas"), decalCtx = decalCv.getContext("2d");
   const atmoCv = document.createElement("canvas"), atmoCtx = atmoCv.getContext("2d");
   let curWeather = null, gameHour = 14;
-  const terrainPadX = 64, terrainPadY = 96;
+  const terrainPadX = 64, terrainPadY = 152;
   // Pre-baked SVG Rebar & Broken Pipes stamps poking out of ruins & walls
   const REBAR_IMGS = [
-    "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="30" viewBox="0 0 44 30"><path d="M8 22 L3 10 L7 7 M14 23 L17 5 L22 3 M29 24 L37 11 L41 13" stroke="#7a3e26" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 24 L24 12" stroke="#99a1a6" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="12" r="2" fill="#222"/></svg>'),
-    "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="30" viewBox="0 0 44 30"><path d="M6 20 L14 8 M31 21 L40 9" stroke="#5d666b" stroke-width="3.2" stroke-linecap="round"/><path d="M12 24 L9 11 M25 24 L29 6 L34 8" stroke="#8a4424" stroke-width="2" fill="none"/></svg>'),
-  ].map((u) => { const im = new Image(); im.src = u; return im; });
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M8 24 L3 10 L7 7 M14 25 L17 5 L22 3 M29 26 L37 11 L41 13" stroke="#7a3e26" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 26 L24 12" stroke="#99a1a6" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="12" r="2" fill="#222"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M6 22 L14 8 M31 23 L40 9" stroke="#5d666b" stroke-width="3.2" stroke-linecap="round"/><path d="M12 26 L9 11 M25 26 L29 6 L34 8" stroke="#8a4424" stroke-width="2" fill="none"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M5 26 L10 6 L16 6 L19 26 M25 26 L29 10 L35 12 L38 26" stroke="#6d3a24" stroke-width="2.1" fill="none"/><path d="M7 16 L18 16 M27 18 L37 19" stroke="#4a4f52" stroke-width="1.8"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M10 26 L8 12 L3 6 M18 27 L20 4 M24 27 L28 9 L36 4 M33 25 L39 14" stroke="#8d4628" stroke-width="2.0" fill="none"/><polygon points="10,27 32,27 28,20 14,21" fill="#52544f" stroke="#080807" stroke-width="1"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M4 24 L12 8 L22 14 L30 6 L40 22" stroke="#4b5357" stroke-width="2.4" fill="none"/><path d="M12 8 L12 25 M30 6 L30 25" stroke="#7c4a2e" stroke-width="1.8"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M6 26 L6 10 L38 10 L38 26" stroke="#737d82" stroke-width="2.1" fill="none"/><path d="M14 26 L14 10 M22 26 L22 10 M30 26 L30 10" stroke="#535c61" stroke-width="1.5"/><path d="M4 13 L18 7" stroke="#a64f2a" stroke-width="2"/></svg>',
+  ].map((svg) => { const im = new Image(); im.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg); return im; });
   const IMG_CACHE = {}, STAMP_CACHE = {};
 
   let timeScale = (() => {
@@ -263,6 +294,7 @@
   let reachCache = null, squadComms = {}, mapProps = [], staticPropList = [], animTiles = [], activeGauntlet = null;
   let combatLoop = W.createLoopTracker(8), worldLoop = W.createLoopTracker(10);
 
+  let viewZCap = 99, maxMapZ = 4, autoSnapTarget = true, snappedTarget = null, floorLabels = [];
   let keys = {}, spaceHeld = false, isDragging = false, dragBtn = -1, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
   const activePtrs = new Map();
   let pinchDist0 = 0;
@@ -473,7 +505,9 @@
         const d = hexDist(cc, cr, c, r);
         if (d > rMax) continue;
         const t = tAt(c, r);
-        if (t && !t.wall) t.fog = clamp((t.fog || 0) + Math.max(1, amt - d), 0, 7);
+        const _mpF = (t && TILE_PROPS[t.mat]) ? TILE_PROPS[t.mat] : TILE_PROPS.concrete;
+        const _fogBoost = amt >= 3 ? Math.max(0, (_mpF.fireFog || 1) - 1) : 0;
+        if (t && !t.wall) t.fog = clamp((t.fog || 0) + Math.max(1, amt + _fogBoost - d), 0, 7);
       }
     }
   }
@@ -560,14 +594,14 @@
     const tt = (tiles.length && col >= 0 && col < cols && row >= 0 && row < rows) ? tiles[row * cols + col] : null;
     if (tt && tt.wx !== undefined) return { cx: tt.wx, baseCy: tt.wy, cy: tt.topY };
     const cx = col * COL_STEP, baseCy = row * ROW_STEP + ((col & 1) ? ROW_STEP * 0.5 : 0);
-    return { cx, baseCy, cy: baseCy - (z || 0) * LAYER_H };
+    return { cx, baseCy, cy: baseCy - (z || 0) * layerH };
   };
   const pointInHex = (px, py, cx, cy, rx, ry) => { const ax = Math.abs(px - cx), ay = Math.abs(py - cy); return ax <= rx && ay <= ry && (2 * ry * ax + rx * ay) <= (2 * rx * ry); };
   function pickHexAtScreen(sx, sy) {
     if (!tiles.length) return null;
     const wx = (sx - viewW * 0.5) / zoom + camX, wy = (sy - viewH * 0.5) / zoom + camY;
     const cEst = Math.round(wx / COL_STEP), rEst = Math.round(wy / ROW_STEP);
-    for (let r = clamp(rEst + 6, 0, rows - 1); r >= clamp(rEst - 3, 0, rows - 1); r--) for (let par = 1; par >= 0; par--) {
+    for (let r = clamp(rEst + 9, 0, rows - 1); r >= clamp(rEst - 4, 0, rows - 1); r--) for (let par = 1; par >= 0; par--) {
       for (let c = clamp(cEst - 2, 0, cols - 1); c <= clamp(cEst + 2, 0, cols - 1); c++) {
         if ((c & 1) !== par) continue;
         const p = hexCenterWorld(c, r, tAt(c, r).z); if (pointInHex(wx, wy, p.cx, p.cy, RX, RY)) return { col: c, row: r };
@@ -602,7 +636,7 @@
   function focusTile(col, row) { if (simActive || !tiles.length || !inB(col, row)) return; const t = tAt(col, row); if (!t) return; const p = hexCenterWorld(col, row, t.z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
 
   // Terrain gen + offscreen baked canvas
-  const setTile = (c, r, patch) => { if (!inB(c, r)) return; const t = tAt(c, r); Object.assign(t, patch); if (patch.z !== undefined) t.topY = t.wy - t.z * LAYER_H; };
+  const setTile = (c, r, patch) => { if (!inB(c, r)) return; const t = tAt(c, r); Object.assign(t, patch); if (patch.z !== undefined) t.topY = t.wy - t.z * layerH; };
   function stampBuilding(cx, cy, wallTex, floorTex, radX, radY) {
     const ds = (Math.random() * 4) | 0;
     for (let dy = -radY; dy <= radY; dy++) for (let dx = -radX; dx <= radX; dx++) {
@@ -639,6 +673,292 @@
       const nbs = hexNeighbors(c, r), st = nbs[di % nbs.length]; if (!st) break; c = st.col; r = st.row;
     }
   }
+  function getHexPool(cat, maxV) {
+    const arr = (HEX_CATS[cat] && HEX_CATS[cat].length) ? HEX_CATS[cat] : [];
+    if (!arr.length) return [""];
+    const cap = (window.RPT_POTATO_MODE || gfxTier >= 2) ? Math.min(3, maxV || 3) : Math.min(6, maxV || 6);
+    if (arr.length <= cap) return arr.slice();
+    const out = [];
+    for (let i = 0; i < cap; i++) out.push(arr[(i * Math.floor(arr.length / cap)) % arr.length]);
+    return out;
+  }
+  function defaultMatForBiome(bId, z, kind) {
+    if (kind === 11) return "ladder";
+    if (kind === 4) return "acid";
+    if (kind === 7) return "water";
+    if (bId === "hospital") return z >= 10 ? "tile_floor" : "concrete";
+    if (bId === "cargo") return z >= 1 ? "concrete" : "gravel";
+    if (bId === "frozen") return z >= 1 ? "snow" : (Math.random() < 0.35 ? "gravel" : "snow");
+    if (bId === "silt") return z >= 1 ? "gravel" : "sand";
+    if (bId === "marsh") return Math.random() < 0.42 ? "mud" : "grass";
+    return Math.random() < 0.45 ? "gravel" : "concrete";
+  }
+  function assignTileCost(t) {
+    const mp = TILE_PROPS[t.mat] || TILE_PROPS.concrete;
+    const v = 0.84 + Math.random() * 0.42; // wide per-tile speed variance!
+    const pud = t.puddle ? (0.65 + Math.random() * 0.55) : 0;
+    t.moveCost = Number(clamp((mp.cost * v) + pud, 0.65, 3.2).toFixed(2));
+  }
+  function scatterAcidPools(tAc, tAcEdge, count) {
+    for (let i = 0; i < count; i++) {
+      const sc = 5 + ((Math.random() * (cols - 10)) | 0);
+      const sr = 5 + ((Math.random() * (rows - 10)) | 0);
+      const blobs = [{ c: sc, r: sr }];
+      const targetSize = 5 + ((Math.random() * 9) | 0);
+      for (let step = 0; step < targetSize * 3 && blobs.length < targetSize; step++) {
+        const seed = pick(blobs);
+        const nb = pick(hexNeighbors(seed.c, seed.r));
+        if (!nb || nb.c <= 2 || nb.c >= cols - 3 || nb.r <= 2 || nb.r >= rows - 3) continue;
+        if (blobs.some((b) => b.c === nb.col && b.r === nb.row)) continue;
+        const nt = tAt(nb.col, nb.row);
+        if (nt.wall || nt.z >= 3 || nt.bridge) continue;
+        if (Math.random() < 0.72) blobs.push({ c: nb.col, r: nb.row });
+      }
+      blobs.forEach((b) => {
+        setTile(b.c, b.r, { kind: 4, wall: false, base: tAc, mat: "acid", puddle: false, acidEdge: false });
+        assignTileCost(tAt(b.c, b.r));
+      });
+      // Frayed organic olive/swamp rim around irregular acid pools
+      blobs.forEach((b) => {
+        hexNeighbors(b.c, b.r).forEach((n) => {
+          const nt = tAt(n.col, n.row);
+          if (nt.kind === 0 && !nt.wall && !nt.bridge && Math.random() < 0.58) {
+            nt.acidEdge = true; nt.base = tAcEdge || nt.base; nt.puddle = Math.random() < 0.35; assignTileCost(nt);
+          }
+        });
+      });
+    }
+  }
+  function placeLadder(c, r, z, baseTex) {
+    if (!inB(c, r)) return;
+    setTile(c, r, { kind: 11, ladder: true, wall: false, z, base: baseTex, mat: "ladder", ov: "", puddle: false });
+    assignTileCost(tAt(c, r));
+  }
+  function setLabel(c, r, txt) {
+    if (!inB(c, r)) return;
+    floorLabels.push({ c, r, txt });
+  }
+  function linkZipline(c0, r0, c1, r1) {
+    if (!inB(c0, r0) || !inB(c1, r1)) return;
+    tAt(c0, r0).ziplineTo = { col: c1, row: r1 };
+    tAt(c1, r1).ziplineTo = { col: c0, row: r0 };
+  }
+  function paintTreeTrunkCluster(cc, cr, topZ, pBark, pDeck, pSteel) {
+    setTile(cc, cr, { kind: 12, treeTrunk: true, wall: false, z: topZ, base: pick(pDeck), mat: "wood_deck", ov: "", puddle: false });
+    assignTileCost(tAt(cc, cr));
+    // Thick trunk climbable ring (slower, riskier bad ladders!)
+    const nbs = hexNeighbors(cc, cr);
+    nbs.forEach((n, i) => {
+      if (i % 2 === 0) {
+        setTile(n.col, n.row, { kind: 12, treeTrunk: true, wall: false, z: Math.max(2, topZ - 2), base: pick(pBark), mat: "tree_trunk", ov: "", puddle: false });
+        assignTileCost(tAt(n.col, n.row));
+      } else {
+        setTile(n.col, n.row, { kind: i === 1 ? 6 : 0, wall: false, z: topZ, base: pick(pDeck), mat: "wood_deck", ov: "", puddle: false });
+        assignTileCost(tAt(n.col, n.row));
+      }
+    });
+    if (pSteel && nbs[3]) placeLadder(nbs[3].col, nbs[3].row, Math.max(1, Math.floor(topZ * 0.5)), pick(pSteel));
+  }
+  function buildHospitalLayout(pTile, pSteel, pConc, pWall, pAc, pSw) {
+    // Matches Marshall's hand-drawn TF2 / CoH / Fallout Tactics blueprint:
+    // West Wing (taller Z10/Z12) + East Wing (lower Z6/Z8) + ground Connecting Hallway (Z1) +
+    // Hallway Roof (Z6) + North & South flanking Skywalks (Z9) + stepped West Rafters + Floor Stencils!
+    const w0 = Math.max(4, Math.floor(cols * 0.14));
+    const w1 = Math.max(w0 + 5, Math.floor(cols * 0.34));
+    const e0 = Math.min(cols - 10, Math.floor(cols * 0.66));
+    const e1 = Math.min(cols - 5, Math.floor(cols * 0.86));
+    const rTop = Math.max(3, Math.floor(rows * 0.14));
+    const rBot = Math.min(rows - 4, Math.floor(rows * 0.86));
+    const rMid = Math.floor((rTop + rBot) * 0.5);
+    const rSkN = rTop + 2;
+    const rSkS = rBot - 2;
+
+    const paintWing = (c0, c1, floorZ, roofZ, wingLbl) => {
+      const cHall = Math.floor((c0 + c1) * 0.5);
+      for (let r = rTop; r <= rBot; r++) for (let c = c0; c <= c1; c++) {
+        const edge = (c === c0 || c === c1 || r === rTop || r === rBot);
+        const crossHall = (r === rMid || r === rMid - 1 || c === cHall);
+        const door = (r === rTop + 2 || r === rBot - 2 || r === rMid || c === cHall);
+        if (edge && !door && Math.random() < 0.55) {
+          setTile(c, r, { z: roofZ + 1, kind: 1, wall: true, base: pick(pWall), mat: "concrete" });
+        } else if (crossHall) {
+          setTile(c, r, { z: floorZ, kind: 0, wall: false, base: pick(pTile), mat: "tile_floor" });
+          assignTileCost(tAt(c, r));
+        } else {
+          // Raised ward corner roofs vs walkable floor rooms
+          const isRoofPatch = (r <= rTop + 1 || r >= rBot - 1) && (c !== cHall);
+          const zH = isRoofPatch ? roofZ : floorZ;
+          const k = (!edge && !isRoofPatch && Math.random() < 0.12) ? 2 : (!edge && Math.random() < 0.06) ? 6 : (!edge && Math.random() < 0.04) ? 3 : 0;
+          setTile(c, r, { z: zH, kind: k, wall: false, base: pick(isRoofPatch ? pConc : pTile), mat: isRoofPatch ? "concrete" : "tile_floor", coverHp: k === 2 ? 14 : k === 3 ? 8 : 0 });
+          assignTileCost(tAt(c, r));
+        }
+      }
+      setLabel(cHall, rTop + 1, wingLbl + " ROOF");
+      setLabel(cHall, rMid, wingLbl + " HALL");
+      // Clean ladder shafts connecting exterior Z0 -> wing floorZ -> roofZ
+      placeLadder(c0 - 1, rMid, 0, pick(pSteel));
+      placeLadder(c0, rMid, floorZ, pick(pSteel));
+      placeLadder(c1 + 1, rMid, 0, pick(pSteel));
+      placeLadder(c1, rMid, floorZ, pick(pSteel));
+      placeLadder(cHall, rTop + 2, floorZ, pick(pSteel));
+      placeLadder(cHall, rTop + 1, roofZ, pick(pSteel));
+      placeLadder(cHall, rBot - 2, floorZ, pick(pSteel));
+      placeLadder(cHall, rBot - 1, roofZ, pick(pSteel));
+    };
+    // West Wing taller (Z4 floor, Z10 roof), East Wing shorter (Z3 floor, Z8 roof) matching orange sketch!
+    paintWing(w0, w1, 4, 10, "W");
+    paintWing(e0, e1, 3, 8, "E");
+
+    // Stepped West Rafters (orange sketch!) climbing from courtyard Z0 up to West Wing roof Z10
+    for (let i = 0; i < 4; i++) {
+      const rc = w0 - 1 - Math.floor(i * 0.5);
+      const rr = rBot - 3 + i;
+      if (inB(rc, rr)) {
+        setTile(rc, rr, { z: Math.max(0, 8 - i * 2), kind: 5, wall: false, bridge: true, base: pick(pSteel), mat: "steel_bridge" });
+        assignTileCost(tAt(rc, rr));
+      }
+    }
+    setLabel(Math.max(2, w0 - 2), rBot - 1, "RAFTERS");
+
+    // Central Ground Connecting Hallway (blue LVL 1 sketch!) + overhead Hallway Roof (Z6)
+    for (let c = w1 + 1; c < e0; c++) {
+      setTile(c, rMid - 1, { z: 1, kind: 0, wall: false, base: pick(pTile), mat: "tile_floor" });
+      setTile(c, rMid,     { z: 6, kind: (c === Math.floor((w1 + e0) * 0.5) ? 6 : 0), wall: false, bridge: true, base: pick(pConc), mat: "concrete" });
+      setTile(c, rMid + 1, { z: 1, kind: 0, wall: false, base: pick(pTile), mat: "tile_floor" });
+      assignTileCost(tAt(c, rMid - 1)); assignTileCost(tAt(c, rMid)); assignTileCost(tAt(c, rMid + 1));
+    }
+    setLabel(Math.floor((w1 + e0) * 0.5), rMid, "HALL ROOF");
+    setLabel(Math.floor((w1 + e0) * 0.5), rMid + 1, "HALLWAY");
+    placeLadder(w1 + 1, rMid, 6, pick(pSteel));
+    placeLadder(e0 - 1, rMid, 6, pick(pSteel));
+
+    // North & South Flanking Skywalk Bridges (blue LVL 2 sketch!)
+    const paintSkywalk = (brRow, zLv, lbl) => {
+      for (let c = w1; c <= e0; c++) {
+        const cov = (c === w1 + 3 || c === e0 - 3) ? 2 : 0;
+        setTile(c, brRow, { z: zLv, kind: cov, wall: false, bridge: true, base: pick(pSteel), mat: "steel_bridge", coverHp: cov ? 14 : 0 });
+        assignTileCost(tAt(c, brRow));
+      }
+      const cm = Math.floor((w1 + e0) * 0.5);
+      placeLadder(cm, brRow, zLv, pick(pSteel));
+      placeLadder(cm, brRow + (brRow < rMid ? 1 : -1), 0, pick(pSteel));
+      setLabel(cm, brRow, lbl);
+    };
+    paintSkywalk(rSkN, 9, "N SKYWALK");
+    paintSkywalk(rSkS, 8, "S SKYWALK");
+
+    scatterAcidPools(pAc, pSw, 2);
+  }
+  function buildShaftCanyonLayout(pFA, pFB, pHi, pWa, pRd, pAc, pSw) {
+    // La Brea Tar Canyon / Anti-Oasis: high Z7 canyon walls dropping into bubbling tar & acid basin!
+    const cm = Math.floor(cols * 0.5), rm = Math.floor(rows * 0.5);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const dx = (c - cm) / Math.max(1, cols * 0.44);
+      const dy = (r - rm) / Math.max(1, rows * 0.40);
+      const d = Math.hypot(dx * 0.92, dy) + Math.sin(c * 0.35 + r * 0.22) * 0.14;
+      let z = d > 1.05 ? 7 : d > 0.78 ? 5 : d > 0.55 ? 3 : d > 0.32 ? 1 : 0;
+      const t = tAt(c, r);
+      setTile(c, r, { z, kind: 0, wall: false, base: pick(z >= 5 ? pHi : z <= 1 ? pFB : pFA), mat: z <= 1 ? "mud" : (z >= 5 ? "gravel" : "concrete") });
+      assignTileCost(t);
+    }
+    // Central La Brea Tar Pit / Anti-Oasis pool + drums perched on ledges for double-shove drops!
+    for (let r = rm - 2; r <= rm + 2; r++) for (let c = cm - 3; c <= cm + 3; c++) {
+      if (inB(c, r) && Math.hypot(c - cm, r - rm) <= 3.1) {
+        setTile(c, r, { z: 0, kind: 0, hz: 2, hzTurns: 99, base: pick(pFB), mat: "mud", puddle: true });
+        assignTileCost(tAt(c, r));
+      }
+    }
+    setLabel(cm, rm, "TAR PIT");
+    // 2 steel catwalk spans crossing the canyon at Z5
+    for (let c = Math.max(4, cm - 9); c <= Math.min(cols - 5, cm + 9); c++) {
+      setTile(c, rm - 3, { z: 5, bridge: true, kind: 0, wall: false, base: pick(pRd), mat: "steel_bridge" });
+      setTile(c, rm + 3, { z: 5, bridge: true, kind: 0, wall: false, base: pick(pRd), mat: "steel_bridge" });
+      assignTileCost(tAt(c, rm - 3)); assignTileCost(tAt(c, rm + 3));
+    }
+    placeLadder(cm - 4, rm - 3, 5, pick(pRd)); placeLadder(cm - 4, rm - 2, 1, pick(pRd));
+    placeLadder(cm + 4, rm + 3, 5, pick(pRd)); placeLadder(cm + 4, rm + 2, 1, pick(pRd));
+    scatterAcidPools(pAc, pSw, 2);
+  }
+  function buildFrozenOverpassLayout(pFA, pFB, pHi, pWa, pRd, pAc, pSw) {
+    // Diagonal broken highway overpass (Z7) spanning a snowy valley (Z0-Z2)
+    const rm = Math.floor(rows * 0.5);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const distRoad = Math.abs(r - (rm + (c - cols * 0.5) * 0.25));
+      if (distRoad <= 1.6 && c >= 3 && c <= cols - 4) {
+        // Snapped gap in the center!
+        const isGap = Math.abs(c - cols * 0.5) <= 2;
+        if (!isGap) {
+          setTile(c, r, { z: 7, bridge: true, kind: Math.random() < 0.08 ? 2 : 0, wall: false, base: pick(pRd), mat: "concrete", coverHp: 14 });
+          assignTileCost(tAt(c, r));
+        } else {
+          setTile(c, r, { z: 1, kind: 0, wall: false, base: pick(pFA), mat: "snow", puddle: true });
+          assignTileCost(tAt(c, r));
+        }
+      }
+    }
+    const cm = Math.floor(cols * 0.5);
+    placeLadder(cm - 3, rm, 7, pick(pRd)); placeLadder(cm - 2, rm, 1, pick(pRd));
+    placeLadder(cm + 3, rm, 7, pick(pRd)); placeLadder(cm + 2, rm, 1, pick(pRd));
+    setLabel(cm - 6, rm - 1, "OVERPASS"); setLabel(cm, rm, "SNAP GAP");
+  }
+  function buildSiltZigguratLayout(pFA, pFB, pHi, pWa, pRd, pAc, pSw) {
+    // Crumbling desert stepped ziggurat/aqueduct spine (Z0..Z12) surrounded by slow loose sand
+    const cm = Math.floor(cols * 0.5), rm = Math.floor(rows * 0.5);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const boxD = Math.max(Math.abs(c - cm) / 1.4, Math.abs(r - rm));
+      if (boxD <= 2) setTile(c, r, { z: 12, kind: (c === cm && r === rm) ? 6 : 0, wall: false, base: pick(pHi), mat: "concrete" });
+      else if (boxD <= 4.5) setTile(c, r, { z: 8, kind: Math.random() < 0.14 ? 2 : 0, wall: false, base: pick(pHi), mat: "gravel", coverHp: 14 });
+      else if (boxD <= 7.5) setTile(c, r, { z: 4, kind: 0, wall: false, base: pick(pFA), mat: "gravel" });
+      assignTileCost(tAt(c, r));
+    }
+    [[cm - 5, rm, 8], [cm + 5, rm, 8], [cm, rm - 5, 8], [cm, rm + 5, 8], [cm - 2, rm, 12], [cm + 2, rm, 12]].forEach(([lc, lr, lz]) => placeLadder(lc, lr, lz, pick(pRd)));
+    setLabel(cm, rm, "ZIGGURAT");
+  }
+  function buildCargoStackLayout(pFA, pFB, pHi, pWa, pRd, pAc, pSw) {
+    // Stacked shipping containers (Z3/Z6/Z9) + steel crane walkways!
+    for (let i = 0; i < (sizeIdx === 0 ? 5 : 9); i++) {
+      const cx = 6 + ((i * 7) % (cols - 12));
+      const cy = 5 + ((i * 5) % (rows - 10));
+      const zLv = [3, 6, 9][i % 3];
+      for (let dc = 0; dc <= 3; dc++) for (let dr = 0; dr <= 1; dr++) {
+        if (!inB(cx + dc, cy + dr)) continue;
+        setTile(cx + dc, cy + dr, { z: zLv, kind: 0, wall: false, base: pick(pHi), mat: "steel_bridge" });
+        assignTileCost(tAt(cx + dc, cy + dr));
+      }
+      placeLadder(cx, cy + 1, zLv, pick(pRd));
+    }
+    const rm = Math.floor(rows * 0.5);
+    for (let c = 6; c < cols - 6; c++) {
+      setTile(c, rm, { z: 9, bridge: true, kind: 0, wall: false, base: pick(pRd), mat: "steel_bridge" });
+      assignTileCost(tAt(c, rm));
+    }
+    setLabel(Math.floor(cols * 0.5), rm, "CRANE WALK");
+  }
+  function buildMarshTreehouseLayout(pFA, pFB, pHi, pWa, pRd, pAc, pSw) {
+    // Swamp w/ thick climbable tree trunks (kind 12), Treehouse decks (Z6) & Zipline cables!
+    const tSpots = [
+      [Math.floor(cols * 0.28), Math.floor(rows * 0.30)],
+      [Math.floor(cols * 0.72), Math.floor(rows * 0.30)],
+      [Math.floor(cols * 0.50), Math.floor(rows * 0.68)],
+    ];
+    tSpots.forEach(([tc, tr]) => paintTreeTrunkCluster(tc, tr, 6, pWa, pHi, pRd));
+    linkZipline(tSpots[0][0], tSpots[0][1], tSpots[1][0], tSpots[1][1]);
+    linkZipline(tSpots[1][0], tSpots[1][1], tSpots[2][0], tSpots[2][1]);
+    linkZipline(tSpots[2][0], tSpots[2][1], tSpots[0][0], tSpots[0][1]);
+    // Rotten wooden stilt walkways (Z2) winding above deep muck
+    const rm = Math.floor(rows * 0.5);
+    for (let c = 4; c < cols - 4; c++) {
+      const rWalk = rm + Math.round(Math.sin(c * 0.28) * 3);
+      if (inB(c, rWalk)) {
+        setTile(c, rWalk, { z: 2, bridge: true, kind: 0, wall: false, base: pick(pHi), mat: "wood_deck", puddle: false });
+        assignTileCost(tAt(c, rWalk));
+      }
+    }
+    setLabel(tSpots[0][0], tSpots[0][1], "TREEHOUSE");
+    setLabel(tSpots[1][0], tSpots[1][1], "TREEHOUSE");
+    setLabel(tSpots[2][0], tSpots[2][1], "ZIPLINE");
+    scatterAcidPools(pAc, pSw, 3);
+  }
   function buildMap(bId, sIdx) {
     hover = null; curWeather = null;
     const maxSIdx = BOOT ? BOOT.maxMapSizeIdx : (MAP_SIZES.length - 1);
@@ -646,34 +966,59 @@
     curWeather = WX ? WX.rollBattleWeather(biomeId, mode === "crawl" ? crawl?.weather?.node : null) : null;
     gameHour = (mode === "crawl" && crawl) ? (crawl.hour || 12) : pick([9, 13, 16, 20, 23, 2, 6]);
     cols = MAP_SIZES[sizeIdx].cols; rows = MAP_SIZES[sizeIdx].rows;
+    layerH = (biomeId === "hospital") ? 5 : 8;
     const bio = BIOMES[biomeId];
-    const tFA = hexRandFromCat(bio.floorA) || hexFromCat("rock_graybrown"), tFB = hexRandFromCat(bio.floorB) || tFA;
-    const tHi = hexRandFromCat(bio.high) || tFB, tWa = hexRandFromCat(bio.wall) || tHi, tRd = hexRandFromCat(bio.road) || tFB;
-    const tAc = hexRandFromCat(bio.acid) || tFB, tWt = hexRandFromCat(bio.water) || tAc, tOv = bio.ov ? hexRandFromCat(bio.ov) : "";
+    const pFA = getHexPool(bio.floorA, 5), pFB = getHexPool(bio.floorB, 5), pHi = getHexPool(bio.high, 4);
+    const pWa = getHexPool(bio.wall, 4), pRd = getHexPool(bio.road, 4);
+    const tAc = hexRandFromCat(bio.acid) || pFB[0], tWt = hexRandFromCat(bio.water) || tAc, tOv = bio.ov ? hexRandFromCat(bio.ov) : "";
+    const tSw = hexRandFromCat("swamp_warm") || hexRandFromCat("cracked") || pFB[0];
+    const tFA = pFA[0], tFB = pFB[0], tHi = pHi[0], tWa = pWa[0], tRd = pRd[0];
     const tRing = "", tDirt = hexFromCat("dirt_road");
-    if (!simActive) [tFA, tFB, tHi, tWa, tRd, tAc, tWt, tOv, tRing, tDirt, hexFromCat("fire")].forEach((u) => getImg(u, true));
-    const sA = Math.random() * 100, sB = Math.random() * 100;
+    if (!simActive) {
+      const seenU = new Set();
+      pFA.concat(pFB, pHi, pWa, pRd, [tAc, tWt, tSw, tOv, tDirt, hexFromCat("fire")]).forEach((u) => {
+        if (u && !seenU.has(u)) { seenU.add(u); getImg(u, true); }
+      });
+    }
+    const sA = Math.random() * 100, sB = Math.random() * 100, sC = Math.random() * 100;
     const nFn = (c, r, sc, sd) => Math.sin(c * sc + sd) * Math.cos(r * sc * 1.1 - sd * 0.7) + 0.5 * Math.sin((c + r) * sc * 0.6 + sd);
     tiles = new Array(cols * rows);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const n1 = nFn(c, r, 0.23, sA), n2 = nFn(c, r, 0.16, sB);
-      let z = n1 > 0.72 ? 1 : 0, kind = 0, base = z === 1 ? tHi : (n1 > 0.15 ? tFA : tFB), ov = "";
-      if (z === 0 && n2 < -0.92 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) { kind = n2 < -1.12 ? 7 : 4; base = kind === 7 ? tWt : tAc; }
-      else if (z === 0 && tOv && n2 > 0.78 && Math.random() < 0.35) ov = tOv;
+      const n1 = nFn(c, r, 0.23, sA), n2 = nFn(c, r, 0.16, sB), n3 = nFn(c, r, 0.58, sC);
+      let z = (biomeId === "hospital") ? 0 : (n1 > 0.72 ? 1 : 0);
+      let kind = 0;
+      // Realistic noise muddying: blend multiple variants within same-colored regions!
+      let pool = z === 1 ? pHi : (n1 > 0.18 ? pFA : (n1 < -0.25 ? pFB : (n3 > 0 ? pFA : pFB)));
+      if (biomeId !== "hospital" && Math.abs(n1 - 0.18) < 0.18 && n3 > 0.15) pool = pFB;
+      let base = pool[Math.abs(Math.floor((n3 + 2) * 11 + c * 3 + r * 5)) % pool.length] || tFA;
+      let ov = "";
+      if (biomeId !== "hospital" && z === 0 && n2 < -1.16 && c > 4 && c < cols - 5 && r > 4 && r < rows - 5) { kind = 7; base = tWt; }
+      else if (z === 0 && tOv && n2 > 0.72 && Math.random() < 0.36) ov = tOv;
+      const mat = defaultMatForBiome(biomeId, z, kind);
+      const isPuddle = (z === 0 && kind === 0 && ((curWeather && curWeather.isWet) || biomeId === "marsh" || biomeId === "shaft") && n3 < -0.58 && Math.random() < 0.55);
+      const mudSpeck = Math.abs(n3 * 0.6 + n1 * 0.4);
       const baseFog = (curWeather?.id === "blizzard" || curWeather?.id === "fog") ? (n2 > 0 ? 4 : 2) : (curWeather?.isWet || curWeather?.isSnow) ? (n2 > 0.2 ? 2 : 0) : 0;
-      const _wx = c * COL_STEP, _wy = r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0);
-      tiles[r * cols + c] = { z, base, ov, kind, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false, fog: clamp(baseFog + (z === 0 && n2 > 0.5 ? 2 : 0), 0, 7), dark: 0, glow: null, wx: _wx, wy: _wy, topY: _wy - z * LAYER_H };
+      const _wx = c * COL_STEP, _wy = r * ROW_STEP + ((c & 1) ? Math.round(ROW_STEP * 0.5) : 0);
+      const tt = { z, base, ov, kind, mat, puddle: isPuddle, mudSpeck, moveCost: 1, bridge: false, ladder: false, acidEdge: false, coverHp: 0, hz: 0, hzTurns: 0, wall: false, scorch: false, fog: clamp(baseFog + (z === 0 && n2 > 0.5 ? 2 : 0), 0, 7), dark: 0, glow: null, wx: _wx, wy: _wy, topY: _wy - z * layerH };
+      assignTileCost(tt);
+      tiles[r * cols + c] = tt;
+    }
+    if (biomeId === "hospital") {
+      buildHospitalLayout(pHi, pRd, pFA, pWa, tAc, tSw);
+    } else {
+      scatterAcidPools(tAc, tSw, sizeIdx === 0 ? 2 : sizeIdx === 1 ? 3 : 5);
     }
     let rc = 2, rr = (rows / 2) | 0;
     while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
-    for (let i = 0; i < (sizeIdx === 0 ? 3 : sizeIdx === 1 ? 5 : 8); i++) { const bx = 7 + ((Math.random() * (cols - 14)) | 0), by = 6 + ((Math.random() * (rows - 12)) | 0); if (Math.random() < 0.42) stampTower(bx, by, tHi, tWa); else stampBuilding(bx, by, tWa, tRd, 2 + ((Math.random() * 2) | 0), 2); }
-    for (let i = 0; i < (sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11); i++) stampBendingWall(5 + ((Math.random() * (cols - 10)) | 0), 4 + ((Math.random() * (rows - 8)) | 0), 5 + ((Math.random() * 5) | 0), tWa, tFB);
+    if (biomeId !== "hospital" && biomeId !== "shaft") for (let i = 0; i < (sizeIdx === 0 ? 3 : sizeIdx === 1 ? 5 : 8); i++) { const bx = 7 + ((Math.random() * (cols - 14)) | 0), by = 6 + ((Math.random() * (rows - 12)) | 0); if (Math.random() < 0.42) stampTower(bx, by, tHi, tWa); else stampBuilding(bx, by, tWa, tRd, 2 + ((Math.random() * 2) | 0), 2); }
+    if (biomeId !== "hospital") for (let i = 0; i < (sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11); i++) stampBendingWall(5 + ((Math.random() * (cols - 10)) | 0), 4 + ((Math.random() * (rows - 8)) | 0), 5 + ((Math.random() * 5) | 0), tWa, tFB);
     for (let i = 0; i < (sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34); i++) { const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0), t = tAt(pc, pr); if (t.kind !== 0 || t.wall) continue; if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; } else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; } }
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t = tAt(c, r); if (t.kind === 0 && !t.wall && hexNeighbors(c, r).some((n) => !tAt(n.col, n.row).wall && tAt(n.col, n.row).z >= t.z + 2)) { t.kind = 5; t.ov = tDirt; } }
     mapProps = P ? P.placePropsOnMap(sizeIdx === 0 ? 2 : sizeIdx === 1 ? 3 : 5, cols, rows, tAt, "broken_car_1") : [];
     if (SP) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         const tt = tAt(c, r); tt.spVar = (Math.random() * 6) | 0;
+        if (tt.kind === 11) continue;
         if (tt.kind === 2) { tt.spKey = SP.pickForRole(biomeId, "cover"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 3) { tt.spKey = SP.pickForRole(biomeId, "explosive"); tt.coverHp = SP.PROPS[tt.spKey].hp; }
         else if (tt.kind === 6) { tt.spKey = SP.pickForRole(biomeId, "loot"); }
@@ -692,7 +1037,7 @@
   }
   function drawTileTo(tc, c, r, bio) {
     const t = tAt(c, r), ox = terrainPadX + c * COL_STEP, baseY = terrainPadY + r * ROW_STEP + ((c & 1) ? ROW_STEP * 0.5 : 0), oy = baseY - t.z * LAYER_H;
-    const dp = (t.z + 1) * LAYER_H + (t.wall ? 5 : 0), sides = t.z >= 2 ? bio.sideHi : bio.sideLo;
+    const dp = t.bridge ? 9 : ((t.z + 1) * layerH + (t.wall ? 5 : 0)), sides = t.z >= 2 ? bio.sideHi : bio.sideLo;
     tc.strokeStyle = "#080807"; tc.lineWidth = 1;
     const face = (col, x0, y0, x1, y1) => { tc.fillStyle = col; tc.beginPath(); tc.moveTo(x0, y0); tc.lineTo(x1, y1); tc.lineTo(x1, y1 + dp); tc.lineTo(x0, y0 + dp); tc.closePath(); tc.fill(); tc.stroke(); };
     face(sides[0], ox - RX, oy, ox - RX * 0.5, oy + RY); face(sides[1], ox - RX * 0.5, oy + RY, ox + RX * 0.5, oy + RY); face(sides[2], ox + RX * 0.5, oy + RY, ox + RX, oy);
@@ -703,6 +1048,42 @@
     if (t.ov) { const os = getStamp(t.ov); if (os) tc.drawImage(os, ox - RX, oy - RY); }
     if (t.wall) { hexPath(tc, ox, oy, RX - 1.5, RY - 1); tc.fillStyle = "rgba(8,8,7,0.38)"; tc.fill(); tc.strokeStyle = "#080807"; tc.lineWidth = 1.8; tc.stroke(); const rb = REBAR_IMGS[(c + r) % REBAR_IMGS.length]; if (rb.complete && rb.naturalWidth > 0) tc.drawImage(rb, ox - 20, oy - 22, 40, 26); }
     if (t.kind === 8 && t.scorch) { const rb = REBAR_IMGS[(c * 3 + r) % REBAR_IMGS.length]; if (rb.complete && rb.naturalWidth > 0) tc.drawImage(rb, ox - 18, oy - 16, 36, 22); }
+    if (t.acidEdge && t.kind !== 4) { hexPath(tc, ox, oy, RX - 1.5, RY - 1.5); tc.fillStyle = "rgba(74,108,42,0.34)"; tc.fill(); }
+    if (t.mudSpeck && t.mudSpeck > 0.35 && t.kind === 0 && !t.bridge) {
+      hexPath(tc, ox, oy, RX - 1.5, RY - 1.5);
+      tc.fillStyle = (c + r) % 2 === 0 ? "rgba(32,26,18,0.18)" : "rgba(18,16,14,0.14)";
+      tc.fill();
+      tc.fillStyle = "rgba(12,10,8,0.32)";
+      tc.fillRect(ox + ((c * 7) % 14) - 7, oy + ((r * 5) % 8) - 4, 2, 2);
+      tc.fillRect(ox - ((r * 9) % 12) + 3, oy + ((c * 3) % 8) - 3, 2, 1);
+    }
+    if (t.puddle && t.kind === 0 && !t.bridge) {
+      tc.fillStyle = "rgba(22,48,64,0.36)"; tc.beginPath(); tc.ellipse(ox, oy + 2, 10, 5, 0.1, 0, Math.PI * 2); tc.fill();
+      tc.strokeStyle = "rgba(155,215,235,0.28)"; tc.lineWidth = 0.8; tc.stroke();
+    }
+    if (t.bridge) {
+      tc.strokeStyle = "rgba(12,16,18,0.55)"; tc.lineWidth = 1.1;
+      tc.beginPath(); tc.moveTo(ox - 14, oy - 3); tc.lineTo(ox + 14, oy - 3); tc.moveTo(ox - 16, oy + 3); tc.lineTo(ox + 16, oy + 3); tc.stroke();
+      // Skywalk drop support struts underneath deck edge
+      tc.strokeStyle = "#181c1e"; tc.lineWidth = 2;
+      tc.beginPath(); tc.moveTo(ox - 12, oy + 12); tc.lineTo(ox - 12, oy + 26); tc.moveTo(ox + 12, oy + 12); tc.lineTo(ox + 12, oy + 26); tc.stroke();
+    }
+    if (t.z > viewZCap) tc.globalAlpha = 0.14;
+    if (t.kind === 12 || t.treeTrunk) {
+      tc.fillStyle = "#3f2c1a"; tc.fillRect(ox - 10, oy - 8, 20, dp + 6);
+      tc.strokeStyle = "#1c130a"; tc.lineWidth = 1.6;
+      tc.beginPath(); tc.moveTo(ox - 6, oy - 8); tc.lineTo(ox - 5, oy + dp); tc.moveTo(ox + 3, oy - 8); tc.lineTo(ox + 4, oy + dp); tc.stroke();
+    }
+    if (t.ziplineTo) {
+      tc.strokeStyle = "#d9ff3b"; tc.lineWidth = 2;
+      tc.strokeRect(ox - 5, oy - 14, 10, 10);
+      tc.fillStyle = "#080807"; tc.font = "bold 7px monospace"; tc.textAlign = "center"; tc.fillText("ZIP", ox, oy - 7); tc.textAlign = "left";
+    }
+    if (t.kind === 11 || t.ladder) {
+      tc.fillStyle = "#080807"; tc.fillRect(ox - 7, oy - 12, 14, 22);
+      tc.fillStyle = "#d9ff3b"; tc.fillRect(ox - 6, oy - 11, 2, 20); tc.fillRect(ox + 4, oy - 11, 2, 20);
+      for (let ryL = -9; ryL <= 7; ryL += 4) tc.fillRect(ox - 5, oy + ryL, 10, 2);
+    }
     if (t.scorch) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(8,8,7,0.4)"; tc.fill(); }
     if (t.hz === 1) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(217,255,59,0.28)"; tc.fill(); const fi = getStamp(hexFromCat("fire")); if (fi) tc.drawImage(fi, ox - 14, oy - 14, 28, 22); }
     else if (t.hz === 2) { hexPath(tc, ox, oy, RX - 2, RY - 1.5); tc.fillStyle = "rgba(140,68,204,0.4)"; tc.fill(); }
@@ -714,6 +1095,7 @@
       else if (t.kind === 6) { tc.fillStyle = "#c5b66e"; tc.fillRect(ox - 7, oy - 7, 14, 10); tc.strokeStyle = "#080807"; tc.lineWidth = 1.4; tc.strokeRect(ox - 7, oy - 7, 14, 10); }
     }
     if (t.kind === 5) { tc.fillStyle = "rgba(242,237,226,0.75)"; tc.font = "bold 8px monospace"; tc.textAlign = "center"; tc.fillText("^", ox, oy + 3); tc.textAlign = "left"; }
+    tc.globalAlpha = 1;
   }
   function bakeAllTerrain() {
     if (simActive) return;
@@ -796,6 +1178,7 @@
     for (let rad = 0; rad <= 12; rad++) for (let r = br - rad; r <= br + rad; r++) for (let c = bc - rad; c <= bc + rad; c++) {
       if (!inB(c, r) || used.has(`${c},${r}`)) continue; const t = tAt(c, r);
       if (isBlockedTile(t) || t.kind === 4 || t.kind === 7) continue;
+      if (biomeId === "hospital" && t.z > 6 && !t.ladder) continue;
       used.add(`${c},${r}`); return { col: c, row: r };
     }
     return { col: clamp(bc, 1, cols - 2), row: clamp(br, 1, rows - 2) };
@@ -827,7 +1210,7 @@
         level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
         hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
         downed: 0, looted: false, resists: prof.resists ? cloneObj(prof.resists) : { Physical: 0, Bullet: 0, Fire: 0, Burn: 0, Acid: 0, Chemical: 0, Electric: 0, Cold: 0 }, ac: prof.ac || (prof.isFeral ? 13 : 11), dmgBonus: prof.dmgBonus || 0, skill: prof.skill || 4,
-        baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true,
+        baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
         aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
@@ -844,30 +1227,49 @@
     });
   }
 
+  function xpNeededForNextLevel(curLv) {
+    const lv = Math.max(1, curLv || 1);
+    if (lv <= 9) return lv * 100;
+    if (lv === 10) return 1000;
+    return Math.min(256000, 1000 * Math.pow(2, lv - 10));
+  }
+  function grantSquadXp(side, amt, actor, reason) {
+    if (actor && actor.hp > 0) grantXp(actor, amt);
+    const share = Math.max(5, Math.round(amt * 0.40));
+    units.forEach((ally) => {
+      if (ally !== actor && ally.side === side && ally.hp > 0) grantXp(ally, share);
+    });
+  }
   function grantXp(u, amt) {
-    const MAX_LEVEL = 12;
-    if (!u || u.side !== 0 || u.hp <= 0 || (u.level || 1) >= MAX_LEVEL) return;
+    const MAX_LEVEL = 15;
+    if (!u || u.hp <= 0 || (u.level || 1) >= MAX_LEVEL || amt <= 0) return;
     u.xp = (u.xp || 0) + amt;
     while ((u.level || 1) < MAX_LEVEL) {
-      const need = 100 + ((u.level || 1) - 1) * 45;
+      const need = xpNeededForNextLevel(u.level || 1);
       if (u.xp < need) break;
       u.xp -= need; u.level = (u.level || 1) + 1;
       if (u.isFeral) {
         u.maxHp += 7; u.hp = Math.min(u.maxHp, u.hp + 7);
-        u.naturalAtk.damage = Math.min(28, u.naturalAtk.damage + 2);
-        u.skill = Math.min(12, u.skill + 1);
+        u.naturalAtk.damage = Math.min(30, u.naturalAtk.damage + 2);
+        u.skill = Math.min(13, u.skill + 1);
         if (u.level % 2 === 0) { u.baseMove = Math.min(13, u.baseMove + 1); u.ac = Math.min(17, u.ac + 1); u.barkPower = Math.min(4, u.barkPower + 1); }
         u.str++; u.dex++; u.con++;
       } else {
         u.maxHp += 5; u.hp = Math.min(u.maxHp, u.hp + 5);
-        u.skill = Math.min(12, u.skill + 1);
-        if (u.level % 2 === 0) u.dmgBonus = Math.min(6, (u.dmgBonus || 0) + 1);
-        if (u.level % 3 === 0) { u.ac = Math.min(16, u.ac + 1); u.baseMove = Math.min(11, u.baseMove + 1); u.maxAmmo = Math.min(10, u.maxAmmo + 1); u.ammo = u.maxAmmo; }
+        u.skill = Math.min(13, u.skill + 1);
+        if (u.level % 2 === 0) u.dmgBonus = Math.min(7, (u.dmgBonus || 0) + 1);
+        if (u.level % 3 === 0) { u.ac = Math.min(17, u.ac + 1); u.baseMove = Math.min(11, u.baseMove + 1); u.maxAmmo = Math.min(10, u.maxAmmo + 1); u.ammo = u.maxAmmo; }
         if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++;
+        // Random Overwatch skill unlock after LV 3!
+        if (!u.hasOverwatch && u.level >= 3 && (Math.random() < 0.35 || (u.weapon?.role === "sniper" && u.level >= 6))) {
+          u.hasOverwatch = true;
+          addFloat(u.col, u.row, "UNLOCK: OVERWATCH!", "#21cbc2");
+          pushFeed(`${u.name} unlocked OVERWATCH skill!`, "#21cbc2");
+        }
       }
       u.resists = u.resists || {}; const rPick = pick(DMG_TYPES), rStep = pick([0.05, 0.10, 0.15]);
       u.resists[rPick] = Math.min(0.95, Number(((u.resists[rPick] || 0) + rStep).toFixed(2)));
-      addFloat(u.col, u.row, `LVL ${u.level}! +${Math.round(rStep * 100)}% ${rPick}`, "#d9ff3b");
+      addFloat(u.col, u.row, `LVL ${u.level}!`, "#d9ff3b");
       pushFeed(`${u.name} reached LV ${u.level}! (+${Math.round(rStep * 100)}% ${rPick} resist)`, "#d9ff3b");
     }
   }
@@ -897,8 +1299,11 @@
     return out;
   }
   function hasLoS(c0, r0, c1, r1) {
-    const line = hexLine(c0, r0, c1, r1), z0 = tAt(c0, r0).z + 1.15, z1 = tAt(c1, r1).z + 1.15, n = line.length - 1;
-    for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if ((t.wall && t.z + 1.1 >= rz) || t.z > rz + 0.15) return false; }
+    const su = unitAt(c0, r0), tu = unitAt(c1, r1);
+    const sh = ((su && su.poseHeight) || 6) / 6;
+    const th = ((tu && tu.poseHeight) || 6) / 6;
+    const line = hexLine(c0, r0, c1, r1), z0 = tAt(c0, r0).z + sh * 1.15, z1 = tAt(c1, r1).z + th * 1.15, n = line.length - 1;
+    for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if ((t.wall && t.z + 1.15 >= rz) || t.z > rz + 0.25) return false; }
     return true;
   }
   function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.kind === 9 || at.kind === 10 || at.z >= tt.z + 1) ? 3 : 0; }
@@ -912,8 +1317,12 @@
     const isFilt = String(u.species || "").toLowerCase().includes("filter");
     const fogPen = isFilt ? 0 : Math.floor((tgtT.fog || 0) * 0.7);
     const darkPen = Math.floor((tgtT.dark || 0) * 0.5);
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + (curWeather?.aimMod || 0) - fogPen - darkPen + (sz - tz) * 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
-    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + coverBonus(tgt.col, tgt.row, u.col, u.row));
+    const _dz = sz - tz;
+    const _elevMod = _dz > 0 ? Math.min(10, Math.round(_dz * 1.5)) : Math.max(-8, Math.round(_dz * 1.5));
+    const _pU = getPoseDef(u), _pT = getPoseDef(tgt);
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
+    const _rimCov = (tz >= sz + 2) ? 2 : 0;
+    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + _pT.ac + _rimCov + coverBonus(tgt.col, tgt.row, u.col, u.row));
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
   }
   function getReach(u, mrOver) {
@@ -931,8 +1340,15 @@
       for (const nb of hexNeighbors(cur.col, cur.row)) {
         const nt = tAt(nb.col, nb.row), occ = unitAt(nb.col, nb.row);
         if (isBlockedTile(nt) || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
-        const dz = nt.z - ct.z; if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
-        const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1), ni = nb.row * cols + nb.col;
+        const dz = nt.z - ct.z;
+        const onLadder = (ct.kind === 11 || ct.ladder || nt.kind === 11 || nt.ladder);
+        const onTree = (ct.kind === 12 || ct.treeTrunk || nt.kind === 12 || nt.treeTrunk);
+        const onRamp = (ct.kind === 5 || nt.kind === 5);
+        const maxUp = onLadder ? 6 : (onTree ? 3 : (onRamp ? 3 : 2));
+        if (dz > maxUp) continue;
+        const baseCost = onLadder ? 1.35 : (nt.moveCost || 1);
+        const zPen = onLadder ? 0 : (dz >= 2 ? 1.6 : dz > 0 ? 0.55 : 0);
+        const nc = cur.c + baseCost + zPen, ni = nb.row * cols + nb.col;
         if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; prev[ni] = ci; q.push({ col: nb.col, row: nb.row, c: nc }); }
       }
     }
@@ -982,7 +1398,7 @@
       if (hexDist(looter.col, looter.row, c.col, c.row) <= 1) {
         c.looted = true; c.downed = 0; c.hp = 0; looter._simLoots = (looter._simLoots || 0) + 1;
         const _rLt = simActive || liveSim; if (_rLt) { _rLt.row.loots++; _rLt.stats.totals.loots++; }
-        grantXp(looter, 20); beep(640, 0.09, "triangle");
+        grantSquadXp(looter.side, 45, looter, 'loot'); beep(640, 0.09, "triangle");
         if (c.isFeral) {
           const drop = c.lootDrop || { id: "res_raw_meat", display_name: "Raw Meat", role: "resource", value: 18, icon: "/assets/wiki/raw_mammalmeat_resource.webp" };
           if (!simActive && mode === "crawl" && crawl) crawl.stash.push(cloneObj(drop));
@@ -1041,14 +1457,55 @@
     } else addFloat(c, r, `CRACK -${dmg}`, "#c5b66e");
     return true;
   }
+  function applyFallDamage(tgt, dropZ, srcName) {
+    if (!tgt || dropZ < 1) return;
+    if (dropZ === 1) {
+      damageUnit(tgt, 2, srcName || "Gravity", "Fall 1z", "#ff9b3b", null, "Physical");
+      return;
+    }
+    let passed = 0, failed = 0, totalDmg = 0;
+    for (let zi = 1; zi <= dropZ; zi++) {
+      const dc = 11 + Math.floor(zi * 0.4);
+      const roll = d20() + (tgt.con || 5);
+      if (roll >= dc) { passed++; totalDmg += (Math.random() < 0.4 ? 1 : 0); }
+      else { failed++; totalDmg += (3 + ((Math.random() * 3) | 0)); }
+    }
+    totalDmg = Math.max(failed > 0 ? failed * 2 : 1, totalDmg);
+    const _rFl = simActive || liveSim; if (_rFl) { _rFl.row.falls++; _rFl.stats.totals.falls++; }
+    addFloat(tgt.col, tgt.row, `FALL ${dropZ}Z -${totalDmg}`, "#ff9b3b");
+    pushFeed(`${tgt.name} fell ${dropZ} Z-lvls! (CON ${passed}/${dropZ} ok -> -${totalDmg} dmg)`, "#ff9b3b");
+    damageUnit(tgt, totalDmg, srcName || "Gravity", `Fall ${dropZ}z`, "#ff9b3b", null, "Physical");
+  }
   function applyKnockback(tgt, sc, sr) {
     if (!tgt || tgt.hp <= 0) return;
+    const pusher = unitAt(sc, sr);
     const sa = hexCenterWorld(sc, sr, 0), ta = hexCenterWorld(tgt.col, tgt.row, 0), dx = ta.cx - sa.cx, dy = ta.cy - sa.cy;
-    let best = null, bd = -999;
-    for (const nb of hexNeighbors(tgt.col, tgt.row)) { const nt = tAt(nb.col, nb.row); if (isBlockedTile(nt) || unitAt(nb.col, nb.row) || nt.z > tAt(tgt.col, tgt.row).z + 1) continue; const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy; if (dt > bd) { bd = dt; best = nb; } }
-    if (!best) return;
-    const drop = tAt(tgt.col, tgt.row).z - tAt(best.col, best.row).z; tgt.col = best.col; tgt.row = best.row; invalidateReach();
-    if (drop >= 1) { const _rFl = simActive || liveSim; if (_rFl) { _rFl.row.falls++; _rFl.stats.totals.falls++; } damageUnit(tgt, drop * 4, "Gravity", `Fall ${drop}z`, "#ff9b3b"); }
+    const stepFrom = (cc, cr) => {
+      let best = null, bd = -999;
+      for (const nb of hexNeighbors(cc, cr)) {
+        const nt = tAt(nb.col, nb.row);
+        if (isBlockedTile(nt) || unitAt(nb.col, nb.row) || nt.z > tAt(cc, cr).z + 1) continue;
+        const np = hexCenterWorld(nb.col, nb.row, 0), dt = (np.cx - ta.cx) * dx + (np.cy - ta.cy) * dy;
+        if (dt > bd) { bd = dt; best = nb; }
+      }
+      return best;
+    };
+    const startZ = tAt(tgt.col, tgt.row).z;
+    let dest = stepFrom(tgt.col, tgt.row);
+    if (!dest) return;
+    // Double-shove chance when target stands near a steep drop (>=2 Z-levels)!
+    let didDouble = false;
+    if (tAt(dest.col, dest.row).z >= startZ - 1) {
+      const dropNb = stepFrom(dest.col, dest.row);
+      if (dropNb && (tAt(dest.col, dest.row).z - tAt(dropNb.col, dropNb.row).z) >= 2) {
+        const strEdge = (pusher && (pusher.str || 5) >= (tgt.str || 5) + 2) ? 0.65 : 0.45;
+        if (Math.random() < strEdge) { dest = dropNb; didDouble = true; }
+      }
+    }
+    const drop = startZ - tAt(dest.col, dest.row).z;
+    tgt.col = dest.col; tgt.row = dest.row; invalidateReach();
+    if (didDouble) { addFloat(tgt.col, tgt.row, "DOUBLE SHOVE!", "#d82d22"); pushFeed(`${pusher ? pusher.name : "Blast"} double-shoved ${tgt.name} off the ledge!`, "#d82d22"); }
+    if (drop >= 1) applyFallDamage(tgt, drop, "Gravity");
     else addFloat(tgt.col, tgt.row, "SHOVED!", "#ff9b3b");
     if (tAt(tgt.col, tgt.row).kind === 4) damageUnit(tgt, 4, "Acid Pool", "Burn", "#52ff96");
   }
@@ -1065,13 +1522,13 @@
     }
     u.hp = Math.max(0, u.hp - dmg);
     const attacker = srcUnit || units.find((x) => x.name === srcName);
-    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantXp(attacker, 12); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
+    if (attacker && attacker.side !== u.side) { attacker._simDmg = (attacker._simDmg || 0) + dmg; grantSquadXp(attacker.side, 25, attacker, 'hit'); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
       u.downed = 3; shake = Math.max(shake, 5); beep(110, 0.2, "sawtooth"); pushFeed(`${srcName} (${wepName}) DOWNED ${u.name}!`, "#d82d22");
       if (attacker) {
         attacker.kills = (attacker.kills || 0) + 1; attacker._simDowns = (attacker._simDowns || 0) + 1;
-        grantXp(attacker, 35);
+        grantSquadXp(attacker.side, 80, attacker, 'kill');
         const isNade = COLOR_NADES.some((cn) => cn.name === wepName);
         if (isNade) simRecGrenade(wepName, "kills", 1); else simRecWeapon(wepName, "kills", 1);
         if (!simActive && mode === "crawl" && attacker.side === 0 && crawl?.goal?.id === "violent") pushFeed(W.violentAffirmation(1, false), "#d82d22");
@@ -1187,11 +1644,17 @@
     if (t.kind === 4) damageUnit(u, 4, "Acid Pool", "Burn", "#52ff96");
     if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
     if (t.hz === 2) { u.poison = Math.max(u.poison, 2); addFloat(tc, tr, "POISONED", "#8c44cc"); }
+    if (t.ziplineTo && !isBlockedTile(tAt(t.ziplineTo.col, t.ziplineTo.row)) && !unitAt(t.ziplineTo.col, t.ziplineTo.row)) {
+      u.col = t.ziplineTo.col; u.row = t.ziplineTo.row; invalidateReach();
+      addFloat(u.col, u.row, "ZIPLINE!", "#d9ff3b"); pushFeed(`${u.name} zipped across the bog!`, "#d9ff3b");
+      grantSquadXp(u.side, 20, u, "zipline");
+    }
     if (t.kind === 6) { t.kind = 0; t.spKey = ""; u.ammo = u.maxAmmo; if (!u.isFeral && u.nade) u.nadeUses++; for (let i = 0; i < 3; i++) if (u.items[i]) u.itemUses[i]++; rebakePatch(tc, tr); if (!simActive && mode === "crawl" && crawl) crawl.creds += 18; pushFeed(`${u.name} looted cache!`, "#d9ff3b"); beep(620, 0.1, "sine"); }
     /* move fog & light */
     if (curWeather && (curWeather.isWet || curWeather.isSnow)) addFogAt(tc, tr, 1, 0);
     recalcLightingAndFog(false);
     checkCorpseLoot(u);
+    checkOverwatchTriggers(u);
     if (tutStep === 0) setTutStep(1);
     focusTile(tc, tr); if (broadcast) sendNet({ t: "move", id: u.id, x: tc, y: tr });
     checkWin(); refreshMaybe(); markDirty();
@@ -1316,7 +1779,7 @@
     const adj = unitAt(tc, tr), idx = (u.items[selItemIdx] && u.itemUses[selItemIdx] > 0) ? selItemIdx : u.itemUses.findIndex((cnt, i) => u.items[i] && cnt > 0);
     if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && hexDist(u.col, u.row, tc, tr) <= 1) {
       if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
-      u._simRevives = (u._simRevives || 0) + 1; grantXp(u, 20); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
+      u._simRevives = (u._simRevives || 0) + 1; grantSquadXp(u.side, 50, u, 'revive'); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp}`, "#52ff96");
     } else if (idx >= 0) {
       const it = u.items[idx]; u.canItem = false; u.itemUses[idx]--; beep(540, 0.12, "sine");
       if (it.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${it.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
@@ -1396,6 +1859,7 @@
         if (u.side === t.hzSide) { u.hp = Math.min(u.maxHp, u.hp + 3); u.acBuff = Math.max(u.acBuff, 2); addFloat(u.col, u.row, "+3 VINE", "#52ff96"); }
         else { damageUnit(u, 3, "Vine Trap", "Thorns", "#52ff96"); u.acDebuff = Math.max(u.acDebuff, 2); u.aimDebuff = Math.max(u.aimDebuff, 2); }
       }
+      u.overwatch = false;
       u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
       u.movedThisTurn = false; u.moveRange = u.baseMove;
       u.acBuff = Math.max(0, u.acBuff - 2); u.acDebuff = Math.max(0, u.acDebuff - 1); u.aimDebuff = Math.max(0, u.aimDebuff - 1);
@@ -1530,6 +1994,10 @@
           hasLoS: hasLoS(nd.col, nd.row, tgt.col, tgt.row),
           impulsive: false, smart, personality: u.personality, goalId: gId,
           hpPct, repeatCount: W.countRecent(combatLoop, `${u.id}:${nd.col},${nd.row}`),
+          foeNearDrop: hexNeighbors(tgt.col, tgt.row).some((h) => tAt(tgt.col, tgt.row).z - tAt(h.col, h.row).z >= 2),
+          isLadder: !!(t.ladder || t.kind === 11),
+          isBridge: !!t.bridge,
+          targetZ: tAt(tgt.col, tgt.row).z,
         });
         if (t.kind === 6) sc += 26;
         if (nearAllies.length && hexDist(nd.col, nd.row, nearAllies[0].col, nearAllies[0].row) <= 4) sc += 2.5;
@@ -1541,6 +2009,8 @@
     }
 
     // 6. Focus-fire or blow barrels/cars beside foes
+    const _ledgeFoe = (smart && u.canAttack) ? foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1 && hexNeighbors(f.col, f.row).some((h) => tAt(f.col, f.row).z - tAt(h.col, h.row).z >= 2)) : null;
+    if (_ledgeFoe) { doAttack(u, _ledgeFoe.col, _ledgeFoe.row, false); return; }
     if (smart && u.canAttack) {
       const boom = hexNeighbors(tgt.col, tgt.row).find((h) => { const ht = tAt(h.col, h.row); return (ht.kind === 3 || ht.kind === 9) && hexDist(u.col, u.row, h.col, h.row) <= calcEffMaxRange(u, ht.z) && hasLoS(u.col, u.row, h.col, h.row); });
       if (boom) { doAttack(u, boom.col, boom.row, false); return; }
@@ -1565,7 +2035,21 @@
       const shot = (tgt.hp > 0 && hexDist(u.col, u.row, tgt.col, tgt.row) <= calcEffMaxRange(u, tAt(tgt.col, tgt.row).z) && hasLoS(u.col, u.row, tgt.col, tgt.row))
         ? tgt
         : foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= calcEffMaxRange(u, tAt(f.col, f.row).z) && hasLoS(u.col, u.row, f.col, f.row));
-      if (shot) doAttack(u, shot.col, shot.row, false);
+      if (shot) {
+        if (smart && u.hasOverwatch && u.weapon && (tAt(u.col, u.row).z >= tAt(shot.col, shot.row).z + 2 || Math.random() < 0.25)) {
+          enterOverwatch(u);
+        } else doAttack(u, shot.col, shot.row, false);
+      } else if (u.hasOverwatch && u.canAttack && u.weapon) {
+        enterOverwatch(u);
+      }
+    }
+    // Smart AI stance selection
+    if (!u.isFeral && u.hp > 0) {
+      const myZ = tAt(u.col, u.row).z, fZ = tAt(tgt.col, tgt.row).z;
+      if (hpPct < 0.34) { u.pose = "crawling"; u.poseHeight = 1; }
+      else if (u.weapon?.role === "sniper" && myZ >= fZ + 2 && hasLoS(u.col, u.row, tgt.col, tgt.row)) { u.pose = "prone"; u.poseHeight = 2; }
+      else if (hpPct < 0.68 || coverBonus(u.col, u.row, tgt.col, tgt.row) > 0) { u.pose = "crouching"; u.poseHeight = 4; }
+      else { u.pose = "standing"; u.poseHeight = 6; }
     }
   }
 
@@ -1600,12 +2084,29 @@
     if (step >= 0) document.getElementById("bot-msg").textContent = msgs[step];
   }
 
+  function computeBestSnapTarget(sel) {
+    if (!autoSnapTarget || !sel || sel.isFeral || !sel.weapon || !isHumanTurn()) { snappedTarget = null; return null; }
+    let best = null, bestSc = -999;
+    for (let i = 0; i < units.length; i++) {
+      const f = units[i];
+      if (f.side === sel.side || f.hp <= 0) continue;
+      const d = hexDist(sel.col, sel.row, f.col, f.row);
+      if (d > calcEffMaxRange(sel, tAt(f.col, f.row).z) || !hasLoS(sel.col, sel.row, f.col, f.row)) continue;
+      const o = calcShotOdds(sel, f);
+      const sc = o.pct - d * 2 + (f.hp <= sel.weapon.damage ? 20 : 0);
+      if (sc > bestSc) { bestSc = sc; best = { col: f.col, row: f.row, pct: o.pct }; }
+    }
+    snappedTarget = best;
+    return best;
+  }
   function refreshUI() {
     if (simActive) return;
     const sel = getActiveUnit(), human = isHumanTurn();
     document.getElementById("turn-banner").textContent = `TURN ${turn} · ${isSpectating() ? "SPECTATE AI" : `FACTION ${activeSide + 1}`}${mode === "net" ? ` (P${mySlot + 1})` : ""}`;
     document.getElementById("btn-possess").classList.toggle("show", !gameOver && isSpectating());
     document.getElementById("btn-end").disabled = !human;
+    const _owBtn = document.getElementById("btn-overwatch"); if (_owBtn && sel) { const okOw = human && !sel.isFeral && !!sel.hasOverwatch && sel.canAttack; _owBtn.disabled = !okOw; _owBtn.textContent = sel.overwatch ? "[O] OW ARMED" : sel.hasOverwatch ? "[O] Overwatch" : "[O] OW (LV 3+)"; _owBtn.classList.toggle("ow-on", !!sel.overwatch); }
+    const _snBtn = document.getElementById("btn-snap-toggle"); if (_snBtn) { _snBtn.classList.toggle("is-on", autoSnapTarget); _snBtn.textContent = autoSnapTarget ? "SNAP: ON" : "SNAP: OFF"; }
     const tp = document.getElementById("time-pill"); if (tp) { tp.style.display = "inline-block"; tp.textContent = `${String(gameHour).padStart(2, "0")}:00 ${gameHour >= 20 || gameHour <= 5 ? "NIGHT" : gameHour <= 7 || gameHour >= 17 ? "DUSK" : "DAY"}`; }
     const wp = document.getElementById("weather-pill");
     if (wp && curWeather) { wp.style.display = "inline-block"; wp.textContent = `${curWeather.label.toUpperCase()} · ${curWeather.pressure} ${curWeather.mb}mb`; }
@@ -1649,8 +2150,8 @@
       document.getElementById("act-hp-fill").style.width = `${clamp((sel.hp / sel.maxHp) * 100, 0, 100)}%`;
       document.getElementById("act-hp-txt").textContent = `HP ${sel.hp}/${sel.maxHp}`;
       document.getElementById("act-elev").textContent = `Z${tAt(sel.col, sel.row).z}`;
-      document.getElementById("act-xp").textContent = `${sel.xp || 0}/100 XP`;
-      document.getElementById("act-stats").innerHTML = `<span class="st-tag">STR ${sel.str}</span><span class="st-tag">DEX ${sel.dex}</span><span class="st-tag">CON ${sel.con}</span><span class="st-tag">AC ${Math.max(4, sel.ac + sel.acBuff - sel.acDebuff)}</span>`;
+      document.getElementById("act-xp").textContent = `${sel.xp || 0}/${xpNeededForNextLevel(sel.level || 1)} XP`;
+      const _pDef = getPoseDef(sel); document.getElementById("act-stats").innerHTML = `<span class="st-tag">STR ${sel.str}</span><span class="st-tag">DEX ${sel.dex}</span><span class="st-tag">CON ${sel.con}</span><span class="st-tag">AC ${Math.max(4, sel.ac + sel.acBuff - sel.acDebuff + _pDef.ac)}</span>${sel.isFeral ? "" : `<button type="button" id="btn-pose-chip" class="pose-chip${_pDef.height <= 2 ? " is-prone" : _pDef.height <= 4 ? " is-low" : ""}" title="Cycle pose [P]">${_pDef.label} ${_pDef.height}/7</button>`}`; document.getElementById("btn-pose-chip")?.addEventListener("click", () => { if (isHumanTurn()) cycleUnitPose(sel); });
       const tags = [];
       if (sel.aimBuff > 0) tags.push(`<span class="st-tag good">+${sel.aimBuff * 5}% AIM</span>`);
       if (sel.aimDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.aimDebuff * 5}% AIM</span>`);
@@ -1766,7 +2267,7 @@ function updateFps(tNow) {
       ctx.strokeStyle = "#080807"; ctx.lineWidth = 1.4; ctx.stroke();
     }
 
-    const sz = isSel ? 30 : 25, sy = y - sz + 7 + bob + hopY;
+    const _pH = (u.poseHeight || 6); const sz = isSel ? 30 : 25, _poseDrop = _pH <= 2 ? 7 : _pH <= 4 ? 3 : 0, sy = y - sz + 7 + bob + hopY + _poseDrop;
     ctx.fillStyle = u.looted ? "#262626" : u.downed > 0 ? "#4a0b0b" : "#080807";
     ctx.fillRect(Math.round(x - sz / 2 - 2), Math.round(sy - 2), sz + 4, sz + 4);
     const im = getImg(u.sprite, false); ctx.imageSmoothingEnabled = false;
@@ -1786,6 +2287,7 @@ function updateFps(tNow) {
         ctx.drawImage(fim, bx, by, bSz, bSz);
       }
     }
+    if (u.overwatch && u.hp > 0) { ctx.fillStyle = "#21cbc2"; ctx.fillRect(Math.round(x + sz / 2 - 12), Math.round(sy - 4), 15, 9); ctx.fillStyle = "#080807"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center"; ctx.fillText("OW", Math.round(x + sz / 2 - 4), Math.round(sy + 3)); ctx.textAlign = "left"; }
     if (u.looted) { ctx.strokeStyle = "#d82d22"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, sy + 2); ctx.lineTo(x + 10, sy + sz - 2); ctx.stroke(); }
     else if (u.downed > 0) { ctx.fillStyle = "#d82d22"; ctx.fillRect(x - 14, sy - 10, 28, 8); ctx.fillStyle = "#fff"; ctx.font = "bold 7px monospace"; ctx.textAlign = "center"; ctx.fillText(`DN${u.downed}`, x, sy - 3); ctx.textAlign = "left"; }
     else if (u.hp > 0) { ctx.fillStyle = "#080807"; ctx.fillRect(x - 13, sy - 6, 26, 4); ctx.fillStyle = u.hp > u.maxHp * 0.45 ? "#52ff96" : "#d82d22"; ctx.fillRect(x - 12, sy - 5, Math.max(2, (24 * u.hp) / u.maxHp), 2); [u.canMoveOrNade, u.canAttack, u.canItem].forEach((ok, i) => { ctx.fillStyle = ok ? "#d9ff3b" : "#3a3a35"; ctx.fillRect(x - 8 + i * 6, y + 8, 4, 3); }); }
@@ -1823,6 +2325,31 @@ function updateFps(tNow) {
     if (sx1 > sx0 && sy1 > sy0) {
       ctx.drawImage(terrainCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
       if (gfxTier < 3 && (!BOOT || BOOT.allowDecalCanvas)) ctx.drawImage(decalCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+      /* atmo beneath units */
+      if (TD) TD.begin("atmo");
+      if (atmoCv.width > 1 && atmoCv.height > 1) ctx.drawImage(atmoCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+      if (TD) TD.end("atmo");
+    // Draw taut overhead Zipline cables + newbie-friendly Floor Stencil labels
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const zt = tAt(c, r);
+      if (!zt.ziplineTo) continue;
+      if (zt.ziplineTo.col < c || (zt.ziplineTo.col === c && zt.ziplineTo.row < r)) continue;
+      const p0 = hexCenterWorld(c, r, zt.z), z2 = tAt(zt.ziplineTo.col, zt.ziplineTo.row);
+      const p1 = hexCenterWorld(zt.ziplineTo.col, zt.ziplineTo.row, z2.z);
+      ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
+      ctx.beginPath(); ctx.moveTo(p0.cx, p0.cy - 10); ctx.lineTo(p1.cx, p1.cy - 10); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (floorLabels && floorLabels.length) {
+      ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
+      for (let i = 0; i < floorLabels.length; i++) {
+        const fl = floorLabels[i], ft = tAt(fl.c, fl.r);
+        if (!ft || ft.z > viewZCap) continue;
+        const fp = hexCenterWorld(fl.c, fl.r, ft.z);
+        ctx.fillStyle = "rgba(8,8,7,0.78)"; ctx.fillRect(Math.round(fp.cx - 26), Math.round(fp.cy - 5), 52, 10);
+        ctx.fillStyle = "#dfd07d"; ctx.fillText(fl.txt, Math.round(fp.cx), Math.round(fp.cy + 3));
+      }
+      ctx.textAlign = "left";
+    }
     }
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
     if (canAct && sel.canMoveOrNade && actionMode === "primary") {
@@ -1886,12 +2413,19 @@ function updateFps(tNow) {
       }
     }
     if (anyMv) needsDraw = true;
-    // Single-blit pre-baked DF Fog / Darkness / Glow layer (RocketMan optimization: 1 drawImage vs 936 fills!)
-    if (TD) TD.begin("atmo");
-    if (sx1 > sx0 && sy1 > sy0 && atmoCv.width > 1 && atmoCv.height > 1) {
-      ctx.drawImage(atmoCv, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - terrainPadX, sy0 - terrainPadY, sx1 - sx0, sy1 - sy0);
+
+    if (canAct && autoSnapTarget && actionMode === "primary" && sel.canAttack) {
+      const _sn = computeBestSnapTarget(sel);
+      if (_sn && (!hover || !unitAt(hover.col, hover.row) || unitAt(hover.col, hover.row).side === activeSide)) {
+        const sp = hexCenterWorld(sel.col, sel.row, tAt(sel.col, sel.row).z);
+        const np = hexCenterWorld(_sn.col, _sn.row, tAt(_sn.col, _sn.row).z);
+        ctx.strokeStyle = "rgba(33,203,194,0.85)"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(sp.cx, sp.cy - 10); ctx.lineTo(np.cx, np.cy - 10); ctx.stroke(); ctx.setLineDash([]);
+        hexPath(ctx, np.cx, np.cy, RX - 1, RY - 1); ctx.strokeStyle = "#21cbc2"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#080807"; ctx.fillRect(Math.round(np.cx - 32), Math.round(np.cy - 48), 64, 13);
+        ctx.fillStyle = "#21cbc2"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center"; ctx.fillText(`SNAP ${_sn.pct}%`, Math.round(np.cx), Math.round(np.cy - 39)); ctx.textAlign = "left";
+      }
     }
-    if (TD) TD.end("atmo");
     if (canAct && hover) {
       const hp = hexCenterWorld(hover.col, hover.row, tAt(hover.col, hover.row).z);
       if (actionMode === "nade" && !sel.isFeral && sel.nade) {
@@ -1969,6 +2503,43 @@ function updateFps(tNow) {
     const t = tAt(col, row); if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) { doAttack(sel, col, row, mode === "net"); return; }
     if (sel.canMoveOrNade && getReach(sel).dist[row * cols + col] <= sel.moveRange) doMove(sel, col, row, mode === "net", false);
     else if (sel.isFeral && sel.canAttack) doAttack(sel, col, row, mode === "net");
+  }
+  function enterOverwatch(u) {
+    if (!u || u.hp <= 0 || u.isFeral || !u.hasOverwatch || !u.canAttack) return;
+    u.overwatch = true; u.canAttack = false; u.canMoveOrNade = false;
+    if ((u.pose || "standing") === "standing") { u.pose = "crouching"; u.poseHeight = 4; }
+    addFloat(u.col, u.row, "OVERWATCH!", "#21cbc2");
+    pushFeed(`${u.name} locks down on OVERWATCH (${POSE_DEFS[u.pose].label}).`, "#21cbc2");
+    refreshMaybe(); markDirty();
+  }
+  function checkOverwatchTriggers(mover) {
+    if (!mover || mover.hp <= 0) return;
+    for (let i = 0; i < units.length; i++) {
+      const ow = units[i];
+      if (!ow.overwatch || ow.hp <= 0 || ow.side === mover.side || ow.isFeral || !ow.weapon) continue;
+      const d = hexDist(ow.col, ow.row, mover.col, mover.row);
+      if (d <= calcEffMaxRange(ow, tAt(mover.col, mover.row).z) && hasLoS(ow.col, ow.row, mover.col, mover.row)) {
+        ow.overwatch = false;
+        ow.canAttack = true;
+        addFloat(ow.col, ow.row, "SNAP SHOT!", "#21cbc2");
+        pushFeed(`${ow.name} fires OVERWATCH reaction at ${mover.name}!`, "#21cbc2");
+        doAttack(ow, mover.col, mover.row, false);
+        grantSquadXp(ow.side, 35, ow, "overwatch");
+        if (mover.hp <= 0) break;
+      }
+    }
+  }
+  function cycleUnitPose(u) {
+    if (!u || u.hp <= 0 || u.isFeral) return;
+    const idx = POSE_ORDER.indexOf(u.pose || "standing");
+    const next = POSE_ORDER[(idx + 1) % POSE_ORDER.length];
+    u.pose = next;
+    u.poseHeight = POSE_DEFS[next].height;
+    u.moveRange = Math.max(2, Math.round(u.baseMove * POSE_DEFS[next].moveMult));
+    invalidateReach();
+    addFloat(u.col, u.row, `${POSE_DEFS[next].label} ${u.poseHeight}/7`, "#dfd07d");
+    pushFeed(`${u.name} shifted pose to ${POSE_DEFS[next].label} (${u.poseHeight}/7 height).`, "#dfd07d");
+    refreshUI(); markDirty();
   }
   const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
   function updateHoverMsg() {
@@ -2366,7 +2937,23 @@ function updateFps(tNow) {
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
     const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
     const baseFac = FACTIONS.find((f) => f.id === cid) || FACTIONS[0], ordered = [baseFac].concat(FACTIONS.filter((f) => f.id !== baseFac.id).sort(() => Math.random() - 0.5)).slice(0, nFactions);
-    units = ordered.flatMap((f, idx) => (idx === 0 && customParty) ? spawnSquad(idx, f, customParty) : (mode === "crawl" && encCfg) ? spawnSquad(idx, f, null, encCfg.eCount, encCfg.avgLv, encCfg.avgBudget) : spawnSquad(idx, f, null, 3, 1, 105));
+    const _ssTags = [];
+    units = ordered.flatMap((f, idx) => {
+      if (idx === 0 && customParty) return spawnSquad(idx, f, customParty);
+      if (mode === "crawl" && encCfg) return spawnSquad(idx, f, null, encCfg.eCount, encCfg.avgLv, encCfg.avgBudget);
+      if (mode === "screen") {
+        const r = Math.random();
+        let cnt = 3, lv = 1, bud = 105, lbl = "Crew";
+        if (r < 0.18) { cnt = 4; lv = 1 + ((Math.random() * 2) | 0); bud = 90; lbl = "Rookies"; }
+        else if (r < 0.40) { cnt = 3; lv = 2 + ((Math.random() * 4) | 0); bud = 125; lbl = "Squad"; }
+        else if (r < 0.62) { cnt = 3; lv = 5 + ((Math.random() * 4) | 0); bud = 165; lbl = "Vets"; }
+        else if (r < 0.80) { cnt = 2; lv = 8 + ((Math.random() * 4) | 0); bud = 200; lbl = "Legends"; }
+        else { cnt = 1; lv = 11 + ((Math.random() * 4) | 0); bud = 240; lbl = "Boss"; }
+        _ssTags.push(`${f.name.split(" ")[0]} LV${lv} ${lbl}`);
+        return spawnSquad(idx, f, null, cnt, lv, bud);
+      }
+      return spawnSquad(idx, f, null, 3, 1, 105);
+    });
     selId = units[0]?.id || null; setZoom(MAP_SIZES[sizeIdx].zoom); closeAllOverlays();
     document.getElementById("kill-feed").innerHTML = ""; pushFeed(`${encCfg?.label ? `${encCfg.label}: ` : ""}${ordered.map((f) => f.name).join(" vs ")} - ${BIOMES[biomeId].name}`, "#21cbc2");
     setTutStep(mode === "tut" ? 0 : -1);
@@ -2547,6 +3134,22 @@ function updateFps(tNow) {
   document.getElementById("pos2-no").onclick = () => document.getElementById("possess-ov-2").classList.add("hidden");
   document.getElementById("pos2-yes").onclick = executePossession;
   document.getElementById("btn-side-toggle").onclick = () => document.getElementById("side-panel").classList.toggle("open");
+  function setZCap(val) {
+    viewZCap = val >= maxMapZ ? 99 : Math.max(0, val);
+    const zl = document.getElementById("btn-z-label");
+    if (zl) { zl.textContent = viewZCap >= 99 ? "Z:ALL" : `Z<=${viewZCap}`; zl.classList.toggle("is-sliced", viewZCap < 99); }
+    bakeAllTerrain(); bakeAtmosphere(); markDirty();
+  }
+  document.getElementById("btn-z-down")?.addEventListener("click", () => setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) - 2));
+  document.getElementById("btn-z-up")?.addEventListener("click", () => setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) + 2));
+  document.getElementById("btn-z-label")?.addEventListener("click", () => setZCap(99));
+  document.getElementById("btn-overwatch")?.addEventListener("click", () => { if (isHumanTurn()) enterOverwatch(getActiveUnit()); });
+  document.getElementById("btn-snap-toggle")?.addEventListener("click", (ev) => {
+    autoSnapTarget = !autoSnapTarget;
+    ev.currentTarget.textContent = autoSnapTarget ? "SNAP: ON" : "SNAP: OFF";
+    ev.currentTarget.classList.toggle("is-on", autoSnapTarget);
+    markDirty();
+  });
   document.getElementById("btn-cam-center").onclick = () => { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); };
   document.getElementById("btn-zoom-in").onclick = () => setZoom(zoom * 1.18);
   document.getElementById("btn-zoom-out").onclick = () => setZoom(zoom * 0.85);
@@ -2712,6 +3315,10 @@ function updateFps(tNow) {
     if (k === "e" && isHumanTurn()) endTurn(mode === "net");
     if (e.key === "Tab") { e.preventDefault(); document.getElementById("btn-tab").click(); }
     if (k === "c") { const u = getActiveUnit(); if (u) focusTile(u.col, u.row); }
+    if (k === "[") setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) - 2);
+    if (k === "]") setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) + 2);
+    if (k === "o" && isHumanTurn()) enterOverwatch(getActiveUnit());
+    if (k === "p" && isHumanTurn()) cycleUnitPose(getActiveUnit());
     if (e.key === "+" || e.key === "=") setZoom(zoom * 1.18);
     if (e.key === "-") setZoom(zoom * 0.85);
     if (e.key === "0") setZoom(1.0);

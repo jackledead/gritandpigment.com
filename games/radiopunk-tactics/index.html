@@ -20,6 +20,9 @@
       <button id="btn-zoom-reset" type="button" title="Reset Zoom (0)">100%</button>
       <button id="btn-zoom-in" type="button" title="Zoom In (+)">+</button>
       <button id="btn-cam-center" type="button" title="Center on active unit (C)">Center</button>
+      <button id="btn-z-down" type="button" title="Slice view down ([)">Z-</button>
+      <button id="btn-z-label" type="button" title="Click to show all Z-levels">Z:ALL</button>
+      <button id="btn-z-up" type="button" title="Slice view up (])">Z+</button>
     </div>
     <button id="btn-timescale" type="button" title="Cycle game speed: 0.5x, 1x, 2x, 3x">1x</button>
     <button id="btn-fps" type="button" title="Click to cycle: Auto -> Pi Low -> Potato 64px (32-color) -> Full">FPS --</button>
@@ -91,6 +94,8 @@
           <button class="act on" id="btn-atk" data-act="primary" type="button">[1] Shoot / Hit</button>
           <button class="act" id="btn-nade" data-act="nade" type="button">[2] Grenade</button>
           <button class="act" id="btn-itm" data-act="item" type="button">[3] Item / Rev</button>
+          <button id="btn-overwatch" type="button" title="Spend turn to watch & auto-shoot moving foes [O]">[O] Overwatch</button>
+          <button id="btn-snap-toggle" type="button" title="Toggle auto target-snap highlight">SNAP: ON</button>
           <button id="btn-tab" type="button">[TAB] Next</button>
           <button id="btn-end" class="warn" style="grid-column:1 / -1;text-align:center;" type="button">[E] End Turn</button>
         </div>
@@ -128,11 +133,12 @@
               <div class="box-head"><span>MATCH SETUP</span></div>
               <div class="form-row"><label for="sel-biome">Biome:</label>
                 <select id="sel-biome">
-                  <option value="shaft">Shaft 04 Pit (Rock &amp; Acid)</option>
+                  <option value="shaft">Shaft 04 Tar Canyon (Anti-Oasis)</option>
                   <option value="frozen">Frozen Overpass (Snow &amp; Ice)</option>
                   <option value="silt">Silt Crossing (Sand &amp; Ruins)</option>
                   <option value="cargo">Vaster Cargo Deck (Concrete)</option>
                   <option value="marsh">Lowland Marsh (Swamp &amp; Woods)</option>
+                  <option value="hospital">St. Vaster Ruin (H-Hospital &amp; Skywalks)</option>
                 </select>
               </div>
               <div class="form-row"><label for="sel-size">Map Size:</label>
@@ -285,6 +291,7 @@
                 <option value="silt">Silt Crossing</option>
                 <option value="cargo">Vaster Cargo Deck</option>
                 <option value="marsh">Lowland Marsh</option>
+                <option value="hospital">St. Vaster Ruin (20-Z Hospital)</option>
               </select>
             </div>
             <div class="form-row"><label for="host-size">Map Size:</label>

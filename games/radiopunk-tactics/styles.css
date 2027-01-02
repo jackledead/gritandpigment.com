@@ -516,3 +516,22 @@ table.srv-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
 .hub-stock-pill { padding: 1px 5px; border: 1px solid #444; background: #1c1d19; }
 .hub-stock-pill.low { border-color: #d82d22; color: #ff695e; }
 .hub-stock-pill.rich { border-color: #d9ff3b; color: #d9ff3b; }
+
+/* Part 9: Unit pose pill (height out of 7) */
+.pose-chip {
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid var(--ink);
+  background: #dfd07d;
+  color: #080807;
+  cursor: pointer;
+  box-shadow: none;
+}
+.pose-chip.is-low { background: #21cbc2; }
+.pose-chip.is-prone { background: #ff9b3b; }
+
+/* Part 10: Overwatch, Target Snap & Z-Slice active buttons */
+#btn-overwatch.ow-on, #btn-snap-toggle.is-on { background: var(--cyan); color: var(--ink); }
+#btn-z-label.is-sliced { background: var(--ochre); color: var(--ink); }
