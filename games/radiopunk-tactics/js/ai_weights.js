@@ -295,22 +295,22 @@
     if (personality === "brawler") rangePref = Math.max(1, optRange - 4);
     if (personality === "sniper" || hasSniper || (goalId === "survive" && hp < 0.7)) rangePref = optRange + 2;
 
-    const tZ = typeof targetZ === "number" ? targetZ : 0;
+    const tZ = typeof params.targetZ === "number" ? params.targetZ : 0;
     const zAdv = t.z - tZ;
     const zWeight = (hasSniper || personality === "sniper") ? (smart ? 4.4 : 2.6) : (smart ? 2.4 : 1.2);
     const perchBonus = (zAdv >= 4 ? (hasSniper ? 22 : 12) : zAdv >= 2 ? (hasSniper ? 12 : 6) : 0) + (zAdv <= -4 ? -12 : 0);
-    const ladderBonus = (isLadder && zAdv < 4) ? (smart ? 9 : 4) : 0;
-    const bridgeBonus = (isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
+    const ladderBonus = (params.isLadder && zAdv < 4) ? (smart ? 9 : 4) : 0;
+    const bridgeBonus = (params.isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
     const zipBonus = (params.isZipline && smart) ? 8 : 0;
-    const shoveBonus = (foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
+    const shoveBonus = (params.foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
     const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent";
     const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive";
     const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.6 : 1.8) : (smart ? 5.6 : 3.0);
     const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -11 : -22) : 0;
-        const _stag = stagnation || 0;
-    const _camp = campTurns || 0;
+        const _stag = params.stagnation || 0;
+    const _camp = params.campTurns || 0;
     const stagPush = (_stag > 0 || _camp > 0) ? Math.max(0, 18 - distToFoe) * ((_stag * 0.65) + (_camp * 0.45)) : 0;
-    const campHoldPen = isCurTile ? -((_camp * 26) + (_stag * 18)) : 0;
+    const campHoldPen = params.isCurTile ? -((_camp * 26) + (_stag * 18)) : 0;
     let sc = stagPush + campHoldPen - Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
