@@ -1,11 +1,11 @@
 // games/radiopunk-tactics/js/ai_weights.js
-// Faction-aware AI weights: engagement-driven cover-to-cover movement (fixes spawn camping),
-// weapon hindrance/upcycle scoring, jam-clear corpse seeking, Adrenal fight/flight & Crush co-op.
+// Faction-aware AI weights: Modredite rage-charge smother, Running momentum reward,
+// Thermal scale (-100 Cold Lover <-> +100 Fire Lover), Adrenal fight/flight & Crush co-op.
 (function () {
   const GOALS = {
     1: { id: "greedy",  label: "Greedy",  desc: "Chases coin, XP, investments, tax dodges & gear.", w: { creds: 1.85, gear: 1.6, recruits: 0.45, purgeFerals: 0.2, kills: 0.85, survival: 0.75, risk: 1.25, invest: 1.75, raid: 0.45, xpThirst: 1.35 } },
     2: { id: "lustful", label: "Lustful", desc: "Builds big crew, bonds tightly with Crushes, chases dens & couriers.", w: { creds: 0.9, gear: 0.85, recruits: 2.25, purgeFerals: 2.0, kills: 0.65, survival: 1.0, risk: 0.85, invest: 1.4, raid: 0.1, xpThirst: 1.0 } },
-    3: { id: "violent", label: "Violent", desc: "Hunts warbands, sieges & raids villages; patches critical HP.", w: { creds: 0.7, gear: 1.05, recruits: 1.35, purgeFerals: 0.0, kills: 2.45, survival: 0.72, risk: 1.55, invest: 0.45, raid: 2.2, xpThirst: 1.1 } },
+    3: { id: "violent", label: "Violent", desc: "Hunts warbands, sieges & raids villages; charges & smothers foes.", w: { creds: 0.7, gear: 1.05, recruits: 1.35, purgeFerals: 0.0, kills: 2.45, survival: 0.72, risk: 1.55, invest: 0.45, raid: 2.2, xpThirst: 1.1 } },
     4: { id: "survive", label: "Survive", desc: "Heavy investor, guards food/HP, hugs cover, garrisons wounded.", w: { creds: 0.95, gear: 1.15, recruits: 1.35, purgeFerals: 0.1, kills: 0.9, survival: 2.1, risk: 0.65, invest: 2.0, raid: 0.0, xpThirst: 1.0 } }
   };
 
@@ -52,7 +52,6 @@
     return EMPATHETIC_SET.has(personality) ? 2.0 : 1.0;
   }
 
-  // Evaluate weapon value taking role vs hindrance flaw into account!
   function scoreWeaponForUnit(w, u) {
     if (!w) return 0;
     let sc = (w.damage || 10) * 3 + (w.range || 8) * 1.4;
@@ -300,16 +299,17 @@
     const uCon = typeof con === "number" ? con : 5;
     if (impulsive) return -distToFoe + Math.random() * 8 - (repeatCount || 0) * 12;
 
+    const isMod = !!params.isModredite || goalId === "violent";
     let rangePref = optRange;
-    if (personality === "brawler") rangePref = Math.max(1, optRange - 4);
+    if (personality === "brawler" || isMod) rangePref = Math.max(1, optRange - 4);
     if (personality === "sniper" || hasSniper || (goalId === "survive" && hp < 0.7)) rangePref = optRange + 2;
 
     const adrMode = params.adrenalMode || "";
     const emp = getEmpathyMult(personality);
     let adrenalBias = 0;
-    if (adrMode === "fight") {
+    if (adrMode === "fight" || isMod) {
       rangePref = Math.max(1, rangePref - 3);
-      adrenalBias = Math.max(0, 18 - distToFoe) * (1.25 * emp);
+      adrenalBias = Math.max(0, 20 - distToFoe) * (1.3 * emp) + (isMod ? 8 : 0);
     } else if (adrMode === "flight") {
       rangePref = optRange + 4;
       adrenalBias = (cover * 2.5 * emp) + Math.min(10, distToFoe) * 0.6;
@@ -325,7 +325,21 @@
     const doorBonus = (params.isDoor && !hasLoS) ? 12 : 0;
     const shoveBonus = (params.foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
 
-    // If gun is jammed, prioritize corpses/loot to unjam OR aggressive melee!
+    // Thermal sliding scale (-100 Cold Lover <-> +100 Fire Lover)!
+    const tPref = typeof params.thermalPref === "number" ? params.thermalPref : 0;
+    let thermalScore = 0;
+    if (params.nearFire && t.hz !== 1) {
+      if (tPref > 15) thermalScore += (tPref / 100) * 20;
+      else if (tPref < -15) thermalScore -= (Math.abs(tPref) / 100) * 48; // Cold lovers flee flames!
+    }
+    if (isCold && tPref < -15) thermalScore += (Math.abs(tPref) / 100) * 10;
+
+    // Reward movement! Running / momentum gets bonus for actually covering ground instead of shuffling 1 hex.
+    const moveSteps = params.moveSteps || 0;
+    const moveReward = (params.isRunning || isMod || adrMode === "fight")
+      ? Math.min(18, moveSteps * 2.2)
+      : Math.min(8, moveSteps * 1.1);
+
     const isJammed = !!params.isJammed;
     const jamLootBonus = (isJammed && (params.hasLootDrop || t.kind === 6)) ? 32 : 0;
 
@@ -334,30 +348,24 @@
     const greedyXp = (personality === "greedy" || goalId === "greedy") ? ((hasLoS ? 6 : 0) + (crushDist <= 2 ? 6 : 0) + ((t.kind === 6 || params.hasLootDrop) ? 14 : 0)) : 0;
     const soundBonus = (!hasLoS && typeof params.distToSound === "number") ? -params.distToSound * 0.9 : 0;
 
-    // CRITICAL FIX: Cover & Exposed penalty ONLY penalize standing in the open when threatened by enemy LoS/range!
-    // Otherwise squads march decisively across dead zones instead of camping behind spawn crates for 41 turns!
     const threatened = !!params.threatened;
-    const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent" || adrMode === "fight";
-    const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive" || adrMode === "flight";
+    const isBrawler = personality === "brawler" || personality === "bold" || isMod || adrMode === "fight";
+    const isCoverLover = !isMod && (personality === "cautious" || personality === "sniper" || goalId === "survive" || adrMode === "flight");
     const covMult = threatened ? (isCoverLover ? (smart ? 6.8 : 4.0) : isBrawler ? (smart ? 3.5 : 1.8) : (smart ? 5.2 : 2.8)) : 1.1;
-    const exposedPen = (threatened && cover <= 0 && !params.isBridge) ? (isCoverLover ? -26 : isBrawler ? -9 : -17) : 0;
+    const exposedPen = (threatened && cover <= 0 && !params.isBridge) ? (isCoverLover ? -24 : isBrawler ? -8 : -16) : 0;
 
-    // Strong desire to engage across large maps!
     const _stag = params.stagnation || 0;
     const _camp = params.campTurns || 0;
-    const engageDrive = !hasLoS ? (-distToFoe * (1.75 + _stag * 0.85 + _camp * 0.55)) : (-Math.abs(distToFoe - rangePref) * 1.15);
-    const campHoldPen = params.isCurTile ? -((_camp * 22) + (_stag * 18) + (!hasLoS ? 12 : 0)) : 0;
+    const engageDrive = !hasLoS ? (-distToFoe * (1.85 + _stag * 0.9 + _camp * 0.6 + (isMod ? 0.6 : 0))) : (-Math.abs(distToFoe - rangePref) * 1.15);
+    const campHoldPen = params.isCurTile ? -((_camp * 22) + (_stag * 18) + (!hasLoS ? 14 : 0) + (isMod ? 14 : 0)) : 0;
 
-    let sc = engageDrive + campHoldPen + soundBonus + adrenalBias + crushBonus + greedyXp + jamLootBonus + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + doorBonus + shoveBonus + (cover * covMult) + exposedPen;
+    let sc = engageDrive + campHoldPen + moveReward + thermalScore + soundBonus + adrenalBias + crushBonus + greedyXp + jamLootBonus - Math.abs(distToFoe - rangePref) * 0.4 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + doorBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;
       sc += climbEdge >= 1 ? 4 : (climbEdge * (smart ? 4.5 : 1.8));
     }
-    if (isCold) {
-      if (nearWarmth && t.hz !== 1) sc += (uCon <= 5 ? 16 : 9) * (goalId === "survive" ? 1.4 : 1.0);
-      else if (!nearWarmth && uCon <= 4) sc -= 4;
-    }
+    if (isCold && !params.nearFire && tPref >= 0 && uCon <= 4) sc -= 4;
     if (hasHook && t.z >= 2 && hasLoS) sc += 10;
 
     if (t.moveCost && t.moveCost >= 1.8) sc -= smart ? 5 : 2;
@@ -365,8 +373,8 @@
     if (t.hz === 1 || t.kind === 4) sc -= smart ? 44 : 16;
     if (t.hz === 2) sc -= smart ? 30 : 12;
     if (t.hz === 3) sc += t.sameSide ? 8 : -16;
-    if (hasLoS) sc += (smart ? 18 : 10) + (goalId === "survive" && hp >= 0.65 ? 6 : 0);
-    if (goalId === "violent") sc += hp < 0.42 ? (cover * 2.2 + Math.min(8, distToFoe) * 0.45) : Math.max(0, 14 - distToFoe) * 0.7;
+    if (hasLoS) sc += (smart ? 20 : 12) + (goalId === "survive" && hp >= 0.65 ? 6 : 0);
+    if (isMod) sc += hp < 0.35 ? (cover * 2.0 + Math.min(8, distToFoe) * 0.45) : Math.max(0, 16 - distToFoe) * 0.85;
     else if (personality === "bold") sc += Math.max(0, 14 - distToFoe) * 0.55;
     if ((goalId === "survive" && hp < 0.65) || personality === "cautious") sc += Math.min(10, distToFoe) * 0.35 + cover * 1.5;
     return sc - (repeatCount || 0) * 14 + Math.random() * (smart ? 0.5 : 2.6);

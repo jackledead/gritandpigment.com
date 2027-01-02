@@ -156,6 +156,18 @@
       "Door's open, watch the threshold!", "Breaching!", "Clear the doorway!",
       "Popping the latch, guns up!", "Look sharp on the other side!", "In we go!"
     ],
+    rage_charge: [
+      "NO WAITING! CHARGE IN AND SMOTHER 'EM!",
+      "STOP HIDING! UP ON YOUR FEET AND RUSH WITH ME!",
+      "LET'S TAKE THEIR BREATH! PUSH FORWARD!",
+      "RUN 'EM DOWN BEFORE THEY RELOAD!",
+      "BLOOD ON THE FLOOR, {ALLY}! MOVE YOUR BOOTS!"
+    ],
+    flame_panic: [
+      "TOO HOT! GET THAT FIRE AWAY FROM ME!",
+      "HEAT'S COOKING MY LUNGS, BACK OFF!",
+      "I HATE FLAMES! SCRAMBLING OUT!"
+    ],
     // 15+ Named Crush & Adrenal Talking Points
     crush_coop: [
       "Did you see that shot, {CRUSH}?!",
