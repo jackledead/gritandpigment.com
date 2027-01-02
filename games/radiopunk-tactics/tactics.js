@@ -120,7 +120,7 @@
   const COL_STEP = 31, ROW_STEP = 26, LAYER_H = 8;
   let layerH = 8;
   const WORLD_SAVE_KEY = "gp_rp_tactics_crawl_v3";
-  const RANGE_MULT = 1.65;
+  const RANGE_MULT = 1.25;
 
   const MAP_SIZES = [
     { label: "Skirmish", cols: 36, rows: 26, zoom: 1.12 },
@@ -297,6 +297,7 @@
   let cols = 54, rows = 38, biomeId = "shaft", sizeIdx = 1;
   let tiles = [], units = [], tracers = [], particles = [], floats = [], rings = [], matchId = 0;
   let nFactions = 2, turn = 1, activeSide = 0, selId = null, selItemIdx = 0, actionMode = "primary", hover = null;
+  let lastSoundPos = null;
   let mode = "solo", gameOver = false, stagnationRounds = 0, dmgThisRound = false, tutStep = -1, screenLoopTimer = null;
   let aiTimer = null, aiThinkEnd = 0, aiRoll = 3;
   let mpTurnTimerSec = 0, mpTurnEnd = 0, mpTimerInterval = null;
@@ -1203,7 +1204,7 @@
     const dmgCap = Math.min(6, Math.floor((lv - 1) / 2) * 2);
     return {
       name: N.generateCharacterName(meta, { weapon: w, melee: m, nade: n }, usedNames), species: meta.species, isFeral: false, personality: pers, sprite: sp.img || "",
-      resists: initSpeciesResists(meta), level: Math.min(12, lv), xp: 0, str: 5 + Math.floor(lv / 3), dex: 5 + Math.floor(lv / 3), con: 5 + Math.floor(lv / 3),
+      gender: meta.gender || "Neutral", sexuality: pick(["straight", "straight", "bi", "gay"]), resists: initSpeciesResists(meta), level: Math.min(12, lv), xp: 0, str: 5 + Math.floor(lv / 3), dex: 5 + Math.floor(lv / 3), con: 5 + Math.floor(lv / 3),
       hp: 28 + (lv - 1) * 5, maxHp: 28 + (lv - 1) * 5, skill: 4 + Math.min(8, lv - 1), baseMove: 8 + Math.floor((lv - 1) / 3), dmgBonus: dmgCap,
       weapon: w, melee: m, nade: n, items: itSlots, revivesUsed: 0, kills: 0,
     };
@@ -1247,7 +1248,7 @@
         baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
-        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, revivesUsed: prof.revivesUsed || 0, owCooldown: 0, nadeCooldown: 0, campTurns: 0, dealtDmgThisTurn: false, partyIdx: customList ? i : -1,
+        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, revivesUsed: prof.revivesUsed || 0, owCooldown: 0, nadeCooldown: 0, campTurns: 0, dealtDmgThisTurn: false, sexuality: prof.sexuality || pick(["straight", "straight", "bi", "gay"]), gender: prof.gender || "Neutral", crushId: prof.crushId || null, crushName: prof.crushName || "", adrenalMode: "", adrenalTurns: 0, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
       if (!customList) {
@@ -1261,6 +1262,63 @@
     });
   }
 
+  function isSexualityMatch(a, b) {
+    if (!a || !b || a.id === b.id || a.isFeral || b.isFeral) return false;
+    const ga = a.gender || "Neutral", gb = b.gender || "Neutral";
+    if (ga === "Neutral" || gb === "Neutral") return Math.random() < 0.55;
+    if (a.sexuality === "bi") return true;
+    if (a.sexuality === "gay") return ga === gb;
+    return ga !== gb;
+  }
+  function isPhilosophyMatch(a, b) {
+    if (!a || !b) return false;
+    if (a.personality === b.personality) return true;
+    const pairs = [["mercy", "pack"], ["bold", "brawler"], ["greedy", "scavenger"], ["sniper", "cautious"], ["zealot", "bold"]];
+    return pairs.some(([x, y]) => (a.personality === x && b.personality === y) || (a.personality === y && b.personality === x));
+  }
+  function assignSquadCrushes(list) {
+    const bySide = {};
+    list.forEach((u) => { (bySide[u.side] = bySide[u.side] || []).push(u); });
+    Object.values(bySide).forEach((sq) => {
+      const isLust = (sq[0]?.side === 0 && crawl?.goal?.id === "lustful");
+      sq.forEach((u) => {
+        if (u.isFeral || u.crushId) return;
+        const cands = sq.filter((o) => o !== u && !o.isFeral && (isPhilosophyMatch(u, o) || (isLust && isSexualityMatch(u, o))));
+        if (!cands.length) return;
+        const best = cands.find((o) => isPhilosophyMatch(u, o) && isSexualityMatch(u, o)) || pick(cands);
+        const chance = isLust ? 0.85 : (isSexualityMatch(u, best) && isPhilosophyMatch(u, best)) ? 0.72 : 0.45;
+        if (best && Math.random() < chance) {
+          u.crushId = best.id; u.crushName = best.name;
+        }
+      });
+    });
+  }
+  function getCrushDist(u) {
+    if (!u || !u.crushId) return 99;
+    const cr = units.find((x) => x.id === u.crushId && x.hp > 0);
+    return cr ? hexDist(u.col, u.row, cr.col, cr.row) : 99;
+  }
+  function triggerAdrenal(u, modeHint, reason) {
+    if (!u || u.hp <= 0) return;
+    const isFight = modeHint === "fight" || (modeHint !== "flight" && (["bold", "brawler", "zealot"].includes(u.personality) || u.isFeral || (u.hp / Math.max(1, u.maxHp)) >= 0.45));
+    u.adrenalMode = isFight ? "fight" : "flight";
+    u.adrenalTurns = 2;
+    u.moveRange = Math.min(14, (u.moveRange || u.baseMove) + 2);
+    if (isFight) u.aimBuff = Math.min(5, (u.aimBuff || 0) + 2);
+    else u.acBuff = Math.min(5, (u.acBuff || 0) + 2);
+    simRecStat("adrenal", 1);
+    addFloat(u.col, u.row, isFight ? "ADRENAL FIGHT!" : "ADRENAL RUN!", isFight ? "#ff5c1a" : "#21cbc2");
+    if (CH && !simActive) CH.maybeSpeak(u, isFight ? "adrenal_fight" : "adrenal_flight", { allyName: reason }, turn, pushFeed, addFloat);
+  }
+  function emitCombatSound(sc, sr, rad, actorSide) {
+    lastSoundPos = { col: sc, row: sr };
+    units.forEach((u) => {
+      if (u.hp <= 0 || u.adrenalTurns > 0) return;
+      if (hexDist(u.col, u.row, sc, sr) <= rad && Math.random() < 0.35) {
+        triggerAdrenal(u, u.side === actorSide ? "fight" : "", "");
+      }
+    });
+  }
   function xpNeededForNextLevel(curLv) {
     const lv = Math.max(1, curLv || 1);
     if (lv <= 9) return lv * 100;
@@ -1277,7 +1335,10 @@
   function grantXp(u, amt) {
     const MAX_LEVEL = 15;
     if (!u || u.hp <= 0 || (u.level || 1) >= MAX_LEVEL || amt <= 0) return;
-    u.xp = (u.xp || 0) + amt;
+    let xpGain = amt;
+    if (u.personality === "greedy" || (u.side === 0 && crawl?.goal?.id === "greedy")) xpGain = Math.round(xpGain * 1.25);
+    if (getCrushDist(u) <= 2) { xpGain = Math.round(xpGain * 1.35); simRecStat("crushCoop", 1); }
+    u.xp = (u.xp || 0) + xpGain;
     while ((u.level || 1) < MAX_LEVEL) {
       const need = xpNeededForNextLevel(u.level || 1);
       if (u.xp < need) break;
@@ -1312,8 +1373,8 @@
   function getWeaponConeProfile(w) {
     if (!w) return { halfDeg: 0, pellets: 1, mode: "single" };
     const nm = String(w.display_name || "").toLowerCase();
-    if (/shotgun|boomstick|auto_5/.test(nm)) return { halfDeg: 34, pellets: 5, mode: "shotgun" };
-    if (/smg|mg|carbine|blaster|auto/.test(nm)) return { halfDeg: 17, pellets: 4, mode: "auto" };
+    if (/shotgun|boomstick|auto_5/.test(nm)) return { halfDeg: 24, pellets: 4, mode: "shotgun" };
+    if (/smg|mg|carbine|blaster|auto/.test(nm)) return { halfDeg: 14, pellets: 3, mode: "auto" };
     return { halfDeg: 0, pellets: 1, mode: "single" };
   }
   function getHexesInCone(sc, sr, tc, tr, halfDeg, maxR) {
@@ -1371,12 +1432,14 @@
     const _dz = sz - tz;
     const _elevMod = _dz > 0 ? Math.min(10, Math.round(_dz * 1.5)) : Math.max(-8, Math.round(_dz * 1.5));
     const _pU = getPoseDef(u), _pT = getPoseDef(tgt);
+    const _uCrushBoost = (getCrushDist(u) <= 2 && ["bold", "brawler", "zealot"].includes(u.personality)) ? 3 : 0;
+    const _tCrushDef = (getCrushDist(tgt) <= 2 && !["bold", "brawler", "zealot"].includes(tgt.personality)) ? 2 : 0;
     const _cov = coverBonus(tgt.col, tgt.row, u.col, u.row);
     const _exposedPen = (_cov === 0 && (tgt.poseHeight || 6) >= 5) ? 2 : 0;
     const _scaredPen = tgt.scaredStacks || 0;
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.25 : 0));
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + _uCrushBoost + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.25 : 0));
     const _rimCov = (tz >= sz + 2) ? 2 : 0;
-    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff - _exposedPen - _scaredPen + _pT.ac + _rimCov + _cov);
+    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff - _exposedPen - _scaredPen + _pT.ac + _tCrushDef + _rimCov + _cov);
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
   }
   function getReach(u, mrOver) {
@@ -1569,6 +1632,7 @@
     const cmp = (typeof oppStr === "number") ? (d20() + oppStr) : dc;
     if (roll < cmp) {
       tgt.scaredStacks = Math.min(5, (tgt.scaredStacks || 0) + 1);
+      simRecStat("scared", 1);
       tgt.scared = 2;
       addFloat(tgt.col, tgt.row, `SCARED -${tgt.scaredStacks}AC`, "#ff9b3b");
       pushFeed(`${tgt.name} is SCARED by ${causeTxt} (-${tgt.scaredStacks} AC, 2t)!`, "#ff9b3b");
@@ -1591,7 +1655,22 @@
     u.hp = Math.max(0, u.hp - dmg);
     if (dmg > 0) { dmgThisRound = true; stagnationRounds = 0; }
     const attacker = srcUnit || units.find((x) => x.name === srcName);
-    if (attacker && attacker.side !== u.side) { attacker.dealtDmgThisTurn = true; attacker._simDmg = (attacker._simDmg || 0) + dmg; grantSquadXp(attacker.side, 25, attacker, 'hit'); if (CH && !simActive) CH.maybeSpeak(attacker, "hit", { dmgType }, turn, pushFeed, addFloat); }
+    if (dmg >= 4 && u.hp > 0 && u.adrenalTurns <= 0) triggerAdrenal(u, "", srcName);
+    if (dmg > 0) {
+      // Allied blood witnessed in sightline! 2x trigger probability for empathetic personalities
+      units.forEach((ally) => {
+        if (ally === u || ally.side !== u.side || ally.hp <= 0) return;
+        const emp = W.getEmpathyMult ? W.getEmpathyMult(ally.personality) : 1.0;
+        if (ally.crushId === u.id) {
+          triggerAdrenal(ally, "fight", u.name);
+          if (CH && !simActive) CH.maybeSpeak(ally, u.hp === 0 ? "crush_kill" : "crush_hurt", { crushName: u.name }, turn, pushFeed, addFloat);
+        } else if (hexDist(ally.col, ally.row, u.col, u.row) <= 14 && hasLoS(ally.col, ally.row, u.col, u.row) && Math.random() < (0.28 * emp)) {
+          triggerAdrenal(ally, emp > 1 ? "fight" : "", u.name);
+          if (CH && !simActive) CH.maybeSpeak(ally, "ally_bleed", { allyName: u.name }, turn, pushFeed, addFloat);
+        }
+      });
+    }
+    if (attacker && attacker.side !== u.side) { attacker.dealtDmgThisTurn = true; attacker._simDmg = (attacker._simDmg || 0) + dmg; grantSquadXp(attacker.side, 25, attacker, 'hit'); if (CH && !simActive) { const _crNear = attacker.crushName && getCrushDist(attacker) <= 2; CH.maybeSpeak(attacker, _crNear && Math.random() < 0.45 ? "crush_coop" : "hit", { dmgType, crushName: attacker.crushName }, turn, pushFeed, addFloat); } }
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
       if ((u.revivesUsed || 0) >= 2) {
@@ -1726,10 +1805,12 @@
     if (t.kind === 4) damageUnit(u, 4, "Acid Pool", "Burn", "#52ff96");
     if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
     if (t.hz === 2) { u.poison = Math.max(u.poison, 2); addFloat(tc, tr, "POISONED", "#8c44cc"); }
+    if (t.z - (u.prevZ || t.z) >= 2 || t.kind === 11 || t.kind === 12) simRecStat("climbs", 1);
     if (t.kind === 13 && !t.doorOpen) toggleDoorAt(tc, tr, u, true);
     if (t.ziplineTo && !isBlockedTile(tAt(t.ziplineTo.col, t.ziplineTo.row)) && !unitAt(t.ziplineTo.col, t.ziplineTo.row)) {
       u.col = t.ziplineTo.col; u.row = t.ziplineTo.row; invalidateReach();
       addFloat(u.col, u.row, "ZIPLINE!", "#d9ff3b"); pushFeed(`${u.name} zipped across the bog!`, "#d9ff3b");
+      simRecStat("zips", 1);
       grantSquadXp(u.side, 20, u, "zipline");
     }
     if (t.kind === 6) { t.kind = 0; t.spKey = ""; u.ammo = u.maxAmmo; if (!u.isFeral && u.nade) u.nadeUses++; for (let i = 0; i < 3; i++) if (u.items[i]) u.itemUses[i]++; rebakePatch(tc, tr); if (!simActive && mode === "crawl" && crawl) crawl.creds += 18; pushFeed(`${u.name} looted cache!`, "#d9ff3b"); beep(620, 0.1, "sine"); }
@@ -1781,23 +1862,71 @@
     }
     if (d > calcEffMaxRange(u, tAt(tc, tr).z) || !hasLoS(u.col, u.row, tc, tr)) return;
     u.canAttack = false; if (u.ammo > 0) u.ammo--;
+    emitCombatSound(u.col, u.row, 14, u.side);
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
     if (tgt && tgt.side !== u.side && coverBonus(tgt.col, tgt.row, u.col, u.row) === 0) applyScaredSave(tgt, "con", 10 + Math.floor((u.skill || 4) * 0.5), "open fire");
-    const _rS = liveSim; if (_rS) _rS.row.shots++;
+    const _rS = liveSim;
     const pk = /pistol|revolver|shotgun/i.test(u.weapon.display_name) ? "pistol" : "rifle";
     const cProf = getWeaponConeProfile(u.weapon);
-    simRecWeapon(u.weapon.display_name, "shots", cProf.halfDeg > 0 ? cProf.pellets : 1);
+    const _sCnt = cProf.halfDeg > 0 ? cProf.pellets : 1;
+    if (_rS) _rS.row.shots += _sCnt;
+    simRecWeapon(u.weapon.display_name, "shots", _sCnt);
 
+    const _isHook = u.weapon && (/breaching_hook|climbing_leash/i.test(String(u.weapon.id || "")) || /breaching hook|climbing leash/i.test(String(u.weapon.display_name || "")));
+    if (_isHook && d <= Math.min(10, calcEffMaxRange(u, tAt(tc, tr).z)) && hasLoS(u.col, u.row, tc, tr)) {
+      u.canAttack = false; simRecWeapon(u.weapon.display_name, "shots", 1);
+      if (tgt && tgt.side !== u.side) {
+        const hDmg = Math.max(6, Math.round(u.weapon.damage * 0.7) + Math.floor((u.str || 5) * 0.4));
+        if (_rS) _rS.row.hits++;
+        simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", hDmg);
+        fireTracer(u.col, u.row, tc, tr, "#21cbc2", () => {
+          damageUnit(tgt, hDmg, u.name, u.weapon.display_name, "#21cbc2", u, "Physical");
+          const atkS = d20() + (u.str || 5), defS = d20() + (tgt.str || 5);
+          if (atkS > defS && tgt.hp > 0) {
+            const line = hexLine(tgt.col, tgt.row, u.col, u.row);
+            const steps = Math.min(4, 2 + Math.floor((atkS - defS) / 4));
+            let spot = { col: tgt.col, row: tgt.row }, sZ = tAt(tgt.col, tgt.row).z;
+            for (let si = 1; si <= steps && si < line.length - 1; si++) {
+              if (isBlockedTile(tAt(line[si].col, line[si].row)) || unitAt(line[si].col, line[si].row)) break;
+              spot = line[si];
+            }
+            if (spot.col !== tgt.col || spot.row !== tgt.row) {
+              tgt.col = spot.col; tgt.row = spot.row; invalidateReach();
+              simRecStat("hooks", 1);
+              addFloat(tgt.col, tgt.row, `DRAG ${atkS}/${defS}`, "#21cbc2");
+              const dzF = sZ - tAt(tgt.col, tgt.row).z;
+              if (dzF >= 1) applyFallDamage(tgt, dzF, "Gravity");
+              if (CH && !simActive) CH.maybeSpeak(u, "hook_pull", {}, turn, pushFeed, addFloat);
+            }
+          } else {
+            addFloat(tgt.col, tgt.row, `BRACED ${defS}/${atkS}`, "#c5b66e");
+          }
+          checkWin(); refreshMaybe();
+        }, "hook");
+        return;
+      } else if (!tgt && !isBlockedTile(tAt(tc, tr))) {
+        // Grapple onto ANY elevated or distant walkable hex with ZERO climb check!
+        fireTracer(u.col, u.row, tc, tr, "#21cbc2", () => {
+          u.col = tc; u.row = tr; invalidateReach(); simRecStat("hooks", 1);
+          addFloat(tc, tr, "HOOK ZIP!", "#21cbc2"); pushFeed(`${u.name} grappled to Z${tAt(tc, tr).z} (no check)!`, "#21cbc2");
+          grantSquadXp(u.side, 20, u, "hook");
+          if (CH && !simActive) CH.maybeSpeak(u, "climb_ok", {}, turn, pushFeed, addFloat);
+          checkWin(); refreshMaybe();
+        }, "hook");
+        return;
+      }
+    }
     if (cProf.halfDeg > 0) {
       const maxR = Math.min(cProf.mode === "shotgun" ? 8 : 14, calcEffMaxRange(u, tAt(tc, tr).z));
       const coneHexes = getHexesInCone(u.col, u.row, tc, tr, cProf.halfDeg, maxR);
       const hitPool = coneHexes.filter((ch) => { const cu = unitAt(ch.col, ch.row), ct = tAt(ch.col, ch.row); return cu || ct.kind === 2 || ct.kind === 3 || ct.kind === 9 || ct.kind === 10; });
-      const pelDmg = Math.max(4, Math.round((u.weapon.damage + (u.dmgBonus || 0)) * (cProf.mode === "shotgun" ? 0.42 : 0.48)));
+      const pelDmg = Math.max(4, Math.round((u.weapon.damage + (u.dmgBonus || 0)) * (cProf.mode === "shotgun" ? 0.55 : 0.48)));
       for (let pi = 0; pi < cProf.pellets; pi++) {
         const rollP = typeof forcedRoll === "number" ? forcedRoll : d20();
         const lowFumble = rollP <= 4;
-        let dest = coneHexes.length ? pick(hitPool.length && !lowFumble ? hitPool : coneHexes) : { col: tc, row: tr };
+        const _enemyCone = coneHexes.filter((ch) => { const cu = unitAt(ch.col, ch.row); return cu && cu.side !== u.side; });
+        let dest = (_enemyCone.length && !lowFumble && Math.random() < 0.78) ? pick(_enemyCone) : (coneHexes.length ? pick(hitPool.length && !lowFumble ? hitPool : coneHexes) : { col: tc, row: tr });
         if (lowFumble) {
           const ffAlly = coneHexes.find((ch) => { const au = unitAt(ch.col, ch.row); return au && au.side === u.side && au.id !== u.id; });
           const nearCar = coneHexes.find((ch) => tAt(ch.col, ch.row).kind === 9 || tAt(ch.col, ch.row).kind === 3);
@@ -1864,7 +1993,7 @@
     const adj = unitAt(tc, tr), idx = (u.items[selItemIdx] && u.itemUses[selItemIdx] > 0) ? selItemIdx : u.itemUses.findIndex((cnt, i) => u.items[i] && cnt > 0);
     if (adj && adj.side === u.side && adj.downed > 0 && !adj.looted && (adj.revivesUsed || 0) < 2 && hexDist(u.col, u.row, tc, tr) <= 1) {
       if (idx >= 0) u.itemUses[idx]--; u.canItem = false; adj.downed = 0; adj.revivesUsed = (adj.revivesUsed || 0) + 1; adj.hp = (idx >= 0 && u.items[idx].role === "heal") ? 10 : 5;
-      u._simRevives = (u._simRevives || 0) + 1; grantSquadXp(u.side, 50, u, 'revive'); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, "revive", {}, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp} (${adj.revivesUsed}/2)`, "#52ff96");
+      u._simRevives = (u._simRevives || 0) + 1; grantSquadXp(u.side, 50, u, 'revive'); beep(540, 0.12, "sine"); pushFeed(`${u.name} revived ${adj.name}!`, "#52ff96"); if (CH && !simActive) CH.maybeSpeak(u, (u.crushId === adj.id || adj.crushId === u.id) ? "crush_save" : "revive", { allyName: adj.name, crushName: adj.name }, turn, pushFeed, addFloat); addFloat(adj.col, adj.row, `UP +${adj.hp} (${adj.revivesUsed}/2)`, "#52ff96");
     } else if (idx >= 0) {
       const it = u.items[idx]; u.canItem = false; u.itemUses[idx]--; beep(540, 0.12, "sine");
       if (it.role === "heal") { u.hp = Math.min(u.maxHp, u.hp + 12); u.poison = 0; pushFeed(`${u.name} used ${it.display_name} (+12 HP)`, "#52ff96"); addFloat(u.col, u.row, "+12 HP", "#52ff96"); }
@@ -1969,6 +2098,7 @@
       u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
       u.movedThisTurn = false; u.moveRange = Math.max(2, Math.round(u.baseMove * getPoseDef(u).moveMult));
       if (u.scared > 0 && --u.scared === 0) u.scaredStacks = 0;
+      if (u.adrenalTurns > 0 && --u.adrenalTurns === 0) u.adrenalMode = "";
       u.acBuff = Math.max(0, u.acBuff - 2); u.acDebuff = Math.max(0, u.acDebuff - 1); u.aimDebuff = Math.max(0, u.aimDebuff - 1);
     });
     const first = units.find((u) => u.side === activeSide && u.hp > 0);
@@ -2092,12 +2222,21 @@
       }
     }
 
-    // 5. Smart Move (grab reachable loot, stay out of buddy nade zones)
+    // 5. Smart Move: never lose approach tiles on big 54x38 maps! Combine closest approach + tactical features + cover samples.
     if (u.canMoveOrNade && reach.list.length) {
-      const cap = smart ? 68 : 34, pool = reach.list;
+      const goalSpot = (lastSoundPos && !hasLoS(u.col, u.row, tgt.col, tgt.row) && hexDist(u.col, u.row, tgt.col, tgt.row) > 22) ? lastSoundPos : tgt;
+      let pool = reach.list;
+      if (pool.length > 64) {
+        const byDist = pool.slice().sort((a, b) => hexDist(a.col, a.row, goalSpot.col, goalSpot.row) - hexDist(b.col, b.row, goalSpot.col, goalSpot.row));
+        const feats = pool.filter((nd) => { const tt = tAt(nd.col, nd.row); return tt.ladder || tt.kind === 11 || tt.ziplineTo || tt.kind === 13 || tt.bridge || tt.kind === 6; });
+        const picked = byDist.slice(0, 24).concat(feats.slice(0, 16));
+        for (let ri = 0; ri < 24; ri++) picked.push(pick(pool));
+        pool = picked;
+      }
+      const cap = smart ? pool.length : Math.min(42, pool.length);
       let bc = u.col, br = u.row, best = -9999;
-      for (let i = 0; i < Math.min(cap, pool.length); i++) {
-        const nd = pool.length <= cap ? pool[i] : pick(pool), t = tAt(nd.col, nd.row);
+      for (let i = 0; i < cap; i++) {
+        const nd = pool[i], t = tAt(nd.col, nd.row);
         let sc = W.scoreCombatTile({
           t: { z: t.z, kind: t.kind, hz: t.hz, sameSide: t.hzSide === u.side },
           distToFoe: hexDist(nd.col, nd.row, tgt.col, tgt.row),
@@ -2113,6 +2252,11 @@
           stagnation: stagnationRounds,
           campTurns: u.campTurns || 0,
           isCurTile: (nd.col === u.col && nd.row === u.row),
+          isDoor: (t.kind === 13 || !!t.door),
+          isZipline: !!t.ziplineTo,
+          adrenalMode: u.adrenalMode || "",
+          crushDist: u.crushId ? (() => { const cu = units.find((x) => x.id === u.crushId && x.hp > 0); return cu ? hexDist(nd.col, nd.row, cu.col, cu.row) : 99; })() : 99,
+          distToSound: lastSoundPos ? hexDist(nd.col, nd.row, lastSoundPos.col, lastSoundPos.row) : null,
         });
         if (t.kind === 6) sc += 26;
         if (nearAllies.length && hexDist(nd.col, nd.row, nearAllies[0].col, nearAllies[0].row) <= 4) sc += 2.5;
@@ -2124,6 +2268,11 @@
     }
 
     // 6. Focus-fire or blow barrels/cars beside foes
+    // AI hook grapple up onto high perches (no climb check!)
+    if (smart && u.canAttack && u.weapon && /breaching_hook|climbing_leash/i.test(String(u.weapon.id || u.weapon.display_name || "")) && tAt(u.col, u.row).z <= 2) {
+      const highSpot = tiles.find((ht) => !isBlockedTile(ht) && ht.z >= tAt(u.col, u.row).z + 3 && hexDist(u.col, u.row, ht.col, ht.row) <= 9 && !unitAt(ht.col, ht.row) && hasLoS(u.col, u.row, ht.col, ht.row));
+      if (highSpot) { doAttack(u, highSpot.col, highSpot.row, false); return; }
+    }
     const _ledgeFoe = (smart && u.canAttack) ? foes.find((f) => f.hp > 0 && hexDist(u.col, u.row, f.col, f.row) <= 1 && hexNeighbors(f.col, f.row).some((h) => tAt(f.col, f.row).z - tAt(h.col, h.row).z >= 2)) : null;
     if (_ledgeFoe) { doAttack(u, _ledgeFoe.col, _ledgeFoe.row, false); return; }
     if (smart && u.canAttack) {
@@ -2161,11 +2310,13 @@
     }
     // Smart AI stance selection
     if (!u.isFeral && u.hp > 0) {
+      const _oldP = u.pose;
       const myZ = tAt(u.col, u.row).z, fZ = tAt(tgt.col, tgt.row).z;
       if (hpPct < 0.34) { u.pose = "crawling"; u.poseHeight = 1; }
       else if (u.weapon?.role === "sniper" && myZ >= fZ + 2 && hasLoS(u.col, u.row, tgt.col, tgt.row)) { u.pose = "prone"; u.poseHeight = 2; }
       else if (hpPct < 0.68 || coverBonus(u.col, u.row, tgt.col, tgt.row) > 0) { u.pose = "crouching"; u.poseHeight = 4; }
       else { u.pose = "standing"; u.poseHeight = 6; }
+      if (u.pose !== _oldP) simRecStat("poses", 1);
     }
   }
 
@@ -2276,6 +2427,8 @@
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
       if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
       tags.push(`<span class="st-tag${(sel.revivesUsed || 0) >= 2 ? " bad" : ""}">REV ${sel.revivesUsed || 0}/2</span>`);
+      if (sel.crushName) { const _cd = getCrushDist(sel); tags.push(`<span class="st-tag${_cd <= 2 ? " good" : ""}">&lt;3 ${esc(sel.crushName.split(" ")[0])}${_cd <= 2 ? " (+)" : ""}</span>`); }
+      if (sel.adrenalTurns > 0) tags.push(`<span class="st-tag good">${sel.adrenalMode === "fight" ? "FIGHT" : "FLIGHT"} SURGE</span>`);
       if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
       if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
       document.getElementById("act-status").innerHTML = tags.join("");
@@ -2626,6 +2779,7 @@ function updateFps(tNow) {
     if (!dt || (dt.kind !== 13 && !dt.door)) return false;
     if (forceOpen && dt.doorOpen) return false;
     dt.doorOpen = forceOpen ? true : !dt.doorOpen;
+    if (dt.doorOpen) simRecStat("doors", 1);
     rebakePatch(c, r);
     recalcLightingAndFog(false);
     addFloat(c, r, dt.doorOpen ? "DOOR OPEN!" : "DOOR SHUT", "#dfd07d");
@@ -2645,6 +2799,7 @@ function updateFps(tNow) {
         ow.overwatch = false;
         ow.canAttack = true;
         addFloat(ow.col, ow.row, "SNAP SHOT!", "#21cbc2");
+        simRecStat("owShots", 1);
         pushFeed(`${ow.name} fires OVERWATCH reaction at ${mover.name}!`, "#21cbc2");
         doAttack(ow, mover.col, mover.row, false);
         grantSquadXp(ow.side, 35, ow, "overwatch");
@@ -3064,7 +3219,7 @@ function updateFps(tNow) {
     const _keepAuto = (newMode === "crawl") && autoCrawl;
     matchId++; stopAllBackgroundLoops(_keepAuto); purgeUnusedCaches(); squadComms = {}; combatLoop = W.createLoopTracker(8);
     mode = newMode; tracers = []; particles = []; floats = []; rings = []; if (FX) FX.clearFx();
-    gameOver = false; turn = 1; activeSide = 0; stagnationRounds = 0; dmgThisRound = false; selItemIdx = 0; actionMode = "primary";
+    gameOver = false; turn = 1; activeSide = 0; lastSoundPos = null; stagnationRounds = 0; dmgThisRound = false; selItemIdx = 0; actionMode = "primary";
     nFactions = mode === "tut" ? 2 : clamp(Number(nf) || 2, 2, 4); buildMap(bId, sIdx);
     const cid = (mode === "crawl" && crawl) ? crawl.facId : document.getElementById("sel-fac").value;
     const baseFac = FACTIONS.find((f) => f.id === cid) || FACTIONS[0], ordered = [baseFac].concat(FACTIONS.filter((f) => f.id !== baseFac.id).sort(() => Math.random() - 0.5)).slice(0, nFactions);
@@ -3085,6 +3240,7 @@ function updateFps(tNow) {
       }
       return spawnSquad(idx, f, null, 3, 1, 105);
     });
+    assignSquadCrushes(units);
     selId = units[0]?.id || null; setZoom(MAP_SIZES[sizeIdx].zoom); closeAllOverlays();
     document.getElementById("kill-feed").innerHTML = ""; pushFeed(`${encCfg?.label ? `${encCfg.label}: ` : ""}${ordered.map((f) => f.name).join(" vs ")} - ${BIOMES[biomeId].name}`, "#21cbc2");
     setTutStep(mode === "tut" ? 0 : -1);
@@ -3356,7 +3512,7 @@ function updateFps(tNow) {
     const stats = {
       battles: [], factions: {}, weapons: {}, grenades: {}, mvps: [], elapsedMs: 0,
       kinds: { sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 }, feral: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 } },
-      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
+      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0, doors: 0, owShots: 0, scared: 0, adrenal: 0, hooks: 0, climbs: 0, zips: 0, poses: 0, crushCoop: 0, trades: 0 },
     };
     const t0 = performance.now(); let battleNum = 0;
     function nextLive() {
@@ -3913,7 +4069,7 @@ function updateFps(tNow) {
     fetch("/games/radiopunk-tactics/data/roster_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})),
     fetch("/games/radiopunk-tactics/data/hextiles_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
   ]).then(([ir, rr, hr]) => {
-    if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value.filter((x) => x.id !== "blaster_rifle").map((x) => x.id === "broken_bow" ? Object.assign({}, x, { damage: 11, range: 10, opt_range: 6, value: 45 }) : x);
+    if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value.filter((x) => x.id !== "blaster_rifle").map((x) => x.id === "broken_bow" ? Object.assign({}, x, { damage: 10, range: 9, opt_range: 5, value: 92 }) : x.id === "driftwood_bow" ? Object.assign({}, x, { value: 85 }) : x);
     if (rr.status === "fulfilled" && rr.value) ROSTER = rr.value;
     if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length && !IS_LOW_SPEC) buildMap("shaft", 0); }
     dbgLog("INFO", `Loaded manifests: ${ITEMS.length} items, ${Object.keys(ROSTER).length} roster factions, ${Object.keys(HEX_CATS).length} hex groups.`);

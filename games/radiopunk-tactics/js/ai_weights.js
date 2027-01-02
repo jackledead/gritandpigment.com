@@ -1,12 +1,12 @@
 // games/radiopunk-tactics/js/ai_weights.js
-// Faction-aware AI weights: Modredites violent/raiding empire bias, Frozen survival, Lurkers ruins,
-// Vaster industrial expansion, sustained village raiding (`raid_village`), and tall-perch/cold/hook combat scoring.
+// Faction-aware AI weights: Modredites raiding, Adrenal fight/flight & sound-seeking,
+// Crush proximity attraction, Greedy XP thirst, heavy cover discipline, and long-map deadlock breaking.
 (function () {
   const GOALS = {
-    1: { id: "greedy",  label: "Greedy",  desc: "Chases coin, investments, tax dodges & gear.", w: { creds: 1.85, gear: 1.6, recruits: 0.45, purgeFerals: 0.2, kills: 0.75, survival: 0.75, risk: 1.25, invest: 1.75, raid: 0.45 } },
-    2: { id: "lustful", label: "Lustful", desc: "Builds big humanoid crew, chases brothels & couriers.", w: { creds: 0.9, gear: 0.85, recruits: 2.25, purgeFerals: 2.0, kills: 0.6, survival: 1.0, risk: 0.85, invest: 1.4, raid: 0.1 } },
-    3: { id: "violent", label: "Violent", desc: "Hunts warbands, sieges & raids villages; patches critical HP.", w: { creds: 0.7, gear: 1.05, recruits: 1.35, purgeFerals: 0.0, kills: 2.45, survival: 0.72, risk: 1.55, invest: 0.45, raid: 2.2 } },
-    4: { id: "survive", label: "Survive", desc: "Heavy investor, guards food/HP, garrisons wounded.", w: { creds: 0.95, gear: 1.15, recruits: 1.35, purgeFerals: 0.1, kills: 0.9, survival: 2.1, risk: 0.65, invest: 2.0, raid: 0.0 } }
+    1: { id: "greedy",  label: "Greedy",  desc: "Chases coin, XP, investments, tax dodges & gear.", w: { creds: 1.85, gear: 1.6, recruits: 0.45, purgeFerals: 0.2, kills: 0.85, survival: 0.75, risk: 1.25, invest: 1.75, raid: 0.45, xpThirst: 1.35 } },
+    2: { id: "lustful", label: "Lustful", desc: "Builds big crew, bonds tightly with Crushes, chases dens & couriers.", w: { creds: 0.9, gear: 0.85, recruits: 2.25, purgeFerals: 2.0, kills: 0.65, survival: 1.0, risk: 0.85, invest: 1.4, raid: 0.1, xpThirst: 1.0 } },
+    3: { id: "violent", label: "Violent", desc: "Hunts warbands, sieges & raids villages; patches critical HP.", w: { creds: 0.7, gear: 1.05, recruits: 1.35, purgeFerals: 0.0, kills: 2.45, survival: 0.72, risk: 1.55, invest: 0.45, raid: 2.2, xpThirst: 1.1 } },
+    4: { id: "survive", label: "Survive", desc: "Heavy investor, guards food/HP, hugs cover, garrisons wounded.", w: { creds: 0.95, gear: 1.15, recruits: 1.35, purgeFerals: 0.1, kills: 0.9, survival: 2.1, risk: 0.65, invest: 2.0, raid: 0.0, xpThirst: 1.0 } }
   };
 
   const VIOLENT_AFFIRMATIONS = [
@@ -32,6 +32,8 @@
     mercy:     { greedy: -0.1, lustful: 0.5, violent: -0.25, survive: 0.55 }
   };
 
+  const EMPATHETIC_SET = new Set(["mercy", "pack", "cautious"]);
+
   const pick = (a) => a[(Math.random() * a.length) | 0];
   const jitter = (m) => (Math.random() - 0.5) * m;
 
@@ -46,6 +48,10 @@
   const avgHpRatio = (party) => (!party || !party.length) ? 0 : party.reduce((a, p) => a + (p.hp / Math.max(1, p.maxHp)), 0) / party.length;
   const shouldUnitHealNow = (u, gId) => (!u || u.hp <= 0) ? false : (u.hp / Math.max(1, u.maxHp)) <= (gId === "violent" ? 0.42 : gId === "survive" ? 0.64 : 0.50);
 
+  function getEmpathyMult(personality) {
+    return EMPATHETIC_SET.has(personality) ? 2.0 : 1.0;
+  }
+
   function rollSquadGoal(facId, party) {
     const f = String(facId || "scavs").toLowerCase();
     const scores = { 1: 1, 2: 1, 3: 1, 4: 1 };
@@ -57,7 +63,6 @@
     if (f === "vaster") { scores[3] += 0.8; scores[1] += 0.7; }
     if (f === "lurkers" || f === "mutants") { scores[3] += 0.9; scores[4] += 0.45; }
     if (f === "frozen" || f === "saurians") { scores[4] += 1.1; scores[2] += 0.6; }
-    // Modredites carry strong violent raiding tendencies EVEN under peaceful base rolls!
     if (f === "modredites") { scores[3] += 2.3; scores[1] += 0.65; }
 
     for (const p of (party || [])) {
@@ -74,7 +79,6 @@
       if (sc > bestSc) { bestSc = sc; bestId = k; }
     }
     const baseGoal = GOALS[bestId];
-    // Modredites always keep elevated violent/raid weight floor even when goal is Greedy/Survive/Lustful.
     const wOut = Object.assign({}, baseGoal.w);
     if (f === "modredites") {
       wOut.kills = Math.max(wOut.kills, 1.85);
@@ -127,8 +131,6 @@
     const opts = [];
     const pen = (k) => countRecent(loopTracker, k) * 52;
 
-    // Natural cross-faction raiding: driven by choice philosophy, finite town wealth,
-    // contested harassment, blockades, sieges, or desperation (never infinite farming on empty towns).
     if (safe && st && st.ownerFacId !== (crawl.joinedFaction || fId) && hpPct >= 0.42) {
       const vAvail = typeof st.vStock === "number" ? st.vStock : 60;
       const fAvail = typeof st.foodStock === "number" ? st.foodStock : 45;
@@ -139,10 +141,7 @@
       const weakTarget = (st.militia || 40) <= 38;
       const richTarget = vAvail >= 65 || fAvail >= 55;
 
-      let canRaid = false;
-      let raidBase = 0;
-      let reasonTag = "Opportunistic raid";
-
+      let canRaid = false, raidBase = 0, reasonTag = "Opportunistic raid";
       if (hasLoot) {
         if (isMod) { canRaid = true; raidBase = 112; reasonTag = contested || st.siege ? "Warband pillage" : "Sustained raid"; }
         else if (g.id === "violent") { canRaid = true; raidBase = 76; reasonTag = st.siege ? "Sacking besieged town" : "Violent raid"; }
@@ -151,17 +150,11 @@
         else if (g.id === "survive" && desperate) { canRaid = true; raidBase = 74; reasonTag = "Desperation raid"; }
         else if (chaosBonus >= 18 && weakTarget && Math.random() < 0.35) { canRaid = true; raidBase = 44; reasonTag = "Contested harassment"; }
       }
-
       if (canRaid) {
         const k = `raid:${st.col},${st.row}`;
         const rPen = isMod ? countRecent(loopTracker, k) * 16 : countRecent(loopTracker, k) * 42;
         const lootBoost = Math.min(28, (vAvail * 0.14) + (fAvail * 0.12));
-        opts.push({
-          type: "raid_village",
-          key: k,
-          score: raidBase + chaosBonus + lootBoost + jitter(14) - rPen,
-          reason: `${reasonTag} at ${st.name}`
-        });
+        opts.push({ type: "raid_village", key: k, score: raidBase + chaosBonus + lootBoost + jitter(14) - rPen, reason: `${reasonTag} at ${st.name}` });
       }
     }
 
@@ -237,10 +230,11 @@
       const k = `fight:${curTile.col},${curTile.row}`;
       const brokeBoost = crawl.creds < 55 ? 55 : 0;
       const ruinBoost = (fId === "lurkers" && curTile.nodeType === "ruin") ? 28 : 0;
+      const xpHunt = (g.id === "greedy") ? 18 : 0;
       opts.push({
         type: "enter_skirmish",
         key: k,
-        score: ((safe ? 42 : curTile.nodeType === "ruin" ? 64 : 44) * w.kills) + brokeBoost + ruinBoost + (hpPct < 0.42 ? -75 : hpPct < 0.58 ? -20 : 0) + (criticalFood ? 34 : 0) + jitter(12) - pen(k),
+        score: ((safe ? 42 : curTile.nodeType === "ruin" ? 64 : 44) * w.kills) + brokeBoost + ruinBoost + xpHunt + (hpPct < 0.42 ? -75 : hpPct < 0.58 ? -20 : 0) + (criticalFood ? 34 : 0) + jitter(12) - pen(k),
         reason: safe ? "Contract skirmish" : `Sweeping ${curTile.name || "sector"}`
       });
     }
@@ -284,7 +278,7 @@
   function scoreCombatTile(params) {
     const {
       t, distToFoe, optRange, cover, hasLoS, impulsive, smart, personality, goalId, hpPct, repeatCount,
-      dex, con, isCold, nearWarmth, hasHook, hasSniper, climbRisk, foeNearDrop, isLadder, isBridge, targetZ
+      dex, con, isCold, nearWarmth, hasHook, hasSniper, climbRisk
     } = params;
     const hp = typeof hpPct === "number" ? hpPct : 1;
     const uDex = typeof dex === "number" ? dex : 5;
@@ -295,6 +289,18 @@
     if (personality === "brawler") rangePref = Math.max(1, optRange - 4);
     if (personality === "sniper" || hasSniper || (goalId === "survive" && hp < 0.7)) rangePref = optRange + 2;
 
+    // Adrenal Fight or Flight nudges!
+    const adrMode = params.adrenalMode || "";
+    const emp = getEmpathyMult(personality);
+    let adrenalBias = 0;
+    if (adrMode === "fight") {
+      rangePref = Math.max(1, rangePref - 3);
+      adrenalBias = Math.max(0, 14 - distToFoe) * (1.2 * emp);
+    } else if (adrMode === "flight") {
+      rangePref = optRange + 4;
+      adrenalBias = (cover * 2.5 * emp) + Math.min(10, distToFoe) * 0.6;
+    }
+
     const tZ = typeof params.targetZ === "number" ? params.targetZ : 0;
     const zAdv = t.z - tZ;
     const zWeight = (hasSniper || personality === "sniper") ? (smart ? 4.4 : 2.6) : (smart ? 2.4 : 1.2);
@@ -302,16 +308,29 @@
     const ladderBonus = (params.isLadder && zAdv < 4) ? (smart ? 9 : 4) : 0;
     const bridgeBonus = (params.isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
     const zipBonus = (params.isZipline && smart) ? 8 : 0;
+    const doorBonus = (params.isDoor && !hasLoS) ? 10 : 0;
     const shoveBonus = (params.foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
-    const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent";
-    const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive";
-    const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.6 : 1.8) : (smart ? 5.6 : 3.0);
-    const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -11 : -22) : 0;
-        const _stag = params.stagnation || 0;
+
+    // Crush proximity attraction & Greedy XP thirst
+    const crushDist = typeof params.crushDist === "number" ? params.crushDist : 99;
+    const crushBonus = (crushDist <= 2) ? (goalId === "lustful" || personality === "pack" || personality === "mercy" ? 16 : 10) : (crushDist <= 5 ? 3 : 0);
+    const greedyXp = (personality === "greedy" || goalId === "greedy") ? ((hasLoS ? 5 : 0) + (crushDist <= 2 ? 6 : 0) + (t.kind === 6 ? 12 : 0)) : 0;
+
+    // Sound attraction when out of sight!
+    const soundBonus = (!hasLoS && typeof params.distToSound === "number") ? -params.distToSound * 0.85 : 0;
+
+    const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent" || adrMode === "fight";
+    const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive" || adrMode === "flight";
+    const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.8 : 2.0) : (smart ? 5.6 : 3.0);
+    const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -12 : -22) : 0;
+
+    // Uncapped distance closing pressure across large 54x38 maps & stagnation!
+    const _stag = params.stagnation || 0;
     const _camp = params.campTurns || 0;
-    const stagPush = (_stag > 0 || _camp > 0) ? Math.max(0, 18 - distToFoe) * ((_stag * 0.65) + (_camp * 0.45)) : 0;
-    const campHoldPen = params.isCurTile ? -((_camp * 26) + (_stag * 18)) : 0;
-    let sc = stagPush + campHoldPen - Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * covMult) + exposedPen;
+    const longClosePull = !hasLoS ? (-distToFoe * (0.95 + _stag * 0.75 + _camp * 0.55)) : (-distToFoe * (_stag * 0.45 + _camp * 0.35));
+    const campHoldPen = params.isCurTile ? -((_camp * 26) + (_stag * 20)) : 0;
+
+    let sc = longClosePull + campHoldPen + soundBonus + adrenalBias + crushBonus + greedyXp - Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + doorBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;
@@ -328,7 +347,7 @@
     if (t.hz === 1 || t.kind === 4) sc -= smart ? 44 : 16;
     if (t.hz === 2) sc -= smart ? 30 : 12;
     if (t.hz === 3) sc += t.sameSide ? 8 : -16;
-    if (hasLoS) sc += (smart ? 7 : 3) + (goalId === "survive" && hp >= 0.65 ? 5 : 0);
+    if (hasLoS) sc += (smart ? 8 : 4) + (goalId === "survive" && hp >= 0.65 ? 5 : 0);
     if (goalId === "violent") sc += hp < 0.42 ? (cover * 2.4 + Math.min(8, distToFoe) * 0.45) : Math.max(0, 12 - distToFoe) * 0.6;
     else if (personality === "bold") sc += Math.max(0, 12 - distToFoe) * 0.5;
     if ((goalId === "survive" && hp < 0.65) || personality === "cautious") sc += Math.min(10, distToFoe) * 0.35 + cover * 1.5;
@@ -338,6 +357,8 @@
   window.RPTWeights = {
     GOALS,
     PERSONALITY_BIAS,
+    EMPATHETIC_SET,
+    getEmpathyMult,
     createLoopTracker,
     recordChoice,
     countRecent,

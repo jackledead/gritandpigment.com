@@ -11,8 +11,8 @@
   function buildMarkdown(stats) {
     const lines = [];
     const ts = new Date().toISOString().slice(0, 16).replace("T", " ");
-    lines.push(`# Radiopunk Tactics — 10-Battle Sim Report`);
-    lines.push(`Run Timestamp: ${ts} UTC  |  Total Battles: ${stats.battles.length}  |  Elapsed: ${stats.elapsedMs}ms`);
+    lines.push(`# Radiopunk Tactics: 10-Battle Sim Report`);
+    lines.push(`Run Timestamp: ${ts} UTC | Total Battles: ${stats.battles.length} | Elapsed: ${stats.elapsedMs}ms`);
     lines.push("");
 
     lines.push("## 1. Battle-by-Battle Summary");
@@ -65,8 +65,16 @@
       lines.push(`| ${m.name} | ${m.species} | ${m.fac} | ${m.battle} | ${m.kills} | ${m.dmg} | ${m.revives} | ${m.loots} | ${m.alive ? "UP" : "DOWN/DEAD"} |`);
     }
     lines.push("");
+
+    const tt = stats.totals || {};
+    lines.push("## 7. Tactical Mechanics Telemetry");
+    lines.push("| Doors | Overwatch | Scared | Adrenal | Hook Drags | Climbs | Ziplines | Poses | Crush Co-op | Trades |");
+    lines.push("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    lines.push(`| ${tt.doors || 0} | ${tt.owShots || 0} | ${tt.scared || 0} | ${tt.adrenal || 0} | ${tt.hooks || 0} | ${tt.climbs || 0} | ${tt.zips || 0} | ${tt.poses || 0} | ${tt.crushCoop || 0} | ${tt.trades || 0} |`);
+    lines.push("");
+
     lines.push("## Notes");
-    lines.push(`- Total Stray Hits: ${stats.totals.strays}  |  Barrel Chains: ${stats.totals.booms}  |  Car Wrecks Blown: ${stats.totals.carBooms || 0}  |  Props Smashed: ${stats.totals.propsHit || 0}  |  Cliff Falls: ${stats.totals.falls}  |  Corpse/Dogtag Loots: ${stats.totals.loots}`);
+    lines.push(`- Stray Hits: ${tt.strays || 0} | Barrel Chains: ${tt.booms || 0} | Car Wrecks: ${tt.carBooms || 0} | Props Smashed: ${tt.propsHit || 0} | Cliff Falls: ${tt.falls || 0} | Corpse/Dogtag Loots: ${tt.loots || 0}`);
     return lines.join("\n");
   }
 
@@ -78,7 +86,10 @@
         sentient: { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 },
         feral:    { units: 0, survived: 0, kills: 0, barks: 0, dashes: 0, dmg: 0 },
       },
-      totals: { strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0 },
+      totals: {
+        strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0,
+        doors: 0, owShots: 0, scared: 0, adrenal: 0, hooks: 0, climbs: 0, zips: 0, poses: 0, crushCoop: 0, trades: 0
+      },
     };
     let idx = 0;
 
@@ -91,9 +102,7 @@
       idx++;
       const res = engine.runOneHeadlessBattle(idx, stats);
       stats.battles.push(res.row);
-      const facSeen = new Set();
       for (const fName of res.factionNames) {
-        facSeen.add(fName);
         const f = stats.factions[fName] || (stats.factions[fName] = { name: fName, matches: 0, wins: 0, turnsSum: 0, kills: 0, downs: 0, deaths: 0 });
         f.matches++; f.turnsSum += res.row.turns;
         if (fName === res.row.winner) f.wins++;
