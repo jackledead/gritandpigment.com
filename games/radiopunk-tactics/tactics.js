@@ -919,21 +919,41 @@
   function getReach(u, mrOver) {
     const mr = mrOver || u.moveRange;
     if (reachCache && reachCache.uid === u.id && reachCache.col === u.col && reachCache.row === u.row && reachCache.mr === mr) return reachCache;
-    const dist = new Float32Array(cols * rows).fill(999), list = [];
+    const dist = new Float32Array(cols * rows).fill(999);
+    const prev = new Int32Array(cols * rows).fill(-1);
+    const list = [];
     dist[u.row * cols + u.col] = 0; const q = [{ col: u.col, row: u.row, c: 0 }];
     while (q.length) {
       let bi = 0; for (let i = 1; i < q.length; i++) if (q[i].c < q[bi].c) bi = i;
-      const cur = q.splice(bi, 1)[0]; if (cur.c > dist[cur.row * cols + cur.col]) continue;
+      const cur = q.splice(bi, 1)[0]; const ci = cur.row * cols + cur.col;
+      if (cur.c > dist[ci]) continue;
       list.push(cur); const ct = tAt(cur.col, cur.row);
       for (const nb of hexNeighbors(cur.col, cur.row)) {
         const nt = tAt(nb.col, nb.row), occ = unitAt(nb.col, nb.row);
         if (isBlockedTile(nt) || (occ && (occ.hp > 0 || occ.downed > 0))) continue;
         const dz = nt.z - ct.z; if (dz > ((ct.kind === 5 || nt.kind === 5) ? 2 : 1)) continue;
         const nc = cur.c + (nt.kind === 7 ? 2 : dz > 0 ? 1.5 : 1), ni = nb.row * cols + nb.col;
-        if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; q.push({ col: nb.col, row: nb.row, c: nc }); }
+        if (nc <= mr && nc < dist[ni]) { dist[ni] = nc; prev[ni] = ci; q.push({ col: nb.col, row: nb.row, c: nc }); }
       }
     }
-    reachCache = { uid: u.id, col: u.col, row: u.row, mr, dist, list }; return reachCache;
+    reachCache = { uid: u.id, col: u.col, row: u.row, mr, dist, prev, list }; return reachCache;
+  }
+  function getWalkPath(reach, tc, tr) {
+    if (!reach || !reach.prev || !inB(tc, tr)) return [];
+    const path = [];
+    let idx = tr * cols + tc;
+    let guard = 0;
+    while (idx >= 0 && guard < 48) {
+      guard++;
+      const c = idx % cols, r = (idx / cols) | 0;
+      const p = hexCenterWorld(c, r, tAt(c, r).z);
+      path.push({ col: c, row: r, x: p.cx, y: p.cy });
+      const pIdx = reach.prev[idx];
+      if (pIdx === -1 || pIdx === idx) break;
+      idx = pIdx;
+    }
+    path.reverse();
+    return path;
   }
 
   function simRecWeapon(name, field, amt) {
@@ -1337,6 +1357,7 @@
     if (units && units.length) {
       for (let i = 0; i < units.length; i++) {
         if (units[i].sprite) keep.add(window.RPT_ASSET_URL(units[i].sprite));
+        if (units[i].facIcon) keep.add(window.RPT_ASSET_URL(units[i].facIcon));
       }
     }
     Object.keys(IMG_CACHE).forEach((k) => { if (!keep.has(k)) { freeImgObj(IMG_CACHE[k]); delete IMG_CACHE[k]; } });
