@@ -303,7 +303,11 @@
     const bridgeBonus = (isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
     const zipBonus = (params.isZipline && smart) ? 8 : 0;
     const shoveBonus = (foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
-    let sc = -Math.abs(distToFoe - rangePref) * 1.15 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * (smart ? 3.1 : 1.35));
+    const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent";
+    const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive";
+    const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.6 : 1.8) : (smart ? 5.6 : 3.0);
+    const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -11 : -22) : 0;
+    let sc = -Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;

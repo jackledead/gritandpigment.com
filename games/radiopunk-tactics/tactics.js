@@ -225,8 +225,8 @@
   // Unit stance / pose foundation (occupies Z-height out of 7 for LoS, cover & future stealth)
   const POSE_DEFS = {
     standing:  { id: "standing",  label: "STAND", height: 6, ac: 0, aim: 0,  moveMult: 1.00 },
-    crouching: { id: "crouching", label: "CROUCH",height: 4, ac: 1, aim: 1,  moveMult: 0.78 },
-    prone:     { id: "prone",     label: "PRONE", height: 2, ac: 3, aim: 2,  moveMult: 0.45 },
+    crouching: { id: "crouching", label: "CROUCH",height: 4, ac: 1, aim: 1,  moveMult: 0.50 },
+    prone:     { id: "prone",     label: "PRONE", height: 2, ac: 3, aim: 2,  moveMult: 0.25 },
     crawling:  { id: "crawling",  label: "CRAWL", height: 1, ac: 3, aim: -1, moveMult: 0.35 },
   };
   const POSE_ORDER = ["standing", "crouching", "prone", "crawling"];
@@ -268,6 +268,15 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M10 26 L8 12 L3 6 M18 27 L20 4 M24 27 L28 9 L36 4 M33 25 L39 14" stroke="#8d4628" stroke-width="2.0" fill="none"/><polygon points="10,27 32,27 28,20 14,21" fill="#52544f" stroke="#080807" stroke-width="1"/></svg>',
     '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M4 24 L12 8 L22 14 L30 6 L40 22" stroke="#4b5357" stroke-width="2.4" fill="none"/><path d="M12 8 L12 25 M30 6 L30 25" stroke="#7c4a2e" stroke-width="1.8"/></svg>',
     '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="32" viewBox="0 0 44 32"><path d="M6 26 L6 10 L38 10 L38 26" stroke="#737d82" stroke-width="2.1" fill="none"/><path d="M14 26 L14 10 M22 26 L22 10 M30 26 L30 10" stroke="#535c61" stroke-width="1.5"/><path d="M4 13 L18 7" stroke="#a64f2a" stroke-width="2"/></svg>',
+  ].map((svg) => { const im = new Image(); im.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg); return im; });
+  // Diegetic baked street & hospital signs (bent STOP/YIELD, EXIT, WARD, room numbers)
+  const SIGN_IMGS = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="32" viewBox="0 0 38 32"><line x1="18" y1="30" x2="21" y2="12" stroke="#535c61" stroke-width="2.5"/><polygon points="14,3 24,3 29,8 29,15 24,19 14,19 9,15 9,8" fill="#a8241c" stroke="#080807" stroke-width="1.4" transform="rotate(-11 19 11)"/><text x="19" y="13" font-family="monospace" font-size="6" font-weight="bold" fill="#f2ede2" text-anchor="middle" transform="rotate(-11 19 11)">STOP</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="32" viewBox="0 0 38 32"><line x1="19" y1="30" x2="17" y2="14" stroke="#5d666b" stroke-width="2.4"/><polygon points="8,5 30,5 19,21" fill="#dfd07d" stroke="#080807" stroke-width="1.5" transform="rotate(8 19 12)"/><text x="19" y="12" font-family="monospace" font-size="4.8" font-weight="bold" fill="#080807" text-anchor="middle" transform="rotate(8 19 12)">YIELD</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="42" height="24" viewBox="0 0 42 24"><rect x="3" y="4" width="36" height="14" fill="#183824" stroke="#080807" stroke-width="1.8"/><text x="21" y="13.5" font-family="monospace" font-size="7.5" font-weight="bold" fill="#52ff96" text-anchor="middle">EXIT-&gt;</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="42" height="24" viewBox="0 0 42 24"><rect x="3" y="4" width="36" height="14" fill="#f2ede2" stroke="#080807" stroke-width="1.8"/><text x="21" y="13.5" font-family="monospace" font-size="7" font-weight="bold" fill="#080807" text-anchor="middle">WARD 04</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="42" height="24" viewBox="0 0 42 24"><rect x="4" y="5" width="34" height="13" fill="#222220" stroke="#c5b66e" stroke-width="1.6"/><text x="21" y="14" font-family="monospace" font-size="7" font-weight="bold" fill="#c5b66e" text-anchor="middle">104 //</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="42" height="24" viewBox="0 0 42 24"><rect x="4" y="5" width="34" height="13" fill="#1b2629" stroke="#21cbc2" stroke-width="1.6"/><text x="21" y="14" font-family="monospace" font-size="6.8" font-weight="bold" fill="#21cbc2" text-anchor="middle">SKYWALK</text></svg>',
   ].map((svg) => { const im = new Image(); im.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg); return im; });
   const IMG_CACHE = {}, STAMP_CACHE = {};
 
@@ -644,7 +653,7 @@
       const edge = (dx === -radX || dx === radX || dy === -radY || dy === radY);
       if (edge) {
         const door = (ds === 0 && dy === radY && dx === 0) || (ds === 1 && dy === -radY && dx === 0) || (ds === 2 && dx === -radX && dy === 0) || (ds === 3 && dx === radX && dy === 0);
-        if (door) setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
+        if (door) { setTile(c, r, { kind: 13, door: true, doorOpen: false, wall: false, z: 0, base: floorTex, ov: "" }); if (Math.random() < 0.4) tAt(c, r).signIdx = 4; }
         else if (Math.random() < 0.14) setTile(c, r, { kind: 2, wall: false, z: 1, coverHp: 14, base: floorTex, ov: "" });
         else setTile(c, r, { kind: 1, wall: true, z: 2, base: wallTex, ov: "" });
       } else setTile(c, r, { kind: 0, wall: false, z: 0, base: floorTex, ov: "" });
@@ -736,7 +745,14 @@
   }
   function setLabel(c, r, txt) {
     if (!inB(c, r)) return;
-    floorLabels.push({ c, r, txt });
+    const s = String(txt || '').toUpperCase();
+    let idx = 4;
+    if (s.includes('EXIT') || s.includes('HALL')) idx = 2;
+    else if (s.includes('WARD') || s.includes('ROOF')) idx = 3;
+    else if (s.includes('SKY') || s.includes('BRIDGE') || s.includes('CRANE')) idx = 5;
+    else if (s.includes('STOP') || s.includes('PIT')) idx = 0;
+    else if (s.includes('YIELD') || s.includes('GAP') || s.includes('RAFTER')) idx = 1;
+    tAt(c, r).signIdx = idx;
   }
   function linkZipline(c0, r0, c1, r1) {
     if (!inB(c0, r0) || !inB(c1, r1)) return;
@@ -781,6 +797,8 @@
         const door = (r === rTop + 2 || r === rBot - 2 || r === rMid || c === cHall);
         if (edge && !door && Math.random() < 0.55) {
           setTile(c, r, { z: roofZ + 1, kind: 1, wall: true, base: pick(pWall), mat: "concrete" });
+        } else if (edge && door && Math.random() < 0.65) {
+          setTile(c, r, { z: floorZ, kind: 13, door: true, doorOpen: false, wall: false, base: pick(pTile), mat: "tile_floor" });
         } else if (crossHall) {
           setTile(c, r, { z: floorZ, kind: 0, wall: false, base: pick(pTile), mat: "tile_floor" });
           assignTileCost(tAt(c, r));
@@ -949,6 +967,8 @@
     const rm = Math.floor(rows * 0.5);
     for (let c = 4; c < cols - 4; c++) {
       const rWalk = rm + Math.round(Math.sin(c * 0.28) * 3);
+      const rWalk2 = Math.round(rows * 0.32 + Math.cos(c * 0.24) * 2);
+      if (inB(c, rWalk2)) { setTile(c, rWalk2, { z: 2, bridge: true, kind: 0, wall: false, base: pick(pHi), mat: "wood_deck", puddle: false }); assignTileCost(tAt(c, rWalk2)); }
       if (inB(c, rWalk)) {
         setTile(c, rWalk, { z: 2, bridge: true, kind: 0, wall: false, base: pick(pHi), mat: "wood_deck", puddle: false });
         assignTileCost(tAt(c, rWalk));
@@ -1009,7 +1029,7 @@
       scatterAcidPools(tAc, tSw, sizeIdx === 0 ? 2 : sizeIdx === 1 ? 3 : 5);
     }
     let rc = 2, rr = (rows / 2) | 0;
-    while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
+    while (rc < cols - 2) { setTile(rc, rr, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.08) tAt(rc, rr).signIdx = Math.random() < 0.5 ? 0 : 1; if (inB(rc, rr + 1)) setTile(rc, rr + 1, { kind: 0, wall: false, z: 0, base: tRd, ov: "" }); if (Math.random() < 0.28) rr = clamp(rr + (Math.random() < 0.5 ? -1 : 1), 4, rows - 5); rc++; }
     if (biomeId !== "hospital" && biomeId !== "shaft") for (let i = 0; i < (sizeIdx === 0 ? 3 : sizeIdx === 1 ? 5 : 8); i++) { const bx = 7 + ((Math.random() * (cols - 14)) | 0), by = 6 + ((Math.random() * (rows - 12)) | 0); if (Math.random() < 0.42) stampTower(bx, by, tHi, tWa); else stampBuilding(bx, by, tWa, tRd, 2 + ((Math.random() * 2) | 0), 2); }
     if (biomeId !== "hospital") for (let i = 0; i < (sizeIdx === 0 ? 4 : sizeIdx === 1 ? 7 : 11); i++) stampBendingWall(5 + ((Math.random() * (cols - 10)) | 0), 4 + ((Math.random() * (rows - 8)) | 0), 5 + ((Math.random() * 5) | 0), tWa, tFB);
     for (let i = 0; i < (sizeIdx === 0 ? 12 : sizeIdx === 1 ? 22 : 34); i++) { const pc = 4 + ((Math.random() * (cols - 8)) | 0), pr = 4 + ((Math.random() * (rows - 8)) | 0), t = tAt(pc, pr); if (t.kind !== 0 || t.wall) continue; if (Math.random() < 0.38) { t.kind = 3; t.coverHp = 8; } else { t.kind = 2; t.coverHp = 14; if (biomeId === "marsh") t.ov = tRing; } }
@@ -1078,6 +1098,20 @@
       tc.strokeStyle = "#d9ff3b"; tc.lineWidth = 2;
       tc.strokeRect(ox - 5, oy - 14, 10, 10);
       tc.fillStyle = "#080807"; tc.font = "bold 7px monospace"; tc.textAlign = "center"; tc.fillText("ZIP", ox, oy - 7); tc.textAlign = "left";
+    }
+    if (typeof t.signIdx === "number" && SIGN_IMGS[t.signIdx]) {
+      const _sg = SIGN_IMGS[t.signIdx];
+      if (_sg.complete && _sg.naturalWidth > 0) tc.drawImage(_sg, Math.round(ox - 19), Math.round(oy - 22), 38, 24);
+    }
+    if (t.kind === 13 || t.door) {
+      if (!t.doorOpen) {
+        tc.fillStyle = "#5b3b24"; tc.fillRect(ox - 12, oy - 16, 24, 22);
+        tc.strokeStyle = "#080807"; tc.lineWidth = 1.6; tc.strokeRect(ox - 12, oy - 16, 24, 22);
+        tc.fillStyle = "#d82d22"; tc.fillRect(ox - 8, oy - 7, 16, 3);
+      } else {
+        tc.fillStyle = "#3a2515"; tc.fillRect(ox - 14, oy - 15, 5, 19);
+        tc.strokeStyle = "#080807"; tc.lineWidth = 1.2; tc.strokeRect(ox - 14, oy - 15, 5, 19);
+      }
     }
     if (t.kind === 11 || t.ladder) {
       tc.fillStyle = "#080807"; tc.fillRect(ox - 7, oy - 12, 14, 22);
@@ -1213,7 +1247,7 @@
         baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
-        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
+        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
       if (!customList) {
@@ -1303,10 +1337,27 @@
     const sh = ((su && su.poseHeight) || 6) / 6;
     const th = ((tu && tu.poseHeight) || 6) / 6;
     const line = hexLine(c0, r0, c1, r1), z0 = tAt(c0, r0).z + sh * 1.15, z1 = tAt(c1, r1).z + th * 1.15, n = line.length - 1;
-    for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if ((t.wall && t.z + 1.15 >= rz) || t.z > rz + 0.25) return false; }
+    for (let i = 1; i < n; i++) { const t = tAt(line[i].col, line[i].row), rz = z0 + (z1 - z0) * (i / n); if (((t.wall || (t.kind === 13 && !t.doorOpen)) && t.z + 1.15 >= rz) || t.z > rz + 0.25) return false; }
     return true;
   }
-  function coverBonus(tc, tr, sc, sr) { const line = hexLine(tc, tr, sc, sr); if (line.length < 3) return 0; const at = tAt(line[1].col, line[1].row), tt = tAt(tc, tr); return (at.wall || at.kind === 2 || at.kind === 9 || at.kind === 10 || at.z >= tt.z + 1) ? 3 : 0; }
+  function coverBonus(tc, tr, sc, sr) {
+    const line = hexLine(tc, tr, sc, sr);
+    const tt = tAt(tc, tr);
+    const tu = unitAt(tc, tr);
+    const lowPose = tu && (tu.poseHeight || 6) <= 4;
+    if (line.length >= 3) {
+      const at = tAt(line[1].col, line[1].row);
+      if (at.kind === 2 || (at.kind === 13 && !at.doorOpen)) return lowPose ? 5 : 4;
+      if (at.wall || at.kind === 9 || at.kind === 10 || at.z >= tt.z + 1) return lowPose ? 4 : 3;
+    }
+    // Adjacent Vaster Crate still shields flanks!
+    const dirX = Math.sign(sc - tc), dirY = Math.sign(sr - tr);
+    for (const nb of hexNeighbors(tc, tr)) {
+      const nt = tAt(nb.col, nb.row);
+      if ((nt.kind === 2 || nt.kind === 9) && ((nb.col - tc) * dirX + (nb.row - tr) * dirY) > 0) return lowPose ? 4 : 3;
+    }
+    return 0;
+  }
   const activeMelee = (u) => u.isFeral ? u.naturalAtk : (u.melee || FISTS);
   const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.min(curWeather?.visCap || 99, Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3);
   function calcShotOdds(u, tgt) {
@@ -1320,9 +1371,12 @@
     const _dz = sz - tz;
     const _elevMod = _dz > 0 ? Math.min(10, Math.round(_dz * 1.5)) : Math.max(-8, Math.round(_dz * 1.5));
     const _pU = getPoseDef(u), _pT = getPoseDef(tgt);
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.15 : 0));
+    const _cov = coverBonus(tgt.col, tgt.row, u.col, u.row);
+    const _exposedPen = (_cov === 0 && (tgt.poseHeight || 6) >= 5) ? 2 : 0;
+    const _scaredPen = tgt.scaredStacks || 0;
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.25 : 0));
     const _rimCov = (tz >= sz + 2) ? 2 : 0;
-    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff + _pT.ac + _rimCov + coverBonus(tgt.col, tgt.row, u.col, u.row));
+    const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff - _exposedPen - _scaredPen + _pT.ac + _rimCov + _cov);
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
   }
   function getReach(u, mrOver) {
@@ -1509,6 +1563,20 @@
     else addFloat(tgt.col, tgt.row, "SHOVED!", "#ff9b3b");
     if (tAt(tgt.col, tgt.row).kind === 4) damageUnit(tgt, 4, "Acid Pool", "Burn", "#52ff96");
   }
+  function applyScaredSave(tgt, statType, dc, causeTxt, oppStr) {
+    if (!tgt || tgt.hp <= 0) return false;
+    const roll = d20() + (tgt[statType] || 5);
+    const cmp = (typeof oppStr === "number") ? (d20() + oppStr) : dc;
+    if (roll < cmp) {
+      tgt.scaredStacks = Math.min(5, (tgt.scaredStacks || 0) + 1);
+      tgt.scared = 2;
+      addFloat(tgt.col, tgt.row, `SCARED -${tgt.scaredStacks}AC`, "#ff9b3b");
+      pushFeed(`${tgt.name} is SCARED by ${causeTxt} (-${tgt.scaredStacks} AC, 2t)!`, "#ff9b3b");
+      if (CH && !simActive) CH.maybeSpeak(tgt, "scared", {}, turn, pushFeed, addFloat);
+      return true;
+    }
+    return false;
+  }
   function damageUnit(u, rawDmg, srcName, wepName, col, srcUnit, explicitType) {
     if (!u || (u.hp <= 0 && u.downed <= 0)) return;
     const p = hexCenterWorld(u.col, u.row, tAt(u.col, u.row).z);
@@ -1546,7 +1614,7 @@
       const t = tAt(h.col, h.row); t.hz = 1; t.hzTurns = 4; t.scorch = true;
       if (t.kind === 3) { t.kind = 8; t.coverHp = 0; rebakePatch(h.col, h.row); detonateBarrel(h.col, h.row, depth + 1); }
       else if (t.kind === 2) { t.kind = 8; t.coverHp = 0; t.ov = ""; }
-      const v = unitAt(h.col, h.row); if (v) { damageUnit(v, 16, "Fuel Barrel", "Blast", "#ff7744"); if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr); }
+      const v = unitAt(h.col, h.row); if (v) { damageUnit(v, 16, "Fuel Barrel", "Blast", "#ff7744"); applyScaredSave(v, "dex", 13, "explosion"); if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr); }
     }
     rebakePatch(cc, cr); invalidateReach();
   }
@@ -1604,6 +1672,7 @@
         if (t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) damageTileProp(h.col, h.row, 20);
         const v = unitAt(h.col, h.row);
         if (v && v.side !== u.side) {
+          applyScaredSave(v, "dex", 13, nade.name);
           damageUnit(v, nade.dmg, u.name, nade.name, nade.hex, u); dealt += nade.dmg; simRecGrenade(nade.name, "dmg", nade.dmg); simRecGrenade(nade.name, "hits", 1);
           if (nade.color === "black") v.poison = 3; if (h.col !== cc || h.row !== cr) applyKnockback(v, cc, cr);
         }
@@ -1644,6 +1713,7 @@
     if (t.kind === 4) damageUnit(u, 4, "Acid Pool", "Burn", "#52ff96");
     if (t.hz === 1) damageUnit(u, 4, "Fire", "Burn", "#d9ff3b");
     if (t.hz === 2) { u.poison = Math.max(u.poison, 2); addFloat(tc, tr, "POISONED", "#8c44cc"); }
+    if (t.kind === 13 && !t.doorOpen) toggleDoorAt(tc, tr, u, true);
     if (t.ziplineTo && !isBlockedTile(tAt(t.ziplineTo.col, t.ziplineTo.row)) && !unitAt(t.ziplineTo.col, t.ziplineTo.row)) {
       u.col = t.ziplineTo.col; u.row = t.ziplineTo.row; invalidateReach();
       addFloat(u.col, u.row, "ZIPLINE!", "#d9ff3b"); pushFeed(`${u.name} zipped across the bog!`, "#d9ff3b");
@@ -1678,6 +1748,7 @@
       const m = activeMelee(u); u.canAttack = false; simRecWeapon(m.display_name, "shots", 1); simRecWeapon(m.display_name, "hits", 1); simRecWeapon(m.display_name, "dmg", m.damage);
       if (simActive || liveSim) { const _r = simActive || liveSim; _r.row.shots++; _r.row.hits++; }
       damageUnit(tgt, m.damage + (u.dmgBonus || 0), u.name, m.display_name, u.colHex, u);
+      applyScaredSave(tgt, "str", 0, `${u.name}'s melee`, u.str || 5);
       if (m.knockback) applyKnockback(tgt, u.col, u.row);
       if (tutStep === 1) setTutStep(2); if (broadcast) sendNet({ t: "atk", id: u.id, tx: tc, ty: tr, roll: 20 });
       checkWin(); refreshMaybe(); return;
@@ -1699,10 +1770,11 @@
     u.canAttack = false; if (u.ammo > 0) u.ammo--;
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
+    if (tgt && tgt.side !== u.side && coverBonus(tgt.col, tgt.row, u.col, u.row) === 0) applyScaredSave(tgt, "con", 10 + Math.floor((u.skill || 4) * 0.5), "open fire");
     const _rS = liveSim; if (_rS) _rS.row.shots++;
-    simRecWeapon(u.weapon.display_name, "shots", 1);
     const pk = /pistol|revolver|shotgun/i.test(u.weapon.display_name) ? "pistol" : "rifle";
     const cProf = getWeaponConeProfile(u.weapon);
+    simRecWeapon(u.weapon.display_name, "shots", cProf.halfDeg > 0 ? cProf.pellets : 1);
 
     if (cProf.halfDeg > 0) {
       const maxR = Math.min(cProf.mode === "shotgun" ? 8 : 14, calcEffMaxRange(u, tAt(tc, tr).z));
@@ -1861,7 +1933,8 @@
       }
       u.overwatch = false;
       u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
-      u.movedThisTurn = false; u.moveRange = u.baseMove;
+      u.movedThisTurn = false; u.moveRange = Math.max(2, Math.round(u.baseMove * getPoseDef(u).moveMult));
+      if (u.scared > 0 && --u.scared === 0) u.scaredStacks = 0;
       u.acBuff = Math.max(0, u.acBuff - 2); u.acDebuff = Math.max(0, u.acDebuff - 1); u.aimDebuff = Math.max(0, u.aimDebuff - 1);
     });
     const first = units.find((u) => u.side === activeSide && u.hp > 0);
@@ -1873,7 +1946,12 @@
 
   function queueNextAiUnit(idx) {
     if (gameOver || simActive) return;
-    const myMatch = matchId, aiUnits = units.filter((u) => u.side === activeSide && u.hp > 0);
+    const myMatch = matchId;
+    if (units.some((x) => x.walkPath && x.walkPath.length >= 2)) {
+      setTimeout(() => { if (matchId === myMatch && !gameOver) queueNextAiUnit(idx); }, 90);
+      return;
+    }
+    const aiUnits = units.filter((u) => u.side === activeSide && u.hp > 0);
     if (idx >= aiUnits.length) { endTurn(false); return; }
     const u = aiUnits[idx]; selId = u.id; focusTile(u.col, u.row);
     aiRoll = d6();
@@ -2158,6 +2236,7 @@
       if (sel.acBuff > 0) tags.push(`<span class="st-tag good">+${sel.acBuff} AC</span>`);
       if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
+      if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
       if (sel.dmgBonus > 0) tags.push(`<span class="st-tag good">+${sel.dmgBonus} DMG</span>`);
       if (sel.resists) Object.entries(sel.resists).forEach(([rk, rv]) => { if (rv > 0) tags.push(`<span class="st-tag">${rk.slice(0, 4).toUpperCase()} ${Math.round(rv * 100)}%</span>`); });
       document.getElementById("act-status").innerHTML = tags.join("");
@@ -2230,7 +2309,7 @@ function updateFps(tNow) {
     } else if (u.walkPath && u.walkPath.length >= 2) {
       mv = true;
       const a = u.walkPath[u.walkSeg], b = u.walkPath[u.walkSeg + 1];
-      u.walkT += (u.walkSpeed || 0.14) * Math.min(2.6, timeScale);
+      const _wDt = u._walkLastMs ? Math.min(80, Math.max(8, tNow - u._walkLastMs)) : 16; u._walkLastMs = tNow; u.walkT += (_wDt / 135) * Math.min(2.6, timeScale);
       if (u.walkT >= 1) {
         u.walkSeg++; u.walkT = 0;
         if (u.walkSeg >= u.walkPath.length - 1) {
@@ -2338,17 +2417,6 @@ function updateFps(tNow) {
       const p1 = hexCenterWorld(zt.ziplineTo.col, zt.ziplineTo.row, z2.z);
       ctx.strokeStyle = "#d9ff3b"; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
       ctx.beginPath(); ctx.moveTo(p0.cx, p0.cy - 10); ctx.lineTo(p1.cx, p1.cy - 10); ctx.stroke(); ctx.setLineDash([]);
-    }
-    if (floorLabels && floorLabels.length) {
-      ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
-      for (let i = 0; i < floorLabels.length; i++) {
-        const fl = floorLabels[i], ft = tAt(fl.c, fl.r);
-        if (!ft || ft.z > viewZCap) continue;
-        const fp = hexCenterWorld(fl.c, fl.r, ft.z);
-        ctx.fillStyle = "rgba(8,8,7,0.78)"; ctx.fillRect(Math.round(fp.cx - 26), Math.round(fp.cy - 5), 52, 10);
-        ctx.fillStyle = "#dfd07d"; ctx.fillText(fl.txt, Math.round(fp.cx), Math.round(fp.cy + 3));
-      }
-      ctx.textAlign = "left";
     }
     }
     const sel = getActiveUnit(), canAct = isHumanTurn() && sel && sel.side === activeSide;
@@ -2500,7 +2568,8 @@ function updateFps(tNow) {
     if (actionMode === "item") { doItemOrRevive(sel, col, row, mode === "net"); setActionMode("primary"); return; }
     if (actionMode === "nade") { if (sel.isFeral) doBark(sel, mode === "net"); else if (sel.canMoveOrNade && sel.nade && sel.nadeUses > 0 && hexDist(sel.col, sel.row, col, row) <= 12) detonateNade(sel, col, row, sel.nade, mode === "net"); setActionMode("primary"); return; }
     if (u && u.side === activeSide && u.downed > 0 && !u.looted && hexDist(sel.col, sel.row, col, row) <= 1) { doItemOrRevive(sel, col, row, mode === "net"); return; }
-    const t = tAt(col, row); if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) { doAttack(sel, col, row, mode === "net"); return; }
+    const t = tAt(col, row); if (t.kind === 13 && hexDist(sel.col, sel.row, col, row) <= 1 && !u && t.doorOpen) { toggleDoorAt(col, row, sel, false); return; }
+    if ((u && u.side !== activeSide && (u.hp > 0 || u.downed > 0)) || t.kind === 2 || t.kind === 3 || t.kind === 9 || t.kind === 10) { doAttack(sel, col, row, mode === "net"); return; }
     if (sel.canMoveOrNade && getReach(sel).dist[row * cols + col] <= sel.moveRange) doMove(sel, col, row, mode === "net", false);
     else if (sel.isFeral && sel.canAttack) doAttack(sel, col, row, mode === "net");
   }
@@ -2511,6 +2580,21 @@ function updateFps(tNow) {
     addFloat(u.col, u.row, "OVERWATCH!", "#21cbc2");
     pushFeed(`${u.name} locks down on OVERWATCH (${POSE_DEFS[u.pose].label}).`, "#21cbc2");
     refreshMaybe(); markDirty();
+  }
+  function toggleDoorAt(c, r, actor, forceOpen) {
+    if (!inB(c, r)) return false;
+    const dt = tAt(c, r);
+    if (!dt || (dt.kind !== 13 && !dt.door)) return false;
+    if (forceOpen && dt.doorOpen) return false;
+    dt.doorOpen = forceOpen ? true : !dt.doorOpen;
+    rebakePatch(c, r);
+    recalcLightingAndFog(false);
+    addFloat(c, r, dt.doorOpen ? "DOOR OPEN!" : "DOOR SHUT", "#dfd07d");
+    pushFeed(`${actor ? actor.name : "Unit"} ${dt.doorOpen ? "opened" : "closed"} the door.`, "#dfd07d");
+    if (CH && !simActive && dt.doorOpen && actor) CH.maybeSpeak(actor, "door_open", {}, turn, pushFeed, addFloat);
+    if (dt.doorOpen && actor) checkOverwatchTriggers(actor);
+    markDirty();
+    return true;
   }
   function checkOverwatchTriggers(mover) {
     if (!mover || mover.hp <= 0) return;
@@ -2531,6 +2615,14 @@ function updateFps(tNow) {
   }
   function cycleUnitPose(u) {
     if (!u || u.hp <= 0 || u.isFeral) return;
+    if (!u.canItem && !u.canAttack && !u.canMoveOrNade) {
+      addFloat(u.col, u.row, "NO ACTIONS LEFT", "#d82d22");
+      return;
+    }
+    // Wildcard action cost: spends 1 remaining action (Item -> Attack -> Move) so you can still move/act in new pose!
+    if (u.canItem) u.canItem = false;
+    else if (u.canAttack) u.canAttack = false;
+    else u.canMoveOrNade = false;
     const idx = POSE_ORDER.indexOf(u.pose || "standing");
     const next = POSE_ORDER[(idx + 1) % POSE_ORDER.length];
     u.pose = next;
@@ -2538,7 +2630,7 @@ function updateFps(tNow) {
     u.moveRange = Math.max(2, Math.round(u.baseMove * POSE_DEFS[next].moveMult));
     invalidateReach();
     addFloat(u.col, u.row, `${POSE_DEFS[next].label} ${u.poseHeight}/7`, "#dfd07d");
-    pushFeed(`${u.name} shifted pose to ${POSE_DEFS[next].label} (${u.poseHeight}/7 height).`, "#dfd07d");
+    pushFeed(`${u.name} shifted to ${POSE_DEFS[next].label} (${u.poseHeight}/7, spent 1 action).`, "#dfd07d");
     refreshUI(); markDirty();
   }
   const setActionMode = (am) => { const sel = getActiveUnit(); if (am === "nade" && sel && sel.isFeral && !sel.barkUsed) { doBark(sel, mode === "net"); return; } actionMode = am; document.querySelectorAll("[data-act]").forEach((b) => b.classList.toggle("on", b.dataset.act === am)); markDirty(); };
@@ -3782,7 +3874,7 @@ function updateFps(tNow) {
     fetch("/games/radiopunk-tactics/data/roster_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})),
     fetch("/games/radiopunk-tactics/data/hextiles_db.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
   ]).then(([ir, rr, hr]) => {
-    if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value.filter((x) => x.id !== "blaster_rifle");
+    if (ir.status === "fulfilled" && Array.isArray(ir.value) && ir.value.length) ITEMS = ir.value.filter((x) => x.id !== "blaster_rifle").map((x) => x.id === "broken_bow" ? Object.assign({}, x, { damage: 11, range: 10, opt_range: 6, value: 45 }) : x);
     if (rr.status === "fulfilled" && rr.value) ROSTER = rr.value;
     if (hr.status === "fulfilled" && hr.value?.categories) { HEX_CATS = sanitizeHexCats(hr.value.categories); if (!units.length && !IS_LOW_SPEC) buildMap("shaft", 0); }
     dbgLog("INFO", `Loaded manifests: ${ITEMS.length} items, ${Object.keys(ROSTER).length} roster factions, ${Object.keys(HEX_CATS).length} hex groups.`);

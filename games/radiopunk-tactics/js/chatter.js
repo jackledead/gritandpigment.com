@@ -223,6 +223,11 @@
       "Next time I'll pull harder.",
       "Stronger than they look."
     ],
+    scared: [
+      "*SHIVERS & HUGS THE DIRT*",
+      "*PANICKED YELP*",
+      "*TAIL TUCKED, BACKING OFF*"
+    ],
     frost_fail: [
       "Fingers turned to dead chalk!",
       "Frostbite's chewing my toes!",
@@ -282,6 +287,22 @@
       "Now we're talking.",
       "Loot paid off right away.",
       "Ditching the junk for this."
+    ],
+    scared: [
+      "Shots are snapping right past my ears!",
+      "Too exposed out here, I'm pinned!",
+      "No cover! Get me behind a crate!",
+      "That blast rattled my teeth loose!",
+      "Too close! Keep their heads down!",
+      "My hands are shaking, get behind something!"
+    ],
+    door_open: [
+      "Door's open, watch the threshold!",
+      "Breaching!",
+      "Clear the doorway!",
+      "Popping the latch, guns up!",
+      "Look sharp on the other side!",
+      "In we go!"
     ]
   };
 
