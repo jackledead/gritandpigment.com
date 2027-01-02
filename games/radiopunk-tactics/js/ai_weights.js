@@ -1,6 +1,6 @@
 // games/radiopunk-tactics/js/ai_weights.js
-// Faction-aware AI weights: Modredites raiding, Adrenal fight/flight & sound-seeking,
-// Crush proximity attraction, Greedy XP thirst, heavy cover discipline, and long-map deadlock breaking.
+// Faction-aware AI weights: engagement-driven cover-to-cover movement (fixes spawn camping),
+// weapon hindrance/upcycle scoring, jam-clear corpse seeking, Adrenal fight/flight & Crush co-op.
 (function () {
   const GOALS = {
     1: { id: "greedy",  label: "Greedy",  desc: "Chases coin, XP, investments, tax dodges & gear.", w: { creds: 1.85, gear: 1.6, recruits: 0.45, purgeFerals: 0.2, kills: 0.85, survival: 0.75, risk: 1.25, invest: 1.75, raid: 0.45, xpThirst: 1.35 } },
@@ -50,6 +50,21 @@
 
   function getEmpathyMult(personality) {
     return EMPATHETIC_SET.has(personality) ? 2.0 : 1.0;
+  }
+
+  // Evaluate weapon value taking role vs hindrance flaw into account!
+  function scoreWeaponForUnit(w, u) {
+    if (!w) return 0;
+    let sc = (w.damage || 10) * 3 + (w.range || 8) * 1.4;
+    const fl = w.flaw ? w.flaw.id : "";
+    const pers = u?.personality || "bold";
+    const isSniper = pers === "sniper" || w.role === "sniper";
+    const isHeavy = pers === "brawler" || pers === "bold" || /smg|mg|shotgun|boomstick/i.test(w.display_name || "");
+    if (isSniper && (fl === "aim" || fl === "dmg")) sc -= 28;
+    else if (isHeavy && (fl === "dmg" || fl === "mag")) sc -= 24;
+    else if (fl === "jam" || fl === "ff") sc -= 12;
+    else if (fl) sc -= 8;
+    return sc;
   }
 
   function rollSquadGoal(facId, party) {
@@ -289,13 +304,12 @@
     if (personality === "brawler") rangePref = Math.max(1, optRange - 4);
     if (personality === "sniper" || hasSniper || (goalId === "survive" && hp < 0.7)) rangePref = optRange + 2;
 
-    // Adrenal Fight or Flight nudges!
     const adrMode = params.adrenalMode || "";
     const emp = getEmpathyMult(personality);
     let adrenalBias = 0;
     if (adrMode === "fight") {
       rangePref = Math.max(1, rangePref - 3);
-      adrenalBias = Math.max(0, 14 - distToFoe) * (1.2 * emp);
+      adrenalBias = Math.max(0, 18 - distToFoe) * (1.25 * emp);
     } else if (adrMode === "flight") {
       rangePref = optRange + 4;
       adrenalBias = (cover * 2.5 * emp) + Math.min(10, distToFoe) * 0.6;
@@ -308,29 +322,33 @@
     const ladderBonus = (params.isLadder && zAdv < 4) ? (smart ? 9 : 4) : 0;
     const bridgeBonus = (params.isBridge && hasLoS) ? (smart ? 7 : 3) : 0;
     const zipBonus = (params.isZipline && smart) ? 8 : 0;
-    const doorBonus = (params.isDoor && !hasLoS) ? 10 : 0;
+    const doorBonus = (params.isDoor && !hasLoS) ? 12 : 0;
     const shoveBonus = (params.foeNearDrop && distToFoe <= 4) ? (smart ? 18 : 8) : 0;
 
-    // Crush proximity attraction & Greedy XP thirst
+    // If gun is jammed, prioritize corpses/loot to unjam OR aggressive melee!
+    const isJammed = !!params.isJammed;
+    const jamLootBonus = (isJammed && (params.hasLootDrop || t.kind === 6)) ? 32 : 0;
+
     const crushDist = typeof params.crushDist === "number" ? params.crushDist : 99;
     const crushBonus = (crushDist <= 2) ? (goalId === "lustful" || personality === "pack" || personality === "mercy" ? 16 : 10) : (crushDist <= 5 ? 3 : 0);
-    const greedyXp = (personality === "greedy" || goalId === "greedy") ? ((hasLoS ? 5 : 0) + (crushDist <= 2 ? 6 : 0) + (t.kind === 6 ? 12 : 0)) : 0;
+    const greedyXp = (personality === "greedy" || goalId === "greedy") ? ((hasLoS ? 6 : 0) + (crushDist <= 2 ? 6 : 0) + ((t.kind === 6 || params.hasLootDrop) ? 14 : 0)) : 0;
+    const soundBonus = (!hasLoS && typeof params.distToSound === "number") ? -params.distToSound * 0.9 : 0;
 
-    // Sound attraction when out of sight!
-    const soundBonus = (!hasLoS && typeof params.distToSound === "number") ? -params.distToSound * 0.85 : 0;
-
+    // CRITICAL FIX: Cover & Exposed penalty ONLY penalize standing in the open when threatened by enemy LoS/range!
+    // Otherwise squads march decisively across dead zones instead of camping behind spawn crates for 41 turns!
+    const threatened = !!params.threatened;
     const isBrawler = personality === "brawler" || personality === "bold" || goalId === "violent" || adrMode === "fight";
     const isCoverLover = personality === "cautious" || personality === "sniper" || goalId === "survive" || adrMode === "flight";
-    const covMult = isCoverLover ? (smart ? 7.2 : 4.0) : isBrawler ? (smart ? 3.8 : 2.0) : (smart ? 5.6 : 3.0);
-    const exposedPen = (cover <= 0 && !params.isBridge) ? (isCoverLover ? -32 : isBrawler ? -12 : -22) : 0;
+    const covMult = threatened ? (isCoverLover ? (smart ? 6.8 : 4.0) : isBrawler ? (smart ? 3.5 : 1.8) : (smart ? 5.2 : 2.8)) : 1.1;
+    const exposedPen = (threatened && cover <= 0 && !params.isBridge) ? (isCoverLover ? -26 : isBrawler ? -9 : -17) : 0;
 
-    // Uncapped distance closing pressure across large 54x38 maps & stagnation!
+    // Strong desire to engage across large maps!
     const _stag = params.stagnation || 0;
     const _camp = params.campTurns || 0;
-    const longClosePull = !hasLoS ? (-distToFoe * (0.95 + _stag * 0.75 + _camp * 0.55)) : (-distToFoe * (_stag * 0.45 + _camp * 0.35));
-    const campHoldPen = params.isCurTile ? -((_camp * 26) + (_stag * 20)) : 0;
+    const engageDrive = !hasLoS ? (-distToFoe * (1.75 + _stag * 0.85 + _camp * 0.55)) : (-Math.abs(distToFoe - rangePref) * 1.15);
+    const campHoldPen = params.isCurTile ? -((_camp * 22) + (_stag * 18) + (!hasLoS ? 12 : 0)) : 0;
 
-    let sc = longClosePull + campHoldPen + soundBonus + adrenalBias + crushBonus + greedyXp - Math.abs(distToFoe - rangePref) * 1.05 + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + doorBonus + shoveBonus + (cover * covMult) + exposedPen;
+    let sc = engageDrive + campHoldPen + soundBonus + adrenalBias + crushBonus + greedyXp + jamLootBonus + (Math.min(12, t.z) * zWeight * 0.65) + perchBonus + ladderBonus + bridgeBonus + zipBonus + doorBonus + shoveBonus + (cover * covMult) + exposedPen;
 
     if (climbRisk && climbRisk > 0) {
       const climbEdge = uDex - climbRisk;
@@ -343,13 +361,13 @@
     if (hasHook && t.z >= 2 && hasLoS) sc += 10;
 
     if (t.moveCost && t.moveCost >= 1.8) sc -= smart ? 5 : 2;
-    if (t.kind === 6) sc += (goalId === "greedy" || personality === "scavenger") ? 18 : 8;
+    if (t.kind === 6 || params.hasLootDrop) sc += (goalId === "greedy" || personality === "scavenger") ? 20 : 10;
     if (t.hz === 1 || t.kind === 4) sc -= smart ? 44 : 16;
     if (t.hz === 2) sc -= smart ? 30 : 12;
     if (t.hz === 3) sc += t.sameSide ? 8 : -16;
-    if (hasLoS) sc += (smart ? 8 : 4) + (goalId === "survive" && hp >= 0.65 ? 5 : 0);
-    if (goalId === "violent") sc += hp < 0.42 ? (cover * 2.4 + Math.min(8, distToFoe) * 0.45) : Math.max(0, 12 - distToFoe) * 0.6;
-    else if (personality === "bold") sc += Math.max(0, 12 - distToFoe) * 0.5;
+    if (hasLoS) sc += (smart ? 18 : 10) + (goalId === "survive" && hp >= 0.65 ? 6 : 0);
+    if (goalId === "violent") sc += hp < 0.42 ? (cover * 2.2 + Math.min(8, distToFoe) * 0.45) : Math.max(0, 14 - distToFoe) * 0.7;
+    else if (personality === "bold") sc += Math.max(0, 14 - distToFoe) * 0.55;
     if ((goalId === "survive" && hp < 0.65) || personality === "cautious") sc += Math.min(10, distToFoe) * 0.35 + cover * 1.5;
     return sc - (repeatCount || 0) * 14 + Math.random() * (smart ? 0.5 : 2.6);
   }
@@ -359,6 +377,7 @@
     PERSONALITY_BIAS,
     EMPATHETIC_SET,
     getEmpathyMult,
+    scoreWeaponForUnit,
     createLoopTracker,
     recordChoice,
     countRecent,

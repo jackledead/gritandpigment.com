@@ -304,6 +304,7 @@
   let reachCache = null, squadComms = {}, mapProps = [], staticPropList = [], animTiles = [], activeGauntlet = null;
   let combatLoop = W.createLoopTracker(8), worldLoop = W.createLoopTracker(10);
 
+  let calledBodyPart = "auto";
   let viewZCap = 99, maxMapZ = 4, autoSnapTarget = true, snappedTarget = null, floorLabels = [];
   let keys = {}, spaceHeld = false, isDragging = false, dragBtn = -1, lastPtr = { x: 0, y: 0 }, downPtr = { x: 0, y: 0 };
   const activePtrs = new Map();
@@ -640,7 +641,14 @@
       kf.prepend(div); while (kf.children.length > 2) kf.lastChild.remove();
     }
   }
-  function addFloat(col, row, txt, color) { if (simActive) return; const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0); floats.push({ x: p.cx, y: p.cy - 20, txt, col: color || "#f2ede2", life: 52 }); markDirty(); }
+  function addFloat(col, row, txt, color) {
+    if (simActive) return;
+    const p = hexCenterWorld(col, row, inB(col, row) ? tAt(col, row).z : 0);
+    let fy = p.cy - 20;
+    while (floats.some((f) => Math.abs(f.x - p.cx) < 34 && Math.abs(f.y - fy) < 11)) fy -= 11;
+    floats.push({ x: p.cx, y: fy, txt, col: color || "#f2ede2", life: 52 });
+    markDirty();
+  }
   function addRing(col, row, maxRad, color) { if (simActive || gfxTier >= 2) return; const p = hexCenterWorld(col, row, tAt(col, row).z); rings.push({ x: p.cx, y: p.cy, r: 8, maxR: maxRad, col, life: 22 }); markDirty(); }
   function addSparks(wx, wy, color, count) { if (simActive || gfxTier >= 2) return; const cap = gfxTier === 1 ? Math.min(4, count) : count; for (let i = 0; i < cap; i++) { const a = Math.random() * Math.PI * 2, sp = 0.7 + Math.random() * 2.2; particles.push({ x: wx, y: wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1, life: 14 + ((Math.random() * 10) | 0), col: color }); } markDirty(); }
   function focusTile(col, row) { if (simActive || !tiles.length || !inB(col, row)) return; const t = tAt(col, row); if (!t) return; const p = hexCenterWorld(col, row, t.z); targetCamX = p.cx; targetCamY = p.cy; markDirty(); }
@@ -1194,8 +1202,8 @@
       };
     }
     const maxB = budget || (100 + (lv - 1) * 30);
-    const w = pickBudgetItem(["sniper", "gun"], Math.max(45, Math.round(maxB * 0.58)));
-    const m = pickBudgetItem(["melee"], Math.max(20, Math.round(maxB * 0.25)));
+    const w = pickFactionWeapon(facId, ["sniper", "gun"], Math.max(55, Math.round(maxB * 0.65)));
+    const m = pickFactionWeapon(facId, ["melee"], Math.max(25, Math.round(maxB * 0.35)));
     const n = cloneObj(pick(COLOR_NADES));
     const itSlots = [null, null, null];
     const rIt = Math.random();
@@ -1245,10 +1253,10 @@
         level: prof.level || 1, xp: prof.xp || 0, str: prof.str || 5, dex: prof.dex || 5, con: prof.con || 5,
         hp: clamp(prof.hp || prof.maxHp || 28, 1, prof.maxHp || 28), maxHp: prof.maxHp || 28,
         downed: 0, looted: false, resists: prof.resists ? cloneObj(prof.resists) : { Physical: 0, Bullet: 0, Fire: 0, Burn: 0, Acid: 0, Chemical: 0, Electric: 0, Cold: 0 }, ac: prof.ac || (prof.isFeral ? 13 : 11), dmgBonus: prof.dmgBonus || 0, skill: prof.skill || 4,
-        baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
+        baseMove: prof.baseMove || 8, moveRange: prof.baseMove || 8, movedThisTurn: false, canMoveOrNade: true, canAttack: true, canItem: true, pose: "standing", poseHeight: prof.isFeral ? 3 : 6, hasOverwatch: !!prof.hasOverwatch || (!prof.isFeral && (prof.level || 1) >= 4 && Math.random() < 0.45), overwatch: false,
         weapon: prof.isFeral ? null : cloneObj(prof.weapon), melee: prof.isFeral ? null : cloneObj(prof.melee), nade: prof.isFeral ? null : cloneObj(prof.nade),
         items: itemSlots, itemUses: itemSlots.map((it) => (it ? 1 : 0)), ammo: prof.maxAmmo || 6, maxAmmo: prof.maxAmmo || 6, nadeUses: (!prof.isFeral && prof.nade) ? 1 : 0,
-        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, kills: prof.kills || 0, revivesUsed: prof.revivesUsed || 0, owCooldown: 0, nadeCooldown: 0, campTurns: 0, dealtDmgThisTurn: false, sexuality: prof.sexuality || pick(["straight", "straight", "bi", "gay"]), gender: prof.gender || "Neutral", crushId: prof.crushId || null, crushName: prof.crushName || "", adrenalMode: "", adrenalTurns: 0, partyIdx: customList ? i : -1,
+        aimBuff: 0, aimDebuff: 0, acBuff: 0, acDebuff: 0, poison: 0, scared: 0, scaredStacks: 0, jamTurns: 0, legCrippled: 0, armCrippled: 0, kills: prof.kills || 0, revivesUsed: prof.revivesUsed || 0, owCooldown: 0, nadeCooldown: 0, campTurns: 0, dealtDmgThisTurn: false, sexuality: prof.sexuality || pick(["straight", "straight", "bi", "gay"]), gender: prof.gender || "Neutral", crushId: prof.crushId || null, crushName: prof.crushName || "", adrenalMode: "", adrenalTurns: 0, partyIdx: customList ? i : -1,
         _simDmg: 0, _simDowns: 0, _simBarks: 0, _simDashes: 0, _simRevives: 0, _simLoots: 0,
       };
       if (!customList) {
@@ -1275,6 +1283,114 @@
     if (a.personality === b.personality) return true;
     const pairs = [["mercy", "pack"], ["bold", "brawler"], ["greedy", "scavenger"], ["sniper", "cautious"], ["zealot", "bold"]];
     return pairs.some(([x, y]) => (a.personality === x && b.personality === y) || (a.personality === y && b.personality === x));
+  }
+  const WEAPON_FLAWS = [
+    { id: "aim", label: "-2 Aim",       aimPen: 2 },
+    { id: "dmg", label: "-2 Dmg",       dmgPen: 2 },
+    { id: "mag", label: "-2 Mag",       magPen: 2 },
+    { id: "jam", label: "+12% Jam",     jamAdd: 0.12 },
+    { id: "ff",  label: "+10% Scatter", ffAdd: 0.10 },
+  ];
+  function assignWeaponFlaw(w, forceClean) {
+    if (!w || w.flaw || forceClean) return w;
+    if (Math.random() < 0.78) {
+      w.flaw = cloneObj(pick(WEAPON_FLAWS));
+      if (w.flaw.dmgPen) w.damage = Math.max(4, (w.damage || 10) - w.flaw.dmgPen);
+    }
+    return w;
+  }
+  const FACTION_LOADOUT_PREFS = {
+    modredites: { guns: ["mg_15", "boomstick", "pump_shotgun", "vaster_auto_pistol"], melees: ["machete", "warhammer", "rusted_sword", "claw_hammer"] },
+    scavs:      { guns: ["radiosmg", "pipe_pistol_loaded", "pump_shotgun", "vaster_police_pistol"], melees: ["shuriken", "lead_pipe", "utility_knife", "shovel"] },
+    vaster:     { guns: ["vaster_swat_breaching_hook", "vaster_carbine_model_30", "vaster_police_pistol", "eel54_dmr"], melees: ["flamberge", "steel_bastard_sword", "knife"] },
+    firstman:   { guns: ["webley_revolver", "pump_shotgun", "g_rifle", "vaster_carbine_model_30"], melees: ["fine_steel_axe", "shovel", "lead_pipe"] },
+    lurkers:    { guns: ["vaster_chemthrower", "pipe_pistol_loaded", "radiosmg", "webley_revolver"], melees: ["rusted_sword", "cyberskull", "knife", "machete"] },
+    frozen:     { guns: ["nomad_horn_bow", "wooden_bow", "boomstick", "vaster_carbine_model_30"], melees: ["throwing_axe", "bronze_spear", "iron_akinakes", "knife"] },
+  };
+  function pickFactionWeapon(facId, roles, maxV) {
+    const prefs = FACTION_LOADOUT_PREFS[N && N.normalizeFacId ? N.normalizeFacId(facId) : facId];
+    if (prefs) {
+      const ids = roles.includes("melee") ? prefs.melees : prefs.guns;
+      const match = ITEMS.filter((x) => ids.includes(x.id) && itemVal(x) <= Math.max(maxV, 160));
+      if (match.length && Math.random() < 0.72) return assignWeaponFlaw(cloneObj(pick(match)));
+    }
+    return assignWeaponFlaw(pickBudgetItem(roles, maxV));
+  }
+  function getWeaponClassRange(w) {
+    if (!w) return 1;
+    const id = String(w.id || "").toLowerCase(), nm = String(w.display_name || "").toLowerCase();
+    if (/breaching_hook|climbing_leash/.test(id) || /breaching hook|climbing leash/.test(nm)) return 9;
+    if (/shotgun|boomstick/.test(id + nm)) return /pump|boomstick/.test(id + nm) ? 6 : 7;
+    if (/broken_bow|driftwood_bow/.test(id)) return 7;
+    if (/wooden_bow/.test(id)) return 9;
+    if (/nomad_horn_bow/.test(id)) return 11;
+    if (/pistol|revolver/.test(id + nm)) return 8;
+    if (/radiosmg|mg_15|smg/.test(id + nm)) return 11;
+    if (/chemthrower/.test(id + nm)) return 6;
+    if (/eel54|g_rifle|carbine/.test(id + nm)) return /eel54|g_rifle/.test(id + nm) ? 17 : 14;
+    if (w.role === "melee") return Math.min(4, w.range || 1);
+    return clamp(w.range || 10, 6, 16);
+  }
+  function getMoraleBonus(u, pct) {
+    let sc = 0;
+    if (u.adrenalMode === "fight") sc += 2;
+    if (getCrushDist(u) <= 2) sc += 2;
+    if (units.some((a) => a !== u && a.side === u.side && a.hp > 0 && hexDist(u.col, u.row, a.col, a.row) <= 5)) sc += 1;
+    if ((pct || 50) >= 70) sc += 1;
+    if (["bold", "brawler", "zealot"].includes(u.personality)) sc += 1;
+    sc -= (u.scaredStacks || 0) * 2;
+    if (u.hp / Math.max(1, u.maxHp) < 0.40) sc -= 2;
+    if (sc >= 4) return { dmg: 1 + ((Math.random() * 6) | 0), tag: "GREAT" };
+    if (sc >= 1) return { dmg: 1 + ((Math.random() * 4) | 0), tag: "GOOD" };
+    return { dmg: ((1 + ((Math.random() * 4) | 0)) - 2), tag: "SHAKEN" };
+  }
+  function rollBodyPart(called, shooter, tgt, odds) {
+    const useCalled = called && called !== "auto";
+    if (useCalled) {
+      const callDc = 12 + Math.floor((odds?.dist || 4) / 2) + Math.max(0, (tgt.ac || 11) - 10);
+      const dexRoll = d20() + (shooter.dex || 5);
+      if (dexRoll >= callDc) return called;
+      return Math.random() < 0.45 ? "chest" : "miss";
+    }
+    const r = 1 + ((Math.random() * 10) | 0);
+    if (r <= 6) return "chest";
+    if (r === 7) return "head";
+    if (r === 8) return "hand";
+    if (r === 9) return "legs";
+    return "arm";
+  }
+  function applyBodyPartEffect(part, tgt, shooter, baseDmg) {
+    let finalDmg = baseDmg;
+    if (part === "head") {
+      finalDmg = Math.round(baseDmg * 1.65);
+      simRecStat("headshots", 1);
+      addFloat(tgt.col, tgt.row, "HEADSHOT!", "#d82d22");
+      applyScaredSave(tgt, "con", 14, "headshot");
+    } else if (part === "hand") {
+      simRecStat("cripples", 1);
+      if (!tgt.isFeral && tgt.weapon) {
+        const wLoss = 1 + ((Math.random() * 8) | 0);
+        tgt.weapon.damage = Math.max(0, (tgt.weapon.damage || 8) - wLoss);
+        if (tgt.weapon.damage <= 2) {
+          addFloat(tgt.col, tgt.row, `${tgt.weapon.display_name} BROKE!`, "#ff9b3b");
+          pushFeed(`${shooter.name} shot ${tgt.name}'s hand - ${tgt.weapon.display_name} shattered!`, "#ff9b3b");
+          tgt.weapon = null;
+        } else {
+          addFloat(tgt.col, tgt.row, `HAND! -${wLoss} WEP`, "#ff9b3b");
+        }
+      } else { addFloat(tgt.col, tgt.row, "HAND HIT!", "#ff9b3b"); }
+    } else if (part === "legs") {
+      simRecStat("cripples", 1);
+      tgt.legCrippled = 2;
+      tgt.moveRange = Math.max(2, Math.floor(tgt.moveRange * 0.5));
+      addFloat(tgt.col, tgt.row, "LEG CRIPPLED!", "#ff9b3b");
+    } else if (part === "arm") {
+      simRecStat("cripples", 1);
+      tgt.armCrippled = 2;
+      tgt.aimDebuff = Math.min(5, (tgt.aimDebuff || 0) + 2);
+      addFloat(tgt.col, tgt.row, "ARM! NO NADE", "#ff9b3b");
+    }
+    return finalDmg;
   }
   function assignSquadCrushes(list) {
     const bySide = {};
@@ -1352,7 +1468,8 @@
       } else {
         u.maxHp += 5; u.hp = Math.min(u.maxHp, u.hp + 5);
         u.skill = Math.min(13, u.skill + 1);
-        if (u.level % 2 === 0) u.dmgBonus = Math.min(7, (u.dmgBonus || 0) + 1);
+        /* weapon dmg stays fixed; upcycle gear */
+        if (u.level % 4 === 0) u.dmgBonus = Math.min(3, (u.dmgBonus || 0) + 1);
         if (u.level % 3 === 0) { u.ac = Math.min(17, u.ac + 1); u.baseMove = Math.min(11, u.baseMove + 1); u.maxAmmo = Math.min(10, u.maxAmmo + 1); u.ammo = u.maxAmmo; }
         if (u.level % 3 === 1) u.str++; else if (u.level % 3 === 2) u.dex++; else u.con++;
         // Random Overwatch skill unlock after LV 3!
@@ -1420,7 +1537,15 @@
     return 0;
   }
   const activeMelee = (u) => u.isFeral ? u.naturalAtk : (u.melee || FISTS);
-  const calcEffMaxRange = (u, tz) => u.isFeral ? 1 : Math.min(curWeather?.visCap || 99, Math.round(((u.weapon?.range || 1) * RANGE_MULT)) + Math.max(0, tAt(u.col, u.row).z - tz) * 3);
+  const calcEffMaxRange = (u, tz) => {
+    if (u.isFeral || !u.weapon) return 1;
+    const sz = tAt(u.col, u.row).z;
+    const baseR = getWeaponClassRange(u.weapon);
+    const highGround = sz >= (tz + 2);
+    const pPen = highGround ? 0 : ((u.pose === "prone" || u.pose === "crawling") ? -3 : u.pose === "crouching" ? -2 : 0);
+    const elevBonus = Math.max(0, sz - tz) * 2;
+    return Math.max(2, Math.min(curWeather?.visCap || 99, baseR + pPen + elevBonus));
+  };
   function calcShotOdds(u, tgt) {
     const d = hexDist(u.col, u.row, tgt.col, tgt.row);
     if (d <= 1 || u.isFeral || !u.weapon) return { pct: 100, dc: 0, mod: 20, dist: d, isMelee: true };
@@ -1432,12 +1557,13 @@
     const _dz = sz - tz;
     const _elevMod = _dz > 0 ? Math.min(10, Math.round(_dz * 1.5)) : Math.max(-8, Math.round(_dz * 1.5));
     const _pU = getPoseDef(u), _pT = getPoseDef(tgt);
+    const _flAim = u.weapon?.flaw?.aimPen || 0;
     const _uCrushBoost = (getCrushDist(u) <= 2 && ["bold", "brawler", "zealot"].includes(u.personality)) ? 3 : 0;
     const _tCrushDef = (getCrushDist(tgt) <= 2 && !["bold", "brawler", "zealot"].includes(tgt.personality)) ? 2 : 0;
     const _cov = coverBonus(tgt.col, tgt.row, u.col, u.row);
     const _exposedPen = (_cov === 0 && (tgt.poseHeight || 6) >= 5) ? 2 : 0;
     const _scaredPen = tgt.scaredStacks || 0;
-    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + _uCrushBoost + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - 2 - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.25 : 0));
+    const mod = Math.round(u.skill + u.aimBuff - u.aimDebuff + _pU.aim + _uCrushBoost + (curWeather?.aimMod || 0) - fogPen - darkPen + _elevMod - 2 - _flAim - (u.movedThisTurn ? 3 : 0) - (d > opt ? (d - opt) * 1.25 : 0));
     const _rimCov = (tz >= sz + 2) ? 2 : 0;
     const dc = Math.max(4, tgt.ac + tgt.acBuff - tgt.acDebuff - _exposedPen - _scaredPen + _pT.ac + _tCrushDef + _rimCov + _cov);
     return { pct: clamp(Math.round(((21 - (dc - mod)) / 20) * 100), 5, 95), dc, mod, dist: d, isMelee: false };
@@ -1508,8 +1634,46 @@
     g[field] += amt || 1;
   }
 
+  function dropUnitLoadoutToHex(u) {
+    if (!u || u.isFeral) return;
+    const t = tAt(u.col, u.row);
+    if (!t) return;
+    t.droppedLoot = t.droppedLoot || [];
+    if (u.weapon && (u.weapon.damage || 0) > 2) t.droppedLoot.push(cloneObj(u.weapon));
+    if (u.melee) t.droppedLoot.push(cloneObj(u.melee));
+    if (u.nade && u.nadeUses > 0) t.droppedLoot.push(cloneObj(u.nade));
+    for (let i = 0; i < 3; i++) if (u.items && u.items[i] && u.itemUses[i] > 0) t.droppedLoot.push(cloneObj(u.items[i]));
+  }
   function checkCorpseLoot(looter) {
-    if (!looter || (!simActive && looter.side !== 0 && mode === "crawl")) return;
+    if (!looter || looter.hp <= 0) return;
+    if (looter.jamTurns > 0 && units.some((c) => c.side !== looter.side && c.hp <= 0 && hexDist(looter.col, looter.row, c.col, c.row) <= 1)) {
+      looter.jamTurns = 0;
+      addFloat(looter.col, looter.row, "LOOT UNJAMMED!", "#52ff96");
+      pushFeed(`${looter.name} cleared weapon jam stripping a fallen foe!`, "#52ff96");
+    }
+    if (!looter.isFeral && W && W.scoreWeaponForUnit) {
+      for (const nb of [{ col: looter.col, row: looter.row }].concat(hexNeighbors(looter.col, looter.row))) {
+        const dt = tAt(nb.col, nb.row);
+        if (!dt || !dt.droppedLoot || !dt.droppedLoot.length) continue;
+        for (let di = dt.droppedLoot.length - 1; di >= 0; di--) {
+          const item = dt.droppedLoot[di];
+          if (item.role === "sniper" || item.role === "gun") {
+            if (W.scoreWeaponForUnit(item, looter) > W.scoreWeaponForUnit(looter.weapon, looter) + 3) {
+              const old = looter.weapon; looter.weapon = item; dt.droppedLoot.splice(di, 1);
+              if (old) dt.droppedLoot.push(old);
+              looter.jamTurns = 0;
+              simRecStat("upcycles", 1);
+              addFloat(looter.col, looter.row, `UPCYCLED ${N.shortItemLabel(item.display_name)}!`, "#d9ff3b");
+              pushFeed(`${looter.name} swapped to ${item.display_name}${item.flaw ? ` (${item.flaw.label})` : ""}!`, "#d9ff3b");
+            }
+          } else if ((item.role === "heal" || item.role === "vice") && looter.items.includes(null)) {
+            const es = looter.items.indexOf(null);
+            looter.items[es] = item; looter.itemUses[es] = 1; dt.droppedLoot.splice(di, 1);
+            simRecStat("upcycles", 1);
+          }
+        }
+      }
+    }
     for (const c of units) {
       if (c.side === looter.side || c.looted || c.hp > 0) continue;
       if (hexDist(looter.col, looter.row, c.col, c.row) <= 1) {
@@ -1648,7 +1812,7 @@
     const res = clamp((u.resists && u.resists[dmgType]) || 0, 0, 0.95);
     const dmg = res > 0 ? Math.max(1, Math.round(rawDmg * (1 - res))) : rawDmg;
     if (u.downed > 0) {
-      u.downed = 0; u.hp = 0; invalidateReach();
+      u.downed = 0; u.hp = 0; dropUnitLoadoutToHex(u); invalidateReach();
       if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
       pushFeed(`${srcName} finished off ${u.name}!`, "#d82d22"); return;
     }
@@ -1674,7 +1838,7 @@
     addSparks(p.cx, p.cy - 10, col || "#d82d22", 8); addFloat(u.col, u.row, `-${dmg}`, "#ff5e52");
     if (u.hp === 0) {
       if ((u.revivesUsed || 0) >= 2) {
-        u.downed = 0; u.hp = 0; invalidateReach();
+        u.downed = 0; u.hp = 0; dropUnitLoadoutToHex(u); invalidateReach();
         if (FX && !simActive) FX.emitImpactMess({ wx: p.cx, wy: p.cy, dmgType, dmg, targetKind: "unit", species: u.species, isKill: true, isLow: gfxTier >= 2 || manualLow, terrainCtx: decalCtx, padX: terrainPadX, padY: terrainPadY, onDecal: markDirty });
         shake = Math.max(shake, 6); beep(95, 0.25, "sawtooth");
         addFloat(u.col, u.row, "FATAL! 2/2 REV", "#d82d22");
@@ -1865,6 +2029,16 @@
     emitCombatSound(u.col, u.row, 14, u.side);
     beep(470, 0.06, "sawtooth"); shake = Math.max(shake, u.weapon.knockback ? 5 : 2.5);
     const rolled = typeof forcedRoll === "number" ? forcedRoll : d20();
+    const _badWx = !!(curWeather && (curWeather.isWet || curWeather.isSnow || curWeather.id === "sandstorm"));
+    const _jamChance = (_badWx ? 0.08 : 0.02) + (u.weapon?.flaw?.jamAdd || 0);
+    if (d > 1 && !_isHook && Math.random() < _jamChance) {
+      u.jamTurns = 1 + ((Math.random() * 4) | 0);
+      u.canAttack = false;
+      simRecStat("jams", 1);
+      addFloat(u.col, u.row, `JAMMED! (${u.jamTurns}T)`, "#ff9b3b");
+      pushFeed(`${u.name}'s ${u.weapon.display_name} JAMMED (${u.jamTurns} turns)! Loot a body or use melee/nade.`, "#ff9b3b");
+      checkWin(); refreshMaybe(); return;
+    }
     if (tgt && tgt.side !== u.side && coverBonus(tgt.col, tgt.row, u.col, u.row) === 0) applyScaredSave(tgt, "con", 10 + Math.floor((u.skill || 4) * 0.5), "open fire");
     const _rS = liveSim;
     const pk = /pistol|revolver|shotgun/i.test(u.weapon.display_name) ? "pistol" : "rifle";
@@ -1953,11 +2127,20 @@
       if (rolled + o.mod >= o.dc && rolled > 4) {
         if (_rS) _rS.row.hits++;
         simRecWeapon(u.weapon.display_name, "hits", 1); simRecWeapon(u.weapon.display_name, "dmg", u.weapon.damage);
-        fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
-          damageUnit(tgt, u.weapon.damage + (u.dmgBonus || 0), u.name, u.weapon.display_name, u.colHex, u, "Bullet");
-          if (u.weapon.knockback) applyKnockback(tgt, u.col, u.row);
-          checkWin(); refreshMaybe();
-        }, pk);
+        const _part = rollBodyPart(u._aiCallPart || (u.side === activeSide && isHumanTurn() ? calledBodyPart : "auto"), u, tgt, o);
+        u._aiCallPart = null;
+        if (_part === "miss") {
+          fireTracer(u.col, u.row, tc, tr, "#aaa", () => { addFloat(tc, tr, "CALLED MISS", "#f2ede2"); checkWin(); refreshMaybe(); }, pk);
+        } else {
+          const _mor = getMoraleBonus(u, o.pct);
+          let _totD = Math.max(2, (u.weapon.damage + (u.dmgBonus || 0) + _mor.dmg));
+          fireTracer(u.col, u.row, tc, tr, u.colHex, () => {
+            _totD = applyBodyPartEffect(_part, tgt, u, _totD);
+            damageUnit(tgt, _totD, u.name, u.weapon.display_name, u.colHex, u, "Bullet");
+            if (u.weapon.knockback) applyKnockback(tgt, u.col, u.row);
+            checkWin(); refreshMaybe();
+          }, pk);
+        }
       } else {
         let stray = null;
         if (rolled <= 4) {
@@ -2073,7 +2256,7 @@
       dmgThisRound = false;
       tickHazardsRound(); recalcLightingAndFog(true); if (CH && !simActive && units.length) { const sp = units.find((x) => x.hp > 0); if (sp) CH.maybeSpeak(sp, "round", { weather: curWeather, dark: tAt(sp.col, sp.row)?.dark }, turn, pushFeed, addFloat); } }
     units.filter((u) => u.side === activeSide).forEach((u) => {
-      if (u.downed > 0) { if (--u.downed === 0) pushFeed(`${u.name} bled out!`, "#d82d22"); return; }
+      if (u.downed > 0) { if (--u.downed === 0) { dropUnitLoadoutToHex(u); pushFeed(`${u.name} bled out!`, "#d82d22"); } return; }
       if (u.hp <= 0) return;
       const t = tAt(u.col, u.row);
       if (u.poison > 0) { u.poison--; damageUnit(u, 3, "Sump Tar", "Poison", "#8c44cc"); }
@@ -2087,7 +2270,7 @@
       if ((u.nadeCooldown || 0) > 0) u.nadeCooldown--;
       if (turn > 1 && !u.movedThisTurn && !u.dealtDmgThisTurn) {
         u.campTurns = (u.campTurns || 0) + 1;
-        if (u.campTurns >= 2) {
+        if (u.campTurns >= 3) {
           u.aimDebuff = Math.min(4, (u.aimDebuff || 0) + 1);
           addFloat(u.col, u.row, "STAGNANT! -AIM", "#ff9b3b");
         }
@@ -2096,7 +2279,11 @@
       }
       u.dealtDmgThisTurn = false;
       u.canMoveOrNade = true; u.canAttack = true; u.canItem = true; u.barkUsed = false;
-      u.movedThisTurn = false; u.moveRange = Math.max(2, Math.round(u.baseMove * getPoseDef(u).moveMult));
+      if (u.jamTurns > 0) { u.jamTurns--; if (u.jamTurns === 0) addFloat(u.col, u.row, 'UNJAMMED!', '#52ff96'); }
+      if (u.legCrippled > 0) u.legCrippled--;
+      if (u.armCrippled > 0) u.armCrippled--;
+      const _legMult = (u.legCrippled > 0) ? 0.5 : 1;
+      u.movedThisTurn = false; u.moveRange = Math.max(2, Math.round(u.baseMove * getPoseDef(u).moveMult * _legMult));
       if (u.scared > 0 && --u.scared === 0) u.scaredStacks = 0;
       if (u.adrenalTurns > 0 && --u.adrenalTurns === 0) u.adrenalMode = "";
       u.acBuff = Math.max(0, u.acBuff - 2); u.acDebuff = Math.max(0, u.acDebuff - 1); u.aimDebuff = Math.max(0, u.aimDebuff - 1);
@@ -2254,6 +2441,9 @@
           isCurTile: (nd.col === u.col && nd.row === u.row),
           isDoor: (t.kind === 13 || !!t.door),
           isZipline: !!t.ziplineTo,
+          isJammed: (u.jamTurns || 0) > 0,
+          hasLootDrop: !!(t.droppedLoot && t.droppedLoot.length),
+          threatened: foes.some((f) => f.hp > 0 && hexDist(nd.col, nd.row, f.col, f.row) <= calcEffMaxRange(f, t.z) && hasLoS(f.col, f.row, nd.col, nd.row)),
           adrenalMode: u.adrenalMode || "",
           crushDist: u.crushId ? (() => { const cu = units.find((x) => x.id === u.crushId && x.hp > 0); return cu ? hexDist(nd.col, nd.row, cu.col, cu.row) : 99; })() : 99,
           distToSound: lastSoundPos ? hexDist(nd.col, nd.row, lastSoundPos.col, lastSoundPos.row) : null,
@@ -2426,6 +2616,9 @@
       if (sel.acDebuff > 0) tags.push(`<span class="st-tag bad">-${sel.acDebuff} AC</span>`);
       if (sel.poison > 0) tags.push(`<span class="st-tag bad">POISON ${sel.poison}T</span>`);
       if (sel.scaredStacks > 0) tags.push(`<span class="st-tag bad">SCARED -${sel.scaredStacks}AC (${sel.scared}T)</span>`);
+      if (sel.jamTurns > 0) tags.push(`<span class="st-tag bad">JAMMED (${sel.jamTurns}T)</span>`);
+      if (sel.legCrippled > 0) tags.push(`<span class="st-tag bad">LEG CRIPPLE</span>`);
+      if (sel.armCrippled > 0) tags.push(`<span class="st-tag bad">ARM NO-NADE</span>`);
       tags.push(`<span class="st-tag${(sel.revivesUsed || 0) >= 2 ? " bad" : ""}">REV ${sel.revivesUsed || 0}/2</span>`);
       if (sel.crushName) { const _cd = getCrushDist(sel); tags.push(`<span class="st-tag${_cd <= 2 ? " good" : ""}">&lt;3 ${esc(sel.crushName.split(" ")[0])}${_cd <= 2 ? " (+)" : ""}</span>`); }
       if (sel.adrenalTurns > 0) tags.push(`<span class="st-tag good">${sel.adrenalMode === "fight" ? "FIGHT" : "FLIGHT"} SURGE</span>`);
@@ -2437,7 +2630,7 @@
         document.getElementById("act-gear").innerHTML = gl(sel.naturalAtk, `(${sel.naturalAtk.damage} dmg)`) + `<div class="gear-line"><span>${esc(sel.vocal)}: -${sel.barkPower} AC (7 hex)</span></div>`;
         document.getElementById("act-items-bar").innerHTML = "";
       } else {
-        document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage + (sel.dmgBonus || 0)} dmg)` : "");
+        document.getElementById("act-gear").innerHTML = gl(sel.weapon, sel.weapon ? `(${sel.ammo}/${sel.maxAmmo})${sel.weapon.flaw ? ` [${sel.weapon.flaw.label}]` : ""}` : "") + gl(sel.melee, sel.melee ? `(${sel.melee.damage + (sel.dmgBonus || 0)} dmg)` : "");
         document.getElementById("act-items-bar").innerHTML = sel.items.map((it, idx) => {
           const ok = it && sel.itemUses[idx] > 0;
           return `<button type="button" class="itm-slot${idx === selItemIdx ? " sel" : ""}" data-islot="${idx}" ${!ok ? "disabled" : ""}>${it?.icon ? `<img src="${esc(it.icon)}" alt="" onerror="this.remove()" />` : ""}<span>${esc(it ? N.shortItemLabel(it.display_name) : "Empty")}</span></button>`;
@@ -3431,6 +3624,8 @@ function updateFps(tNow) {
   document.getElementById("btn-z-up")?.addEventListener("click", () => setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) + 2));
   document.getElementById("btn-z-label")?.addEventListener("click", () => setZCap(99));
   document.getElementById("btn-overwatch")?.addEventListener("click", () => { if (isHumanTurn()) enterOverwatch(getActiveUnit()); });
+  const _PART_ORDER = ["auto", "head", "hand", "legs", "arm"];
+  document.getElementById("btn-aim-part")?.addEventListener("click", () => { calledBodyPart = _PART_ORDER[(_PART_ORDER.indexOf(calledBodyPart) + 1) % _PART_ORDER.length]; const ab = document.getElementById("btn-aim-part"); if (ab) ab.textContent = `AIM: ${calledBodyPart.toUpperCase()}`; });
   document.getElementById("btn-snap-toggle")?.addEventListener("click", (ev) => {
     autoSnapTarget = !autoSnapTarget;
     ev.currentTarget.textContent = autoSnapTarget ? "SNAP: ON" : "SNAP: OFF";
@@ -3606,6 +3801,7 @@ function updateFps(tNow) {
     if (k === "]") setZCap((viewZCap >= 99 ? maxMapZ : viewZCap) + 2);
     if (k === "o" && isHumanTurn()) enterOverwatch(getActiveUnit());
     if (k === "p" && isHumanTurn()) cycleUnitPose(getActiveUnit());
+    if (k === "b") document.getElementById("btn-aim-part")?.click();
     if (e.key === "+" || e.key === "=") setZoom(zoom * 1.18);
     if (e.key === "-") setZoom(zoom * 0.85);
     if (e.key === "0") setZoom(1.0);

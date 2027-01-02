@@ -68,9 +68,9 @@
 
     const tt = stats.totals || {};
     lines.push("## 7. Tactical Mechanics Telemetry");
-    lines.push("| Doors | Overwatch | Scared | Adrenal | Hook Drags | Climbs | Ziplines | Poses | Crush Co-op | Trades |");
-    lines.push("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
-    lines.push(`| ${tt.doors || 0} | ${tt.owShots || 0} | ${tt.scared || 0} | ${tt.adrenal || 0} | ${tt.hooks || 0} | ${tt.climbs || 0} | ${tt.zips || 0} | ${tt.poses || 0} | ${tt.crushCoop || 0} | ${tt.trades || 0} |`);
+    lines.push("| Doors | Overwatch | Scared | Adrenal | Jams | Headshots | Cripples | Upcycles | Hooks | Climbs | Zips | Poses | Crush Co-op | Trades |");
+    lines.push("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    lines.push(`| ${tt.doors || 0} | ${tt.owShots || 0} | ${tt.scared || 0} | ${tt.adrenal || 0} | ${tt.jams || 0} | ${tt.headshots || 0} | ${tt.cripples || 0} | ${tt.upcycles || 0} | ${tt.hooks || 0} | ${tt.climbs || 0} | ${tt.zips || 0} | ${tt.poses || 0} | ${tt.crushCoop || 0} | ${tt.trades || 0} |`);
     lines.push("");
 
     lines.push("## Notes");
@@ -88,7 +88,8 @@
       },
       totals: {
         strays: 0, booms: 0, carBooms: 0, propsHit: 0, falls: 0, loots: 0,
-        doors: 0, owShots: 0, scared: 0, adrenal: 0, hooks: 0, climbs: 0, zips: 0, poses: 0, crushCoop: 0, trades: 0
+        doors: 0, owShots: 0, scared: 0, adrenal: 0, jams: 0, headshots: 0, cripples: 0, upcycles: 0,
+        hooks: 0, climbs: 0, zips: 0, poses: 0, crushCoop: 0, trades: 0
       },
     };
     let idx = 0;
